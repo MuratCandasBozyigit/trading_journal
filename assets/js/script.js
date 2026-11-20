@@ -161,28 +161,33 @@ Object.assign(translations.de, {
 translations.tr.adminLogout = "Oturumu kapat";
 Object.assign(translations.tr, { packageStarter: "Başlangıç", packageStarterDescription: "Disiplinli bir rutine ilk adım.", packageStarterFeature1: "Sınırsız işlem günlüğü", packageStarterFeature2: "Aylık performans grafiği", packageStarterFeature3: "Etiketler ve işlem notları", packageTraderDescription: "Daha derin analiz ve düzenli değerlendirme.", packageTraderFeature1: "Gelişmiş performans analizi", packageTraderFeature2: "Strateji ve piyasa etiketleri", packageTraderFeature3: "İşlem sonrası hatırlatmalar", packageDesk: "Desk", packageDeskDescription: "Birden fazla piyasa için kapsamlı çalışma alanı.", packageDeskFeature1: "Çoklu piyasa panosu", packageDeskFeature2: "VİOP ve spot piyasa alanları", packageDeskFeature3: "Öncelikli gelişmiş raporlar" });
 translations.tr.pricingPageTitle = "Ledgerly — Fiyatlandırma";
+translations.tr.pricingFeature4 = "AES-256-GCM ile şifreli veri saklama";
 translations.en.adminLogout = "Sign out";
 Object.assign(translations.en, { packageStarter: "Starter", packageStarterDescription: "Your first step toward a more deliberate routine.", packageStarterFeature1: "Unlimited journal entries", packageStarterFeature2: "Monthly performance chart", packageStarterFeature3: "Trade tags and notes", packageTraderDescription: "Deeper analysis and a more considered review.", packageTraderFeature1: "Advanced performance analysis", packageTraderFeature2: "Strategy and market tags", packageTraderFeature3: "Post-trade reminders", packageDesk: "Desk", packageDeskDescription: "A broader workspace across multiple markets.", packageDeskFeature1: "Multi-market dashboard", packageDeskFeature2: "VIOP and spot-market workspaces", packageDeskFeature3: "Priority advanced reports" });
 translations.en.pricingPageTitle = "Ledgerly — Pricing";
+translations.en.pricingFeature4 = "AES-256-GCM encrypted data at rest";
 translations.fr.adminLogout = "Se déconnecter";
 Object.assign(translations.fr, { packageStarter: "Essentiel", packageStarterDescription: "Un premier pas vers une routine plus réfléchie.", packageStarterFeature1: "Journal de trades illimité", packageStarterFeature2: "Graphique mensuel des performances", packageStarterFeature3: "Tags et notes de trade", packageTraderDescription: "Une analyse approfondie et un meilleur suivi.", packageTraderFeature1: "Analyse avancée des performances", packageTraderFeature2: "Tags de stratégie et de marché", packageTraderFeature3: "Rappels après les trades", packageDesk: "Desk", packageDeskDescription: "Un espace de travail pour plusieurs marchés.", packageDeskFeature1: "Tableau de bord multi-marchés", packageDeskFeature2: "Espaces VIOP et marchés au comptant", packageDeskFeature3: "Rapports avancés prioritaires" });
 translations.fr.pricingPageTitle = "Ledgerly — Tarifs";
+translations.fr.pricingFeature4 = "Données chiffrées au repos avec AES-256-GCM";
 translations.es.adminLogout = "Cerrar sesión";
 Object.assign(translations.es, { packageStarter: "Inicial", packageStarterDescription: "El primer paso hacia una rutina más consciente.", packageStarterFeature1: "Diario de operaciones ilimitado", packageStarterFeature2: "Gráfico mensual de rendimiento", packageStarterFeature3: "Etiquetas y notas de trading", packageTraderDescription: "Análisis más profundo y seguimiento constante.", packageTraderFeature1: "Análisis avanzado del rendimiento", packageTraderFeature2: "Etiquetas de estrategia y mercado", packageTraderFeature3: "Recordatorios tras operar", packageDesk: "Desk", packageDeskDescription: "Un espacio de trabajo para varios mercados.", packageDeskFeature1: "Panel multidivisa", packageDeskFeature2: "Espacios para VIOP y mercado al contado", packageDeskFeature3: "Informes avanzados prioritarios" });
 translations.es.pricingPageTitle = "Ledgerly — Precios";
+translations.es.pricingFeature4 = "Datos cifrados en reposo con AES-256-GCM";
 translations.de.adminLogout = "Abmelden";
 Object.assign(translations.de, { packageStarter: "Starter", packageStarterDescription: "Der erste Schritt zu einer bewussteren Routine.", packageStarterFeature1: "Unbegrenzte Tagebucheinträge", packageStarterFeature2: "Monatliches Performance-Diagramm", packageStarterFeature3: "Trade-Tags und Notizen", packageTraderDescription: "Detailliertere Analysen und regelmäßige Reviews.", packageTraderFeature1: "Erweiterte Performance-Analyse", packageTraderFeature2: "Strategie- und Markt-Tags", packageTraderFeature3: "Erinnerungen nach Trades", packageDesk: "Desk", packageDeskDescription: "Ein Arbeitsbereich für mehrere Märkte.", packageDeskFeature1: "Multi-Markt-Dashboard", packageDeskFeature2: "VIOP- und Spot-Marktbereiche", packageDeskFeature3: "Erweiterte Berichte mit Priorität" });
 translations.de.pricingPageTitle = "Ledgerly — Preise";
+translations.de.pricingFeature4 = "AES-256-GCM-Verschlüsselung gespeicherter Daten";
 Object.assign(translations.tr, { roadmapEyebrow: "Sıradaki fikirler için alan", roadmapTitle: 'Daha fazla piyasa.<br><span>Tek bir net süreç.</span>', roadmapDescription: "Paket yapısı ürünle birlikte büyüyebilir. Spot, VİOP ve kaldıraçsız takip ayrı özellikler olarak eklenebilir.", roadmapLater: "Planlanıyor", roadmapSpot: "Spot piyasa takibi", roadmapSpotText: "Spot pozisyonları, girişleri ve değerlendirmeleri için özel alan.", roadmapViop: "VİOP takibi", roadmapViopText: "VİOP işlemlerine göre tasarlanmış ayrı alanlar ve analiz.", roadmapLeverage: "Kaldıraçsız yatırım", roadmapLeverageText: "Kaldıraç kullanmadan pozisyonlarını izlemek isteyenlere özel takip." });
 Object.assign(translations.en, { roadmapEyebrow: "Room for what comes next", roadmapTitle: 'More markets.<br><span>One clear process.</span>', roadmapDescription: "Plans can grow with the product. Spot, VIOP, and unleveraged tracking can be added as distinct features.", roadmapLater: "Planned", roadmapSpot: "Spot market tracking", roadmapSpotText: "A focused workspace for spot positions, entries, and reviews.", roadmapViop: "VIOP tracking", roadmapViopText: "Separate fields and analysis designed around VIOP trades.", roadmapLeverage: "Leverage-free investing", roadmapLeverageText: "Optional tracking for users who want to follow unleveraged positions." });
 Object.assign(translations.fr, { roadmapEyebrow: "De la place pour la suite", roadmapTitle: 'Plus de marchés.<br><span>Une méthode claire.</span>', roadmapDescription: "Les offres évolueront avec le produit. Le spot, le VIOP et le suivi sans effet de levier pourront être ajoutés séparément.", roadmapLater: "Prévu", roadmapSpot: "Suivi du marché spot", roadmapSpotText: "Un espace dédié aux positions spot, aux entrées et aux bilans.", roadmapViop: "Suivi VIOP", roadmapViopText: "Des champs et analyses adaptés aux trades VIOP.", roadmapLeverage: "Investissement sans levier", roadmapLeverageText: "Un suivi facultatif des positions sans effet de levier." });
 Object.assign(translations.es, { roadmapEyebrow: "Espacio para lo que viene", roadmapTitle: 'Más mercados.<br><span>Un proceso claro.</span>', roadmapDescription: "Los planes crecerán con el producto. El mercado spot, VIOP y el seguimiento sin apalancamiento podrán añadirse por separado.", roadmapLater: "Previsto", roadmapSpot: "Seguimiento spot", roadmapSpotText: "Un espacio específico para posiciones spot, entradas y revisiones.", roadmapViop: "Seguimiento VIOP", roadmapViopText: "Campos y análisis diseñados para operaciones VIOP.", roadmapLeverage: "Inversión sin apalancamiento", roadmapLeverageText: "Seguimiento opcional para posiciones sin apalancamiento." });
 Object.assign(translations.de, { roadmapEyebrow: "Platz für kommende Ideen", roadmapTitle: 'Mehr Märkte.<br><span>Ein klarer Prozess.</span>', roadmapDescription: "Die Tarife können mit dem Produkt wachsen. Spot, VIOP und ungehebelte Anlagen lassen sich als eigene Funktionen ergänzen.", roadmapLater: "Geplant", roadmapSpot: "Spot-Markt-Tracking", roadmapSpotText: "Ein eigener Bereich für Spot-Positionen, Einstiege und Reviews.", roadmapViop: "VIOP-Tracking", roadmapViopText: "Eigene Felder und Analysen für VIOP-Trades.", roadmapLeverage: "Anlegen ohne Hebel", roadmapLeverageText: "Optionales Tracking für ungehebelte Positionen." });
-Object.assign(translations.tr, { packageDetails: "PAKET DETAYI", packageDialogCta: "Bu planla başla", packageDetailsButton: "Paketi incele", privacyLink: "Gizlilik", termsLink: "Kullanım koşulları", supportEmailLabel: "Makbuz için e-posta adresin", coffeeCheckoutCta: "Güvenli PayTR ödemesine geç", coffeeSecureNote: "Kart bilgilerini yalnızca PayTR’nin güvenli ödeme ekranına girersin.", coffeeCheckoutError: "Ödeme oturumu oluşturulamadı. Lütfen daha sonra tekrar dene." });
-Object.assign(translations.en, { packageDetails: "PLAN DETAILS", packageDialogCta: "Start with this plan", packageDetailsButton: "Explore plan", privacyLink: "Privacy", termsLink: "Terms", supportEmailLabel: "Email for your receipt", coffeeCheckoutCta: "Continue to secure PayTR checkout", coffeeSecureNote: "Your payment details are entered only in PayTR’s secure form.", coffeeCheckoutError: "Could not start checkout. Please try again later." });
-Object.assign(translations.fr, { packageDetails: "DÉTAILS DE L’OFFRE", packageDialogCta: "Choisir cette offre", packageDetailsButton: "Découvrir l’offre", privacyLink: "Confidentialité", termsLink: "Conditions", supportEmailLabel: "E-mail pour votre reçu", coffeeCheckoutCta: "Continuer vers le paiement PayTR sécurisé", coffeeSecureNote: "Vos informations de paiement sont saisies uniquement dans le formulaire sécurisé PayTR.", coffeeCheckoutError: "Impossible de démarrer le paiement. Réessayez plus tard." });
-Object.assign(translations.es, { packageDetails: "DETALLES DEL PLAN", packageDialogCta: "Empezar con este plan", packageDetailsButton: "Ver el plan", privacyLink: "Privacidad", termsLink: "Condiciones", supportEmailLabel: "Correo para el recibo", coffeeCheckoutCta: "Continuar al pago seguro de PayTR", coffeeSecureNote: "Los datos de pago se introducen únicamente en el formulario seguro de PayTR.", coffeeCheckoutError: "No se pudo iniciar el pago. Inténtalo más tarde." });
-Object.assign(translations.de, { packageDetails: "TARIFDETAILS", packageDialogCta: "Diesen Tarif wählen", packageDetailsButton: "Tarif ansehen", privacyLink: "Datenschutz", termsLink: "Nutzungsbedingungen", supportEmailLabel: "E-Mail für den Beleg", coffeeCheckoutCta: "Weiter zur sicheren PayTR-Zahlung", coffeeSecureNote: "Zahlungsdaten gibst du ausschließlich im sicheren PayTR-Formular ein.", coffeeCheckoutError: "Der Bezahlvorgang konnte nicht gestartet werden. Bitte später erneut versuchen." });
+Object.assign(translations.tr, { packageDetails: "PAKET DETAYI", packageDialogCta: "Bu planla başla", packageDetailsButton: "Paketi incele", privacyLink: "Gizlilik", termsLink: "Kullanım koşulları", supportEmailLabel: "Makbuz için e-posta adresin", coffeePrivacyAck: 'Gizlilik Aydınlatma Metni’ni okudum. <a href="legal.html#privacy" target="_blank" rel="noopener noreferrer">Metni aç</a>', coffeePaymentTerms: 'Ödeme ve iade koşullarını kabul ediyorum. <a href="legal.html#payments" target="_blank" rel="noopener noreferrer">Koşulları aç</a>', coffeeCheckoutCta: "Güvenli PayTR ödemesine geç", coffeeSecureNote: "Kart bilgilerini yalnızca PayTR’nin güvenli ödeme ekranına girersin.", coffeeCheckoutError: "Ödeme oturumu oluşturulamadı. Lütfen daha sonra tekrar dene." });
+Object.assign(translations.en, { packageDetails: "PLAN DETAILS", packageDialogCta: "Start with this plan", packageDetailsButton: "Explore plan", privacyLink: "Privacy", termsLink: "Terms", supportEmailLabel: "Email for your receipt", coffeePrivacyAck: 'I have read the <a href="legal.html#privacy" target="_blank" rel="noopener noreferrer">Privacy Notice</a>.', coffeePaymentTerms: 'I accept the <a href="legal.html#payments" target="_blank" rel="noopener noreferrer">Payment and Refund Terms</a>.', coffeeCheckoutCta: "Continue to secure PayTR checkout", coffeeSecureNote: "Your payment details are entered only in PayTR’s secure form.", coffeeCheckoutError: "Could not start checkout. Please try again later." });
+Object.assign(translations.fr, { packageDetails: "DÉTAILS DE L’OFFRE", packageDialogCta: "Choisir cette offre", packageDetailsButton: "Découvrir l’offre", privacyLink: "Confidentialité", termsLink: "Conditions", supportEmailLabel: "E-mail pour votre reçu", coffeePrivacyAck: 'J’ai lu la <a href="legal.html#privacy" target="_blank" rel="noopener noreferrer">Politique de confidentialité</a>.', coffeePaymentTerms: 'J’accepte les <a href="legal.html#payments" target="_blank" rel="noopener noreferrer">Conditions de paiement et de remboursement</a>.', coffeeCheckoutCta: "Continuer vers le paiement PayTR sécurisé", coffeeSecureNote: "Vos informations de paiement sont saisies uniquement dans le formulaire sécurisé PayTR.", coffeeCheckoutError: "Impossible de démarrer le paiement. Réessayez plus tard." });
+Object.assign(translations.es, { packageDetails: "DETALLES DEL PLAN", packageDialogCta: "Empezar con este plan", packageDetailsButton: "Ver el plan", privacyLink: "Privacidad", termsLink: "Condiciones", supportEmailLabel: "Correo para el recibo", coffeePrivacyAck: 'He leído el <a href="legal.html#privacy" target="_blank" rel="noopener noreferrer">Aviso de privacidad</a>.', coffeePaymentTerms: 'Acepto las <a href="legal.html#payments" target="_blank" rel="noopener noreferrer">Condiciones de pago y reembolso</a>.', coffeeCheckoutCta: "Continuar al pago seguro de PayTR", coffeeSecureNote: "Los datos de pago se introducen únicamente en el formulario seguro de PayTR.", coffeeCheckoutError: "No se pudo iniciar el pago. Inténtalo de nuevo más tarde." });
+Object.assign(translations.de, { packageDetails: "TARIFDETAILS", packageDialogCta: "Diesen Tarif wählen", packageDetailsButton: "Tarif ansehen", privacyLink: "Datenschutz", termsLink: "Nutzungsbedingungen", supportEmailLabel: "E-Mail für den Beleg", coffeePrivacyAck: 'Ich habe den <a href="legal.html#privacy" target="_blank" rel="noopener noreferrer">Datenschutzhinweis</a> gelesen.', coffeePaymentTerms: 'Ich akzeptiere die <a href="legal.html#payments" target="_blank" rel="noopener noreferrer">Zahlungs- und Erstattungsbedingungen</a>.', coffeeCheckoutCta: "Weiter zur sicheren PayTR-Zahlung", coffeeSecureNote: "Zahlungsdaten gibst du ausschließlich im sicheren PayTR-Formular ein.", coffeeCheckoutError: "Der Bezahlvorgang konnte nicht gestartet werden. Bitte später erneut versuchen." });
 Object.assign(translations.tr, { paymentPendingTitle: "Ödeme sonucu bekleniyor", paymentPendingText: "PayTR’den doğrulanmış bildirim bekleniyor. Bu sayfayı açık tutabilir veya daha sonra tekrar kontrol edebilirsin.", paymentSuccessTitle: "Desteğin için teşekkürler", paymentSuccessText: "PayTR ödemenin başarılı olduğunu doğruladı.", paymentFailedTitle: "Ödeme tamamlanmadı", paymentFailedText: "PayTR ödeme işlemini onaylamadı. İstersen fiyatlandırma sayfasına dönüp tekrar deneyebilirsin." });
 Object.assign(translations.en, { paymentPendingTitle: "Waiting for payment confirmation", paymentPendingText: "We are waiting for PayTR’s verified notification. You can check this page again later.", paymentSuccessTitle: "Thank you for your support", paymentSuccessText: "PayTR confirmed your payment.", paymentFailedTitle: "Payment was not completed", paymentFailedText: "PayTR did not approve the payment. You can return to pricing and try again." });
 Object.assign(translations.fr, { paymentPendingTitle: "Confirmation du paiement en attente", paymentPendingText: "Nous attendons la notification vérifiée de PayTR. Vous pouvez revenir consulter cette page plus tard.", paymentSuccessTitle: "Merci pour votre soutien", paymentSuccessText: "PayTR a confirmé votre paiement.", paymentFailedTitle: "Le paiement n’a pas abouti", paymentFailedText: "PayTR n’a pas validé le paiement. Vous pouvez réessayer depuis la page des tarifs." });
@@ -197,6 +202,7 @@ const chartCanvas = document.querySelector("#performance-chart");
 const chartContext = chartCanvas?.getContext("2d");
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const packageGrid = document.querySelector("#package-grid");
+const upcomingFeatureGrid = document.querySelector("#upcoming-feature-grid");
 const coffeeDialog = document.querySelector("#coffee-dialog");
 const defaultCurrencyByLanguage = {
     en: "USD",
@@ -305,6 +311,7 @@ function renderCoffeeSection() {
 const packageStorageKey = "ledgerly-packages-v1";
 let databasePromise;
 let packages = [];
+let upcomingFeatures = null;
 
 const starterPackages = [
     { id: "starter-free", nameKey: "packageFree", descriptionKey: "packageFreeDescription", periodKey: "packageFreePeriod", price: 0, featured: false, featureKeys: ["packageFreeFeature1", "packageFreeFeature2", "packageFreeFeature3"] },
@@ -428,6 +435,81 @@ async function refreshPackages() {
     const starterOrder = new Map(starterPackages.map((plan, index) => [plan.id, index]));
     packages.sort((first, second) => (starterOrder.get(first.id) ?? starterPackages.length) - (starterOrder.get(second.id) ?? starterPackages.length));
     renderPackages();
+}
+
+function renderUpcomingFeatures(items) {
+    if (!upcomingFeatureGrid) return;
+    const copy = translations[languageSelect.value] || translations.en;
+    upcomingFeatureGrid.replaceChildren();
+    items.forEach((item) => {
+        const card = document.createElement("article");
+        card.className = "upcoming-feature-card reveal";
+        card.tabIndex = 0;
+        const symbol = document.createElement("span");
+        symbol.className = "upcoming-feature-icon";
+        symbol.setAttribute("aria-hidden", "true");
+        symbol.textContent = item.symbol || "↗";
+        const title = document.createElement("h3");
+        title.textContent = (item.titleKey && copy[item.titleKey]) || item.title;
+        card.append(symbol, title);
+        const descriptionText = (item.descriptionKey && copy[item.descriptionKey]) || item.description;
+        if (descriptionText) {
+            const description = document.createElement("p");
+            description.textContent = descriptionText;
+            card.append(description);
+        }
+        if (item.mediaUrl) {
+            card.classList.add("has-media");
+            const preview = document.createElement("div");
+            preview.className = "upcoming-feature-media";
+            if (item.mediaType?.startsWith("video/")) {
+                const video = document.createElement("video");
+                video.src = item.mediaUrl;
+                video.preload = "none";
+                video.muted = true;
+                video.loop = true;
+                video.playsInline = true;
+                preview.append(video);
+                let previewTimer;
+                const startPreview = () => {
+                    window.clearTimeout(previewTimer);
+                    previewTimer = window.setTimeout(() => video.play().catch(() => {}), 1200);
+                };
+                const stopPreview = () => {
+                    window.clearTimeout(previewTimer);
+                    video.pause();
+                };
+                card.addEventListener("pointerenter", startPreview);
+                card.addEventListener("pointerleave", stopPreview);
+                card.addEventListener("focusin", startPreview);
+                card.addEventListener("focusout", stopPreview);
+            } else {
+                const image = document.createElement("img");
+                image.src = item.mediaUrl;
+                image.alt = `${title.textContent} önizlemesi`;
+                image.loading = "lazy";
+                preview.append(image);
+            }
+            card.append(preview);
+        }
+        upcomingFeatureGrid.append(card);
+    });
+    upcomingFeatureGrid.querySelectorAll(".upcoming-feature-card.reveal").forEach((card) => revealObserver.observe(card));
+}
+
+async function refreshUpcomingFeatures() {
+    if (!upcomingFeatureGrid || (location.protocol !== "http:" && location.protocol !== "https:")) return;
+    try {
+        const response = await fetch("/api/upcoming-features", { cache: "no-store" });
+        if (!response.ok) return;
+        const result = await response.json();
+        if (Array.isArray(result.items)) {
+            upcomingFeatures = result.items;
+            renderUpcomingFeatures(upcomingFeatures);
+        }
+    } catch {
+        // Keep the built-in feature cards available in static previews.
+    }
 }
 
 const chartData = {
@@ -577,7 +659,30 @@ function startChartAnimation() {
     else chartAnimationId = requestAnimationFrame(animateChart);
 }
 
-languageSelect.addEventListener("change", (event) => applyLanguage(event.target.value));
+function initCursorGlow() {
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    let ticking = false;
+    let x = 0;
+    let y = 0;
+    window.addEventListener("pointermove", (event) => {
+        x = event.clientX;
+        y = event.clientY;
+        document.documentElement.classList.add("has-pointer");
+        if (ticking) return;
+        ticking = true;
+        window.requestAnimationFrame(() => {
+            document.documentElement.style.setProperty("--mouse-x", `${x}px`);
+            document.documentElement.style.setProperty("--mouse-y", `${y}px`);
+            ticking = false;
+        });
+    }, { passive: true });
+    window.addEventListener("pointerleave", () => document.documentElement.classList.remove("has-pointer"));
+}
+
+languageSelect.addEventListener("change", (event) => {
+    applyLanguage(event.target.value);
+    if (upcomingFeatures) renderUpcomingFeatures(upcomingFeatures);
+});
 themeToggle.addEventListener("click", () => {
     applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
 });
@@ -650,6 +755,7 @@ packageGrid?.addEventListener("click", (event) => {
 
 document.querySelector("#coffee-checkout-form")?.addEventListener("submit", async (event) => {
     event.preventDefault();
+    const form = event.currentTarget;
     const submitButton = document.querySelector("#coffee-checkout-submit");
     const errorMessage = document.querySelector("#coffee-checkout-error");
     const copy = translations[languageSelect?.value || "en"] || translations.en;
@@ -664,18 +770,30 @@ document.querySelector("#coffee-checkout-form")?.addEventListener("submit", asyn
     submitButton.disabled = true;
     errorMessage.hidden = true;
     try {
+        if (location.protocol === "file:") {
+            throw new Error("Ödeme API'si için sayfayı file:// üzerinden açma. Node sunucusunu başlatıp uygulamanın http(s) adresini kullan.");
+        }
         const response = await fetch("/api/payments/paytr/create", {
             method: "POST",
             headers: { "content-type": "application/json" },
             body: JSON.stringify({
                 amount,
                 currency: currentCoffeeCurrency,
-                email: event.currentTarget.elements.email.value.trim(),
+                email: form.elements.email.value.trim(),
+                privacyNoticeRead: form.elements.privacyNoticeRead.checked,
+                privacyVersion: form.elements.privacyNoticeRead.dataset.legalVersion,
+                paymentTermsAccepted: form.elements.paymentTermsAccepted.checked,
+                paymentTermsVersion: form.elements.paymentTermsAccepted.dataset.legalVersion,
                 lang: languageSelect?.value || "en"
             })
         });
         const result = await response.json().catch(() => ({}));
-        if (!response.ok || !result.iframeUrl) throw new Error(result.error || copy.coffeeCheckoutError);
+        if (!response.ok || !result.iframeUrl) {
+            const error = response.status === 403
+                ? "Ödeme API'si engellendi. Sayfayı Node uygulamasının http(s) adresinden aç."
+                : copy.coffeeCheckoutError;
+            throw new Error(result.error || error);
+        }
         const checkoutUrl = new URL(result.iframeUrl);
         if (checkoutUrl.origin !== "https://www.paytr.com") throw new Error(copy.coffeeCheckoutError);
         document.querySelector("#paytr-frame").src = checkoutUrl.href;
@@ -741,5 +859,7 @@ try {
 } catch { /* Keep the browser's default language if storage is unavailable. */ }
 updateThemeControl();
 applyLanguage(languageSelect.value);
+initCursorGlow();
 startChartAnimation();
 if (packageGrid) refreshPackages();
+if (upcomingFeatureGrid) refreshUpcomingFeatures();

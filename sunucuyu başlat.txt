@@ -1,0 +1,42 @@
+SUNUCU BASLATMA NOTLARI
+
+Bu proje Node.js ile calisir.
+Terminalde proje klasorune gir:
+
+cd /Users/MCB/Documents/trading_journal
+
+Node.js surumunu kontrol etmek icin:
+
+node --version
+
+Surum 22.13.0 veya daha yeni olmali.
+
+Gerekli kurulum yapmadan sunucuyu baslat:
+
+npm start
+
+Sunucu basladiktan sonra terminalde yazan adresi tarayicida ac.
+Varsayilan adres:
+
+http://localhost:3000
+
+Hesap sayfasi:
+http://localhost:3000/pages/account.html
+
+Yonetici sayfasi:
+http://localhost:3000/pages/admin.html
+
+Sunucunun calisip calismadigini kontrol etmek icin baska bir terminalde:
+
+curl http://localhost:3000/api/health
+
+Sunucuyu durdurmak icin calisan terminalde:
+
+Control + C
+
+HTML dosyalarini dosya olarak (file://) acma.
+Calisan sunucu uzerinden yukaridaki adreslerden ac.
+
+Ilk calistirmadan once .env dosyasinin mevcut oldugundan emin ol.
+Bu dosyada yonetici bilgileri ve sifreleme anahtari bulunmalidir.
+.env dosyasini terminalde veya tarayicida acma veya paylasma.

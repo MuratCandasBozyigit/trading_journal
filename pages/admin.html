@@ -30,8 +30,8 @@
         </section>
 
         <section class="admin-main package-management" id="panel-view" aria-labelledby="panel-title" hidden>
-            <div class="panel-title-row"><div class="admin-heading"><p class="admin-eyebrow"><span></span> YÖNETİM ALANI</p><h1 id="panel-title">Paket yönetimi</h1><p class="admin-description">Kaydettiğin değişiklikler aynı tarayıcıdaki fiyatlandırma sayfasında görünür.</p></div><button class="secondary-button" id="logout-button" type="button">Oturumu kapat</button></div>
-            <p class="storage-notice">Paketler sunucu tarafında JSON veri dosyasında saklanır ve site ziyaretçileriyle paylaşılır.</p>
+            <div class="panel-title-row"><div class="admin-heading"><p class="admin-eyebrow"><span></span> YÖNETİM ALANI</p><h1 id="panel-title">Site içerik yönetimi</h1><p class="admin-description">Paketlerini ve fiyatlandırma sayfasındaki yakında gelecek özellikleri yönet.</p></div><button class="secondary-button" id="logout-button" type="button">Oturumu kapat</button></div>
+            <p class="storage-notice">Paketler ve özellik kartları sunucu tarafında saklanır ve site ziyaretçileriyle paylaşılır.</p>
             <div class="admin-layout">
                 <form id="package-form" class="admin-form package-form">
                     <input type="hidden" name="packageId">
@@ -46,9 +46,30 @@
                 </form>
                 <section class="saved-plans" aria-labelledby="saved-plans-title"><div class="form-section-title"><span>02</span><h2 id="saved-plans-title">Kayıtlı paketler</h2></div><div id="package-list" class="package-list" aria-live="polite"></div></section>
             </div>
+            <section class="upcoming-feature-management" aria-labelledby="upcoming-feature-management-title">
+                <div class="form-section-title"><span>03</span><h2 id="upcoming-feature-management-title">Çok yakında özellik kartları</h2></div>
+                <p class="admin-description">Fiyatlandırma sayfasındaki her özellik ayrı bir kartta görünür. Kartın üzerine 1,2 saniye gelindiğinde eklediğin görsel veya video açılır.</p>
+                <div class="admin-layout upcoming-feature-admin-layout">
+                    <form id="upcoming-feature-form" class="admin-form package-form">
+                        <input type="hidden" name="featureId">
+                        <input type="hidden" name="mediaUrl">
+                        <div class="form-section-title"><span>+</span><h2>Yeni özellik kartı</h2></div>
+                        <label for="upcoming-feature-title">Başlık</label><input id="upcoming-feature-title" name="title" maxlength="80" required>
+                        <label for="upcoming-feature-description">Kısa açıklama <span>İsteğe bağlı</span></label><textarea id="upcoming-feature-description" name="description" rows="3" maxlength="240"></textarea>
+                        <label for="upcoming-feature-symbol">Kart simgesi <span>İsteğe bağlı, ör. ↗ veya ✳</span></label><input id="upcoming-feature-symbol" name="symbol" maxlength="4" value="↗">
+                        <label for="upcoming-feature-media">Görsel veya video <span>JPEG, PNG, GIF, WebP, MP4 veya WebM · en fazla 8 MB</span></label>
+                        <input id="upcoming-feature-media" name="media" type="file" accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm">
+                        <label class="featured-toggle"><input name="removeMedia" type="checkbox"><span>Mevcut medyayı kaldır</span></label>
+                        <p class="feature-media-current" id="feature-media-current" hidden></p>
+                        <div class="form-buttons"><button class="primary-button" type="submit">Özelliği kaydet <span aria-hidden="true">↗</span></button><button class="secondary-button" id="new-upcoming-feature" type="button">Yeni özellik</button></div>
+                        <p class="form-status" id="upcoming-feature-form-status" role="status" aria-live="polite"></p>
+                    </form>
+                    <section class="saved-plans" aria-labelledby="saved-upcoming-features-title"><div class="form-section-title"><span>04</span><h2 id="saved-upcoming-features-title">Kayıtlı özellikler</h2></div><div id="upcoming-feature-list" class="package-list" aria-live="polite"></div></section>
+                </div>
+            </section>
         </section>
 
-        <footer class="admin-footer"><span>Ledgerly / Local admin</span><span>Veriler bu tarayıcıda kalır</span></footer>
+        <footer class="admin-footer"><span>Ledgerly / Local admin</span><span>Trade hesaplarına özel saklanır.</span></footer>
     </main>
 </body>
 </html>

@@ -6,6 +6,12 @@ const translations = {
     de: { free: "Kostenlos", starter: "Starter", starterDescription: "Der erste Schritt zu einer bewussteren Routine.", starterFeature1: "Unbegrenzte Tagebucheinträge", starterFeature2: "Monatliches Performance-Diagramm", starterFeature3: "Trade-Tags und Notizen", trader: "Trader", traderDescription: "Detailliertere Analysen und regelmäßige Reviews.", traderFeature1: "Erweiterte Performance-Analyse", traderFeature2: "Strategie- und Markt-Tags", traderFeature3: "Erinnerungen nach Trades", desk: "Desk", deskDescription: "Ein Arbeitsbereich für mehrere Märkte.", deskFeature1: "Multi-Markt-Dashboard", deskFeature2: "VIOP- und Spot-Marktbereiche", deskFeature3: "Erweiterte Berichte mit Priorität", loginError: "Benutzername oder Passwort ist falsch.", saved: "Tarif gespeichert.", deleteConfirm: "Diesen Tarif löschen?", edit: "Bearbeiten", delete: "Löschen", empty: "Noch keine Tarife." }
 };
 
+Object.assign(translations.tr, { featureSaved: "Özellik kaydedildi.", featureDeleteConfirm: "Bu özelliği ve medyasını silmek istiyor musun?", featureEdit: "Düzenle", featureDelete: "Sil", featureEmpty: "Henüz özellik eklenmedi.", featureMediaLabel: "Görsel veya video eklendi", featureFileTooLarge: "Medya dosyası en fazla 8 MB olabilir." });
+Object.assign(translations.en, { featureSaved: "Feature saved.", featureDeleteConfirm: "Delete this feature and its media?", featureEdit: "Edit", featureDelete: "Delete", featureEmpty: "No features yet.", featureMediaLabel: "Image or video added", featureFileTooLarge: "Media files must be 8 MB or smaller." });
+Object.assign(translations.fr, { featureSaved: "Fonctionnalité enregistrée.", featureDeleteConfirm: "Supprimer cette fonctionnalité et son média ?", featureEdit: "Modifier", featureDelete: "Supprimer", featureEmpty: "Aucune fonctionnalité.", featureMediaLabel: "Image ou vidéo ajoutée", featureFileTooLarge: "Le fichier média doit faire 8 Mo maximum." });
+Object.assign(translations.es, { featureSaved: "Funcionalidad guardada.", featureDeleteConfirm: "¿Eliminar esta función y su archivo multimedia?", featureEdit: "Editar", featureDelete: "Eliminar", featureEmpty: "Todavía no hay funciones.", featureMediaLabel: "Imagen o vídeo añadido", featureFileTooLarge: "El archivo multimedia debe ocupar 8 MB o menos." });
+Object.assign(translations.de, { featureSaved: "Funktion gespeichert.", featureDeleteConfirm: "Diese Funktion und ihr Medium löschen?", featureEdit: "Bearbeiten", featureDelete: "Löschen", featureEmpty: "Noch keine Funktionen.", featureMediaLabel: "Bild oder Video hinzugefügt", featureFileTooLarge: "Mediendateien dürfen höchstens 8 MB groß sein." });
+
 const planLabels = {
     tr: { packageFree: "Ücretsiz", packageFreeDescription: "Trading günlüğüne başlamak için gerekenler.", packageFreePeriod: "/ her zaman", packageFreeFeature1: "Sınırsız işlem kaydı", packageFreeFeature2: "Temel performans özeti", packageFreeFeature3: "Kişisel işlem notları", packageStarter: "Başlangıç", packageMonthly: "/ ay", packageStarterDescription: "Disiplinli bir rutine ilk adım.", packageStarterFeature1: "Sınırsız işlem günlüğü", packageStarterFeature2: "Aylık performans grafiği", packageStarterFeature3: "Etiketler ve işlem notları", packageTrader: "Trader", packageTraderDescription: "Daha derin analiz ve düzenli değerlendirme.", packageTraderFeature1: "Gelişmiş performans analizi", packageTraderFeature2: "Strateji ve piyasa etiketleri", packageTraderFeature3: "İşlem sonrası hatırlatmalar", packageDesk: "Desk", packageDeskDescription: "Birden fazla piyasa için kapsamlı çalışma alanı.", packageDeskFeature1: "Çoklu piyasa panosu", packageDeskFeature2: "VİOP ve spot piyasa alanları", packageDeskFeature3: "Öncelikli gelişmiş raporlar" },
     en: { packageFree: "Free", packageFreeDescription: "The essentials to start your trading journal.", packageFreePeriod: "/ forever", packageFreeFeature1: "Unlimited trade entries", packageFreeFeature2: "Core performance summary", packageFreeFeature3: "Personal trade notes", packageStarter: "Starter", packageMonthly: "/ month", packageStarterDescription: "Your first step toward a more deliberate routine.", packageStarterFeature1: "Unlimited journal entries", packageStarterFeature2: "Monthly performance chart", packageStarterFeature3: "Trade tags and notes", packageTrader: "Trader", packageTraderDescription: "Deeper analysis and a more considered review.", packageTraderFeature1: "Advanced performance analysis", packageTraderFeature2: "Strategy and market tags", packageTraderFeature3: "Post-trade reminders", packageDesk: "Desk", packageDeskDescription: "A broader workspace across multiple markets.", packageDeskFeature1: "Multi-market dashboard", packageDeskFeature2: "VIOP and spot-market workspaces", packageDeskFeature3: "Priority advanced reports" },
@@ -21,6 +27,9 @@ const panelView = document.querySelector("#panel-view");
 const loginForm = document.querySelector("#login-form");
 const packageForm = document.querySelector("#package-form");
 const packageList = document.querySelector("#package-list");
+const upcomingFeatureForm = document.querySelector("#upcoming-feature-form");
+const upcomingFeatureList = document.querySelector("#upcoming-feature-list");
+const featureMediaCurrent = document.querySelector("#feature-media-current");
 const packageTranslationKeys = {
     packageFree: "free", packageFreeDescription: "freeDescription", packageFreePeriod: "freePeriod", packageFreeFeature1: "freeFeature1", packageFreeFeature2: "freeFeature2", packageFreeFeature3: "freeFeature3",
     packageStarter: "starter", packageStarterDescription: "starterDescription", packageStarterFeature1: "starterFeature1", packageStarterFeature2: "starterFeature2", packageStarterFeature3: "starterFeature3",
@@ -28,11 +37,20 @@ const packageTranslationKeys = {
     packageDesk: "desk", packageDeskDescription: "deskDescription", packageDeskFeature1: "deskFeature1", packageDeskFeature2: "deskFeature2", packageDeskFeature3: "deskFeature3", packageMonthly: "monthly"
 };
 let plans = [];
+let upcomingFeatures = [];
 
 async function apiRequest(path, options = {}) {
+    if (location.protocol === "file:") {
+        throw new Error("Admin API'si için sayfayı file:// üzerinden açma. Node sunucusunu başlatıp http://localhost:3000/pages/admin.html adresine git.");
+    }
     const response = await fetch(path, { credentials: "same-origin", ...options, headers: { "content-type": "application/json", ...options.headers } });
     const result = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(result.error || `Request failed (${response.status})`);
+    if (!response.ok) {
+        const error = response.status === 403
+            ? "API isteği engellendi. Admin sayfasını VS Code Live Server veya file:// yerine Node uygulamasının adresinden aç (varsayılan: http://localhost:3000/pages/admin.html)."
+            : `Request failed (${response.status})`;
+        throw new Error(result.error || error);
+    }
     return result;
 }
 
@@ -95,6 +113,72 @@ async function refreshPlans() {
     renderPlanList();
 }
 
+function renderUpcomingFeatureList() {
+    upcomingFeatureList.replaceChildren();
+    if (!upcomingFeatures.length) {
+        const empty = document.createElement("p");
+        empty.className = "empty-list";
+        empty.textContent = copy.featureEmpty;
+        upcomingFeatureList.append(empty);
+        return;
+    }
+
+    upcomingFeatures.forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "package-row";
+        const details = document.createElement("div");
+        const title = document.createElement("strong");
+        title.textContent = item.title;
+        const summary = document.createElement("small");
+        summary.textContent = item.mediaUrl ? copy.featureMediaLabel : item.description;
+        details.append(title, summary);
+        const actions = document.createElement("div");
+        actions.className = "package-actions";
+        const edit = document.createElement("button");
+        edit.type = "button";
+        edit.dataset.editFeatureId = item.id;
+        edit.textContent = copy.featureEdit;
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.dataset.deleteFeatureId = item.id;
+        remove.textContent = copy.featureDelete;
+        actions.append(edit, remove);
+        row.append(details, actions);
+        upcomingFeatureList.append(row);
+    });
+}
+
+async function refreshUpcomingFeatures() {
+    const result = await apiRequest("/api/admin/upcoming-features");
+    upcomingFeatures = result.items;
+    renderUpcomingFeatureList();
+}
+
+function resetUpcomingFeatureForm() {
+    upcomingFeatureForm.reset();
+    upcomingFeatureForm.elements.featureId.value = "";
+    upcomingFeatureForm.elements.mediaUrl.value = "";
+    featureMediaCurrent.hidden = true;
+    featureMediaCurrent.textContent = "";
+    document.querySelector("#upcoming-feature-form-status").textContent = "";
+    document.querySelector("#upcoming-feature-form-status").classList.remove("is-error");
+}
+
+function fileAsBase64(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.addEventListener("load", () => {
+            if (typeof reader.result !== "string") {
+                reject(new Error("Dosya okunamadı."));
+                return;
+            }
+            resolve(reader.result.slice(reader.result.indexOf(",") + 1));
+        });
+        reader.addEventListener("error", () => reject(new Error("Dosya okunamadı.")));
+        reader.readAsDataURL(file);
+    });
+}
+
 loginForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     const error = document.querySelector("#login-error");
@@ -105,13 +189,86 @@ loginForm.addEventListener("submit", async (event) => {
         await apiRequest("/api/admin/login", { method: "POST", body: JSON.stringify({ username: loginForm.elements.username.value, password: loginForm.elements.password.value }) });
         loginView.hidden = true;
         panelView.hidden = false;
-        await refreshPlans();
+        await Promise.all([refreshPlans(), refreshUpcomingFeatures()]);
         resetForm();
+        resetUpcomingFeatureForm();
     } catch (loginError) {
         error.textContent = loginError.message.includes("Failed to fetch") ? "Sunucuya bağlanılamadı. Terminalde npm start komutuyla sunucuyu başlat." : loginError.message || copy.loginError;
         error.hidden = false;
     } finally {
         submit.disabled = false;
+    }
+});
+
+upcomingFeatureForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const status = document.querySelector("#upcoming-feature-form-status");
+    status.classList.remove("is-error");
+    const file = upcomingFeatureForm.elements.media.files[0];
+    if (file && file.size > 8 * 1024 * 1024) {
+        status.textContent = copy.featureFileTooLarge;
+        status.classList.add("is-error");
+        return;
+    }
+
+    const saveButton = upcomingFeatureForm.querySelector("button[type='submit']");
+    saveButton.disabled = true;
+    try {
+        const item = {
+            id: upcomingFeatureForm.elements.featureId.value || (crypto.randomUUID ? crypto.randomUUID() : `feature-${Date.now()}`),
+            title: upcomingFeatureForm.elements.title.value.trim(),
+            description: upcomingFeatureForm.elements.description.value.trim(),
+            symbol: upcomingFeatureForm.elements.symbol.value.trim(),
+            mediaUrl: upcomingFeatureForm.elements.mediaUrl.value,
+            removeMedia: upcomingFeatureForm.elements.removeMedia.checked
+        };
+        if (file) {
+            item.mediaType = file.type;
+            item.mediaData = await fileAsBase64(file);
+        }
+        await apiRequest("/api/admin/upcoming-features", { method: "POST", body: JSON.stringify(item) });
+        await refreshUpcomingFeatures();
+        resetUpcomingFeatureForm();
+        status.textContent = copy.featureSaved;
+    } catch (saveError) {
+        status.textContent = saveError.message;
+        status.classList.add("is-error");
+    } finally {
+        saveButton.disabled = false;
+    }
+});
+
+document.querySelector("#new-upcoming-feature").addEventListener("click", resetUpcomingFeatureForm);
+upcomingFeatureForm.elements.media.addEventListener("change", () => {
+    if (upcomingFeatureForm.elements.media.files.length) upcomingFeatureForm.elements.removeMedia.checked = false;
+});
+upcomingFeatureList.addEventListener("click", async (event) => {
+    const editButton = event.target.closest("[data-edit-feature-id]");
+    const deleteButton = event.target.closest("[data-delete-feature-id]");
+    if (editButton) {
+        const item = upcomingFeatures.find((entry) => entry.id === editButton.dataset.editFeatureId);
+        if (!item) return;
+        upcomingFeatureForm.elements.featureId.value = item.id;
+        upcomingFeatureForm.elements.title.value = item.title;
+        upcomingFeatureForm.elements.description.value = item.description || "";
+        upcomingFeatureForm.elements.symbol.value = item.symbol || "↗";
+        upcomingFeatureForm.elements.mediaUrl.value = item.mediaUrl || "";
+        upcomingFeatureForm.elements.removeMedia.checked = false;
+        upcomingFeatureForm.elements.media.value = "";
+        featureMediaCurrent.hidden = !item.mediaUrl;
+        featureMediaCurrent.textContent = item.mediaUrl ? copy.featureMediaLabel : "";
+        upcomingFeatureForm.elements.title.focus();
+    }
+    if (deleteButton && window.confirm(copy.featureDeleteConfirm)) {
+        try {
+            await apiRequest(`/api/admin/upcoming-features/${encodeURIComponent(deleteButton.dataset.deleteFeatureId)}`, { method: "DELETE" });
+            await refreshUpcomingFeatures();
+            if (upcomingFeatureForm.elements.featureId.value === deleteButton.dataset.deleteFeatureId) resetUpcomingFeatureForm();
+        } catch (deleteError) {
+            const status = document.querySelector("#upcoming-feature-form-status");
+            status.textContent = deleteError.message;
+            status.classList.add("is-error");
+        }
     }
 });
 
@@ -179,6 +336,6 @@ apiRequest("/api/admin/session")
     .then(() => {
         loginView.hidden = true;
         panelView.hidden = false;
-        return refreshPlans();
+        return Promise.all([refreshPlans(), refreshUpcomingFeatures()]);
     })
     .catch(() => {});

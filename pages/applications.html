@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f7f7f2">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Ledgerly — Admin</title>
+    <script>try { const cookieTheme = document.cookie.split("; ").find((item) => item.startsWith("ledgerly-theme="))?.split("=")[1]; document.documentElement.dataset.theme = cookieTheme || localStorage.getItem("ledgerly-theme") || "dark"; } catch { document.documentElement.dataset.theme = "dark"; }</script>
+    <link rel="stylesheet" href="../assets/css/admin.css">
+    <script src="../assets/js/admin.js" defer></script>
+</head>
+<body class="applications">
+     <header class="site-header">
+        <a class="brand" href="../index.html#home" aria-label="Ledgerly home"><span class="brand-mark" aria-hidden="true">L</span><span>ledgerly<span class="brand-period">.</span></span></a>
+        <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="main-nav"><span></span><span></span></button>
+        <nav class="main-nav" id="main-nav" aria-label="Main navigation"><a href="../index.html#product" data-i18n="navProduct">Product</a><a href="../index.html#how-it-works" data-i18n="navHow">How it works</a><a href="../index.html#journal" data-i18n="navJournal">Journal</a><a href="#pricing" data-i18n="navPricing">Pricing</a></nav>
+        <div class="header-actions">
+            <label class="language-picker"><span class="sr-only" data-i18n="languageLabel">Choose language</span><select id="language-select" aria-label="Choose language"><option value="tr">🇹🇷 TR</option><option value="en" selected>🇺🇸 EN</option><option value="fr">🇫🇷 FR</option><option value="es">🇪🇸 ES</option><option value="de">🇩🇪 DE</option></select></label>
+            <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark theme" title="Switch theme"><span aria-hidden="true">☾</span></button>
+            <a class="header-coffee-btn" href="#support"><span class="coffee-icon" aria-hidden="true">☕</span><span data-i18n="supportHeaderBtn">Bana Destek Çık</span></a>
+            <a class="header-cta" href="account.html" data-i18n="accountLink">Sign up / Log in <span aria-hidden="true">↗</span></a>
+        </div>
+    </header>
+</body>

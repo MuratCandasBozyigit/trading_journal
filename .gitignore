@@ -1,3 +1,8 @@
 .env
 backend/data/*.json
+backend/data/upcoming-media/
+backend/data/*.sqlite
+backend/data/*.sqlite-shm
+backend/data/*.sqlite-wal
 .DS_Store
+/node_modules/

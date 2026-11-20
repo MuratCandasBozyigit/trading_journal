@@ -3,9 +3,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "node --env-file=.env backend/server.mjs"
+    "start": "node --env-file-if-exists=.env backend/server.mjs",
+    "email:check": "node --env-file-if-exists=.env backend/check-email.mjs"
   },
   "engines": {
-    "node": ">=20.6.0"
+    "node": ">=22.13.0"
+  },
+  "dependencies": {
+    "mssql": "^12.7.16",
+    "nodemailer": "^10.6.0"
   }
 }

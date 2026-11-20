@@ -51,12 +51,14 @@ button, input, select, textarea { font: inherit; }
     inset: 0;
     pointer-events: none;
     z-index: 9999;
-    background: radial-gradient(600px circle at var(--mouse-x, -1000px) var(--mouse-y, -1000px), rgba(215, 255, 112, 0.04), transparent 75%);
-    transition: opacity 0.3s ease;
+    background: radial-gradient(420px circle at var(--mouse-x, -1000px) var(--mouse-y, -1000px), rgba(215, 255, 112, 0.075), transparent 75%);
+    opacity: 0;
+    transition: opacity .25s ease;
 }
 html[data-theme="light"] #ambient-cursor-glow {
-    background: radial-gradient(600px circle at var(--mouse-x, -1000px) var(--mouse-y, -1000px), rgba(58, 117, 54, 0.035), transparent 75%);
+    background: radial-gradient(420px circle at var(--mouse-x, -1000px) var(--mouse-y, -1000px), rgba(58, 117, 54, 0.065), transparent 75%);
 }
+html.has-pointer #ambient-cursor-glow { opacity: 1; }
 
 .account-shell {
     width: min(1280px, calc(100% - 64px));
@@ -224,34 +226,8 @@ html[data-theme="light"] .auth-story h1 em {
     transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 .auth-panel:hover {
+    transform: translateY(-4px);
     box-shadow: 0 24px 60px rgba(0, 0, 0, .18), 0 0 16px rgba(142, 175, 103, .08);
-}
-
-.auth-tabs {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 4px;
-    margin-bottom: 24px;
-    padding: 4px;
-    border-radius: 6px;
-    background: var(--paper);
-    border: 1px solid var(--line);
-}
-.auth-tabs button {
-    min-height: 36px;
-    border: 0;
-    border-radius: 4px;
-    color: var(--muted);
-    background: transparent;
-    font-size: 11px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all .2s;
-}
-.auth-tabs button[aria-selected="true"] {
-    color: var(--ink);
-    background: var(--surface-raised);
-    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
 }
 
 .auth-panel h2 {
@@ -307,6 +283,12 @@ html[data-theme="light"] .auth-story h1 em {
     text-underline-offset: 3px;
 }
 html[data-theme="light"] .text-sublink { color: #2e6629; }
+.auth-switch {
+    margin: 16px 0 0;
+    color: var(--muted);
+    font-size: 11px;
+    text-align: center;
+}
 
 .account-form input:not([type="checkbox"]), .account-form select, .account-form textarea {
     width: 100%;
@@ -373,6 +355,28 @@ html[data-theme="light"] .text-sublink { color: #2e6629; }
     color: var(--muted);
     font-size: 11px;
     font-weight: 700;
+}
+.register-options {
+    min-width: 0;
+    margin: 8px 0 2px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--paper);
+}
+.register-options h3 { margin: 0 0 14px; color: var(--ink); font-size: 12px; }
+.register-options-content {
+    display: grid;
+    gap: 10px;
+}
+.register-options-content > label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 650;
 }
 .market-chips-grid {
     display: flex;
@@ -500,6 +504,8 @@ html[data-theme="light"] .account-primary:hover {
     color: var(--danger);
     font-size: 11px;
     line-height: 1.4;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
 }
 .account-error:not([hidden]) { display: block; }
 
@@ -590,13 +596,12 @@ html[data-theme="light"] .dashboard-header h1 span { color: #3b7634; }
     display: flex;
     gap: 14px;
     align-items: center;
-    margin: 24px 0 40px;
+    margin: 24px 0 0;
     padding: 16px 18px;
-    border-left: 3px solid #9cbd56;
-    border-radius: 0 6px 6px 0;
-    background: var(--surface);
     border: 1px solid var(--line);
-    border-left-width: 3px;
+    border-left: 4px solid #9cbd56;
+    border-radius: 10px;
+    background: var(--surface);
 }
 .private-notice p {
     margin: 0;
@@ -606,7 +611,7 @@ html[data-theme="light"] .dashboard-header h1 span { color: #3b7634; }
 }
 .private-notice strong { color: var(--ink); }
 
-.journal-section, .trades-section { margin-top: 36px; }
+.journal-section, .trades-section { margin-top: 44px; }
 .section-heading {
     display: flex;
     justify-content: space-between;
@@ -616,7 +621,7 @@ html[data-theme="light"] .dashboard-header h1 span { color: #3b7634; }
 }
 .section-heading h2 {
     margin: 0;
-    font: 700 24px var(--display);
+    font: 700 28px var(--display);
 }
 .form-step {
     color: var(--muted);
@@ -626,20 +631,26 @@ html[data-theme="light"] .dashboard-header h1 span { color: #3b7634; }
 }
 
 .trade-form {
-    padding: 24px;
+    padding: clamp(18px, 3vw, 32px);
     border: 1px solid var(--line);
-    border-radius: 8px;
+    border-radius: 14px;
     background: var(--surface);
+    box-shadow: 0 18px 48px rgba(0, 0, 0, .08);
+}
+.trade-form-section h3 {
+    margin: 0 0 18px;
+    color: var(--ink);
+    font: 700 16px var(--display);
 }
 .trade-form-grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 14px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px 18px;
 }
 .trade-form-grid > label {
     min-width: 0;
     display: grid;
-    gap: 6px;
+    gap: 8px;
     color: var(--muted);
     font-size: 11px;
     font-weight: 650;
@@ -647,20 +658,179 @@ html[data-theme="light"] .dashboard-header h1 span { color: #3b7634; }
 .trade-form-grid input, .trade-form-grid select, .trade-form-grid textarea {
     width: 100%;
     min-width: 0;
-    min-height: 40px;
-    padding: 8px 10px;
+    min-height: 46px;
+    padding: 10px 12px;
     border: 1px solid var(--line);
-    border-radius: 4px;
+    border-radius: 8px;
     outline: none;
     color: var(--ink);
     background: var(--paper);
-    font-size: 11px;
+    font-size: 13px;
+    transition: border-color .18s, box-shadow .18s, background .18s;
 }
 .trade-form-grid input:focus, .trade-form-grid select:focus, .trade-form-grid textarea:focus {
-    border-color: #8eaf67;
+    border-color: #8da969;
+    box-shadow: 0 0 0 3px rgba(142, 175, 103, .14);
 }
-.trade-form-grid .field-wide { grid-column: span 2; }
-.trade-form-grid textarea { min-height: 90px; resize: vertical; }
+.trade-form-grid .field-wide { grid-column: 1 / -1; }
+.trade-form-grid textarea { min-height: 110px; resize: vertical; line-height: 1.6; }
+.trade-choice-group {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+.trade-choice-group legend {
+    margin-bottom: 8px;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 650;
+}
+.trade-choice-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+.trade-order-options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.trade-choice-option {
+    position: relative;
+    min-width: 0;
+    cursor: pointer;
+}
+.trade-choice-option input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+    clip-path: inset(50%);
+}
+.trade-choice-option span {
+    min-height: 46px;
+    display: grid;
+    place-items: center;
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    color: var(--muted);
+    background: var(--paper);
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+    transition: border-color .18s, color .18s, background .18s, box-shadow .18s;
+}
+.trade-choice-option input:focus-visible + span {
+    outline: 3px solid rgba(142, 175, 103, .35);
+    outline-offset: 2px;
+}
+.trade-choice-option input:checked + span {
+    border-color: #8da969;
+    color: var(--ink);
+    background: var(--surface-raised);
+    box-shadow: inset 0 0 0 1px #8da969;
+}
+.trade-side-long input:checked + span {
+    border-color: #75a982;
+    background: rgba(91, 157, 111, .14);
+    box-shadow: inset 0 0 0 1px #75a982;
+}
+.trade-side-short input:checked + span {
+    border-color: #d5897b;
+    background: rgba(213, 137, 123, .14);
+    box-shadow: inset 0 0 0 1px #d5897b;
+}
+.trade-form-details {
+    margin-top: 14px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--paper);
+}
+.trade-form-details summary {
+    min-height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 16px;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+}
+.trade-form-details summary::-webkit-details-marker { display: none; }
+.trade-form-details summary::after {
+    content: "+";
+    color: var(--muted);
+    font-size: 19px;
+    font-weight: 400;
+}
+.trade-form-details[open] summary {
+    border-bottom: 1px solid var(--line);
+}
+.trade-form-details[open] summary::after { content: "−"; }
+.trade-details-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    padding: 20px 16px;
+}
+.trade-details-grid > label {
+    min-width: 0;
+    display: grid;
+    align-content: start;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 650;
+}
+.trade-details-grid input:not([type="checkbox"]), .trade-details-grid select, .trade-details-grid textarea {
+    width: 100%;
+    min-width: 0;
+    min-height: 46px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    outline: none;
+    color: var(--ink);
+    background: var(--surface);
+    font-size: 13px;
+}
+.trade-details-grid input:focus, .trade-details-grid select:focus, .trade-details-grid textarea:focus {
+    border-color: #8da969;
+    box-shadow: 0 0 0 3px rgba(142, 175, 103, .14);
+}
+.trade-details-grid .field-wide { grid-column: 1 / -1; }
+.trade-details-grid textarea { min-height: 96px; resize: vertical; line-height: 1.6; }
+.trade-details-grid .check-field {
+    min-height: 46px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+    line-height: 1.5;
+}
+.trade-details-grid .check-field input {
+    width: 17px;
+    height: 17px;
+    flex: 0 0 auto;
+    accent-color: #789a53;
+}
+.trade-form-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 22px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+}
+.trade-form-actions .account-primary { min-width: 190px; }
+.form-message { margin: 0 auto 0 0; color: var(--muted); font-size: 12px; }
+.form-message.is-error { color: var(--danger); }
 
 .trade-tools {
     display: flex;
@@ -738,6 +908,14 @@ html[data-theme="light"] .dashboard-header h1 span { color: #3b7634; }
     line-height: 1.65;
     white-space: pre-wrap;
 }
+.trade-attachments, .trade-attachment-preview { display: flex; flex-wrap: wrap; gap: 9px; }
+.trade-attachments { margin-top: 12px; }
+.trade-attachments a { display: block; overflow: hidden; border: 1px solid var(--line); border-radius: 5px; }
+.trade-attachments img, .trade-attachment-preview img { width: 140px; height: 100px; display: block; object-fit: cover; }
+.trade-attachment-preview { align-items: center; margin-top: 8px; }
+.trade-attachment-preview:empty { display: none; }
+.trade-attachment-preview p, .attachment-hint { margin: 0; color: var(--muted); font-size: 10px; }
+.trade-attachment-preview button { min-height: 28px; padding: 0 9px; border: 1px solid var(--line); border-radius: 4px; color: var(--muted); background: transparent; font-size: 10px; cursor: pointer; }
 .trade-card-actions {
     display: flex;
     gap: 6px;
@@ -764,7 +942,7 @@ html[data-theme="light"] .dashboard-header h1 span { color: #3b7634; }
 }
 
 @media (max-width: 900px) {
-    .trade-form-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .trade-form-grid, .trade-details-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .trade-card-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .dashboard-header { align-items: flex-start; flex-direction: column; }
     .dashboard-header-actions { width: 100%; }
@@ -772,11 +950,31 @@ html[data-theme="light"] .dashboard-header h1 span { color: #3b7634; }
 @media (max-width: 680px) {
     .account-shell { width: calc(100% - 28px); }
     .account-header { height: 68px; }
+    .account-header-controls { gap: 6px; }
+    .account-lang-select { padding: 0 5px; font-size: 10px; }
+    .account-header-link [data-i18n] { display: none; }
+    .account-header-link { font-size: 14px; }
     .auth-layout { grid-template-columns: 1fr; gap: 28px; padding: 32px 0 54px; }
     .auth-story h1 { font-size: 46px; }
     .auth-panel { padding: 20px; }
     .form-row-2 { grid-template-columns: 1fr; }
-    .trade-form-grid { grid-template-columns: 1fr; }
+    .trade-form-grid, .trade-details-grid { grid-template-columns: 1fr; }
     .trade-form-grid .field-wide { grid-column: 1 / -1; }
+    .trade-details-grid .field-wide { grid-column: 1 / -1; }
     .trade-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .private-notice { align-items: flex-start; }
+    .section-heading { align-items: flex-start; }
+    .section-heading h2 { font-size: 24px; }
+    .trade-form-actions { align-items: stretch; flex-wrap: wrap; }
+    .trade-form-actions .account-primary { flex: 1 1 100%; }
+    .trade-form-actions .account-secondary { flex: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+    #ambient-cursor-glow { display: none; }
+    *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+    }
 }
