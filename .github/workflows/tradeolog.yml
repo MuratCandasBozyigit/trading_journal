@@ -1,0 +1,113 @@
+name: Tradeolog Plesk
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tradeolog-production
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref_type == 'branch' && github.ref_name == (vars.DEPLOY_BRANCH || 'main') && (github.ref_name == 'main' || github.ref_name == 'master')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate and test
+        run: |
+          npm ci --ignore-scripts
+          node --check backend/server.mjs
+          if compgen -G 'test/*.js' > /dev/null; then node --test test/*.js; fi
+      - name: Check deployment switch
+        run: echo "Production transfer requires TRADEOLOG_ENABLED=true and a healthy backend"
+      - name: Verify active Tradeolog backend before uploading
+        if: vars.TRADEOLOG_ENABLED == 'true'
+        run: |
+          curl -fsS --max-time 15 --retry 2 https://tradeolog.com.tr/api/health -o "$RUNNER_TEMP/health.json"
+          jq -e '.status == "ok" and .storage == "sqlserver"' "$RUNNER_TEMP/health.json"
+      - name: Publish over explicit FTPS
+        if: vars.TRADEOLOG_ENABLED == 'true'
+        env:
+          HOST: ${{ secrets.FTP_SERVER }}
+          USERNAME_FTP: ${{ secrets.FTP_USERNAME }}
+          PASSWORD_FTP: ${{ secrets.FTP_PASSWORD }}
+          ROOT: ${{ vars.FTP_ROOT || '/tradeolog.com.tr/' }}
+          RESTART: ${{ vars.PASSENGER_RESTART }}
+        shell: python
+        run: |
+          import ftplib, io, os, ssl
+          from pathlib import Path
+          env = os.environ
+          root = env['ROOT'].strip()
+          if root not in ('/tradeolog.com.tr', '/tradeolog.com.tr/', '/'):
+              raise ValueError('Unexpected FTP root')
+          import re, subprocess
+          revision = env['GITHUB_SHA'][:12]
+          if not re.fullmatch('[a-f0-9]{12}', revision):
+              raise ValueError('Invalid revision')
+          server = Path('backend/server.mjs').read_text()
+          anchor = 'if (request.method === "GET" && url.pathname === "/api/health") {'
+          if server.count(anchor) != 1:
+              raise ValueError('Review health endpoint before publishing')
+          release = server.replace(anchor, anchor + '\n        response.setHeader("X-Tradeolog-Release", "' + revision + '");').encode()
+          subprocess.run(['node','--input-type=module','--check'],input=release,check=True)
+          files = [Path(p) for p in ['package.json','package-lock.json','index.html','backend/server.mjs']]
+          files += [Path(p) for p in ['robots.txt','sitemap.xml','llms.txt'] if Path(p).is_file()]
+          files += [p for p in Path('backend').glob('*.mjs') if p not in files]
+          for folder in ['assets','pages']:
+              files += [p for p in Path(folder).rglob('*') if p.is_file() and not any(x.startswith('.') for x in p.parts)]
+          for p in files:
+              if not p.is_file() or p.resolve()!=p.absolute() or any(c in str(p) for c in '\r\n'):
+                  raise ValueError(str(p))
+          with ftplib.FTP_TLS(context=ssl.create_default_context(),timeout=45) as ftp:
+              ftp.connect(env['HOST'],21)
+              ftp.login(env['USERNAME_FTP'],env['PASSWORD_FTP'])
+              ftp.prot_p()
+              ftp.cwd(root)
+              base = ftp.pwd()
+              marker = io.BytesIO()
+              ftp.retrbinary('RETR tradeolog-target.txt',marker.write)
+              if marker.getvalue().strip()!=b'tradeolog.com.tr':
+                  raise ValueError('Wrong deployment target')
+              def folder(path):
+                  ftp.cwd(base)
+                  for part in path.parts:
+                      try:
+                          ftp.cwd(part)
+                      except ftplib.error_perm:
+                          ftp.mkd(part)
+                          ftp.cwd(part)
+              for p in sorted(files,key=lambda x: (x.name=='server.mjs',x.name=='index.html',str(x))):
+                  folder(p.parent)
+                  if p == Path('backend/server.mjs'):
+                      ftp.storbinary('STOR server.mjs',io.BytesIO(release))
+                      continue
+                  with p.open('rb') as f:
+                      ftp.storbinary('STOR '+p.name,f)
+              if env.get('RESTART')=='true':
+                  folder(Path('tmp'))
+                  ftp.storbinary('STOR restart.txt',io.BytesIO(env['GITHUB_SHA'].encode()))
+              print('Uploaded',len(files),'files')
+
+      - name: Check public site and API
+        if: vars.TRADEOLOG_ENABLED == 'true'
+        run: |
+          curl -fsS --max-time 20 --retry 4 --retry-all-errors https://tradeolog.com.tr/ -o /dev/null
+          for attempt in {1..18}; do
+            if curl -fsS --max-time 8 -D headers -o health "https://tradeolog.com.tr/api/health?check=$GITHUB_RUN_ID-$attempt" &&
+               jq -e '.status == "ok"' health >/dev/null &&
+               tr -d '\r' < headers | grep -iqx "x-tradeolog-release: ${GITHUB_SHA:0:12}"; then
+              echo "Verified running Node release"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::Upload finished but release not verified. Check Plesk Node.js restart, dependencies and application logs."
+          exit 1
