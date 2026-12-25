@@ -74,7 +74,21 @@ jobs:
               if not p.is_file() or p.resolve()!=p.absolute() or any(c in str(p) for c in '\r\n'):
                   raise ValueError(str(p))
           with ftplib.FTP_TLS(context=ssl.create_default_context(),timeout=45) as ftp:
-              ftp.connect(env['HOST'],21)
+              import ipaddress, socket
+              host = env['HOST'].strip()
+              try:
+                  ip = ipaddress.ip_address(host)
+              except ValueError:
+                  ftp.connect(host,21)
+              else:
+                  name = 'elegance.odeaweb.com'
+                  targets = {ipaddress.ip_address(a[4][0]) for a in socket.getaddrinfo(name,21,type=socket.SOCK_STREAM)}
+                  if ip not in targets:
+                      raise RuntimeError('Plesk DNS does not match FTP_SERVER. Check the FTPS hostname.')
+                  ftp.connect(host,21)
+                  ftp.host = name  # TLS SNI and verification for the pinned IP
+              ftp.auth()
+              print('FTPS server certificate verified')
               ftp.login(env['USERNAME_FTP'],env['PASSWORD_FTP'])
               ftp.prot_p()
               ftp.cwd(root)
