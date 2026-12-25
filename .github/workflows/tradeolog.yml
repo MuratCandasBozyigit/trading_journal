@@ -73,7 +73,25 @@ jobs:
           for p in files:
               if not p.is_file() or p.resolve()!=p.absolute() or any(c in str(p) for c in '\r\n'):
                   raise ValueError(str(p))
-          with ftplib.FTP_TLS(context=ssl.create_default_context(),timeout=45) as ftp:
+          class PleskFTPS(ftplib.FTP_TLS):
+              def storbinary(self, cmd, fp):
+                  # IIS can omit the reciprocal TLS close_notify on upload.
+                  payload = fp.read()
+                  self.voidcmd('TYPE I')
+                  with self.transfercmd(cmd) as channel:
+                      channel.sendall(payload)
+                      channel.settimeout(1)
+                      try:
+                          channel.unwrap().close()
+                      except TimeoutError:
+                          pass
+                  self.voidresp()
+                  copy = io.BytesIO()
+                  self.retrbinary('RETR '+cmd[5:],copy.write)
+                  if copy.getvalue()!=payload:
+                      raise RuntimeError('FTPS read-back mismatch: '+cmd[5:])
+                  print('Verified',cmd[5:],flush=True)
+          with PleskFTPS(context=ssl.create_default_context(),timeout=45) as ftp:
               import ipaddress, socket
               host = env['HOST'].strip()
               try:
