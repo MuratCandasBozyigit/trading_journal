@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title desc">
+  <title id="title">Ledgerly</title>
+  <desc id="desc">A dark green Ledgerly monogram with a rising trade line on a lime background.</desc>
+  <rect width="64" height="64" rx="18" ry="18" fill="#d7ff70"/>
+  <path d="M17 16.5h8.5V47H43v8H17V16.5Z" fill="#163d32"/>
+  <path d="M31.5 37.5 40 29l6.5 6.5L57 25" fill="none" stroke="#163d32" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M49 24h8v8" fill="none" stroke="#163d32" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

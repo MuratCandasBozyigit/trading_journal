@@ -1,0 +1,10 @@
+# Tradeolog
+
+> Tradeolog is a trading journal hosted at tradeolog.com.tr. Traders can record decisions, review setups and track performance. The dashboard on the home page shows illustrative data.
+
+## Public pages
+
+- [Journal overview](https://tradeolog.com.tr/): Features and workflow.
+- [Pricing](https://tradeolog.com.tr/pages/pricing.html): Plans and product roadmap.
+- [Legal information](https://tradeolog.com.tr/pages/legal.html): Privacy, terms and payment information in Turkish.
+- [Interactive demo](https://tradeolog.com.tr/pages/demo.html): Explore example trades by day and setup. Entries reset on reload.

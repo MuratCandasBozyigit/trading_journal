@@ -1,9 +1,15 @@
+import { review } from "./review.js";
+import { calculatePnl, calculateTradeMetrics, classifyTradeOutcome, isClosedTrade, sumClosedTradePnlByCurrency } from "./trade-calculations.js";
+import { createStoredZip } from "./trade-export.js";
+
 const authView = document.querySelector("#auth-view");
 const dashboardView = document.querySelector("#dashboard-view");
 const loginPanel = document.querySelector("#login-panel");
+const loginVerificationPanel = document.querySelector("#login-verification-panel");
 const registerPanel = document.querySelector("#register-panel");
 const forgotPanel = document.querySelector("#forgot-panel");
 const loginForm = document.querySelector("#login-form");
+const loginVerificationForm = document.querySelector("#login-verification-form");
 const registerForm = document.querySelector("#register-form");
 const forgotRequestForm = document.querySelector("#forgot-request-form");
 const forgotResetForm = document.querySelector("#forgot-reset-form");
@@ -14,13 +20,17 @@ const tradeEmpty = document.querySelector("#trade-empty");
 const tradeMessage = document.querySelector("#trade-message");
 const langSelect = document.querySelector("#language-select");
 const themeToggle = document.querySelector("#theme-toggle");
+const tradeDialog = document.querySelector("#trade-dialog");
+const profileForm = document.querySelector("#profile-form");
 
 let csrfToken = "";
+let pendingLoginChallenge = "";
 let profile = null;
 let trades = [];
 let selectedTradeIds = new Set();
 let currentEditId = "";
 let editingAttachments = [];
+let tradeSaveInProgress = false;
 
 const accountErrorMessages = {
     tr: {
@@ -34,7 +44,8 @@ const accountErrorMessages = {
         tooManyAttempts: "Çok fazla deneme yapıldı. Güvenliğin için bir süre bekleyip tekrar dene.",
         origin: "Güvenli bağlantı doğrulanamadı. Hesap sayfasını http://localhost:3000/pages/account.html adresinden aç; Live Server veya başka bir port kullanma.",
         serverError: "Hesap işlemi şu anda tamamlanamadı. Birkaç saniye sonra tekrar dene. Sorun sürerse http://localhost:3000/api/health adresinin yanıt verdiğini kontrol et.",
-        requestRejected: "İstek tamamlanamadı. Form bilgilerini kontrol edip tekrar dene."
+        requestRejected: "İstek tamamlanamadı. Form bilgilerini kontrol edip tekrar dene.",
+        invalidVerification: "Kod geçersiz veya süresi dolmuş. Giriş ekranından yeni bir kod iste."
     },
     en: {
         unavailable: "The account service cannot be reached. Open http://localhost:3000/pages/account.html and make sure the server is running. You can check http://localhost:3000/api/health in a new tab; if it does not respond, run npm start from the project folder in Terminal.",
@@ -47,7 +58,8 @@ const accountErrorMessages = {
         tooManyAttempts: "There have been too many attempts. For your security, wait a while and try again.",
         origin: "The secure connection could not be verified. Open the account page at http://localhost:3000/pages/account.html; do not use Live Server or a different port.",
         serverError: "The account request could not be completed right now. Try again in a few seconds. If the problem continues, check that http://localhost:3000/api/health responds.",
-        requestRejected: "The request could not be completed. Check the form and try again."
+        requestRejected: "The request could not be completed. Check the form and try again.",
+        invalidVerification: "That code is invalid or expired. Return to sign-in and request a new one."
     },
     fr: {
         unavailable: "Le service de compte est inaccessible. Ouvrez http://localhost:3000/pages/account.html et vérifiez que le serveur fonctionne. Consultez http://localhost:3000/api/health dans un nouvel onglet ; si aucune réponse n'arrive, lancez npm start dans le dossier du projet.",
@@ -60,7 +72,8 @@ const accountErrorMessages = {
         tooManyAttempts: "Il y a eu trop de tentatives. Pour votre sécurité, attendez un peu avant de réessayer.",
         origin: "La connexion sécurisée n'a pas pu être vérifiée. Ouvrez la page via http://localhost:3000/pages/account.html, sans Live Server ni autre port.",
         serverError: "La demande n'a pas pu aboutir. Réessayez dans quelques secondes. Si le problème persiste, vérifiez que http://localhost:3000/api/health répond.",
-        requestRejected: "La demande n'a pas pu aboutir. Vérifiez le formulaire et réessayez."
+        requestRejected: "La demande n'a pas pu aboutir. Vérifiez le formulaire et réessayez.",
+        invalidVerification: "Ce code est invalide ou expiré. Revenez à la connexion et demandez-en un nouveau."
     },
     es: {
         unavailable: "No se puede acceder al servicio de cuenta. Abre http://localhost:3000/pages/account.html y comprueba que el servidor esté activo. Consulta http://localhost:3000/api/health en otra pestaña; si no responde, ejecuta npm start desde la carpeta del proyecto.",
@@ -73,7 +86,8 @@ const accountErrorMessages = {
         tooManyAttempts: "Se han realizado demasiados intentos. Por seguridad, espera un poco antes de volver a intentarlo.",
         origin: "No se pudo verificar la conexión segura. Abre la página en http://localhost:3000/pages/account.html; no uses Live Server ni otro puerto.",
         serverError: "No se pudo completar la solicitud. Inténtalo de nuevo en unos segundos. Si continúa, comprueba que http://localhost:3000/api/health responda.",
-        requestRejected: "No se pudo completar la solicitud. Revisa el formulario e inténtalo de nuevo."
+        requestRejected: "No se pudo completar la solicitud. Revisa el formulario e inténtalo de nuevo.",
+        invalidVerification: "El código no es válido o ha caducado. Vuelve al inicio de sesión y solicita uno nuevo."
     },
     de: {
         unavailable: "Der Kontodienst ist nicht erreichbar. Öffne http://localhost:3000/pages/account.html und prüfe, ob der Server läuft. Rufe http://localhost:3000/api/health in einem neuen Tab auf; falls keine Antwort kommt, starte npm start im Projektordner.",
@@ -86,7 +100,8 @@ const accountErrorMessages = {
         tooManyAttempts: "Es gab zu viele Versuche. Warte zu deiner Sicherheit kurz und versuche es erneut.",
         origin: "Die sichere Verbindung konnte nicht bestätigt werden. Öffne die Seite unter http://localhost:3000/pages/account.html, nicht über Live Server oder einen anderen Port.",
         serverError: "Die Anfrage konnte gerade nicht abgeschlossen werden. Versuche es in einigen Sekunden erneut. Prüfe bei anhaltenden Problemen, ob http://localhost:3000/api/health antwortet.",
-        requestRejected: "Die Anfrage konnte nicht abgeschlossen werden. Prüfe das Formular und versuche es erneut."
+        requestRejected: "Die Anfrage konnte nicht abgeschlossen werden. Prüfe das Formular und versuche es erneut.",
+        invalidVerification: "Der Code ist ungültig oder abgelaufen. Kehre zur Anmeldung zurück und fordere einen neuen an."
     }
 };
 
@@ -139,6 +154,10 @@ async function apiRequest(path, options = {}) {
     }
     if (!response.ok) {
         console.error("Account API request rejected", { method, path: requestUrl.pathname, status: response.status, code: result.code, requestId: result.requestId, error: result.error });
+        if (response.status === 400 && requestUrl.pathname.endsWith("/profile") && typeof result.error === "string") {
+            throw new Error(result.error);
+        }
+        if (response.status === 400 && requestUrl.pathname.endsWith("/verify-login")) throw new Error(messages.invalidVerification);
         if (response.status === 401 && requestUrl.pathname.endsWith("/login")) throw new Error(messages.wrongCredentials);
         if (response.status === 409 && requestUrl.pathname.endsWith("/register")) throw new Error(messages.duplicateEmail);
         if (response.status === 400 && requestUrl.pathname.endsWith("/register")) throw new Error(messages.invalidRegistration);
@@ -168,6 +187,35 @@ const marketNames = {
 const accountTranslations = {
     tr: {
         plansAndSupport: "Planlar ve destek",
+        dashboardAddTrade: "+ Yeni trade",
+        dashboardOverview: "Genel bakış",
+        dashboardTotalTrades: "Toplam trade",
+        overviewDescription: "İşlem performansın ve son kayıtların.",
+        dashboardChartNote: "Kaydedilen işlemlerin kümülatif sonucu",
+        dashboardNoBalance: "Hesap bakiyesi yerine kayıtlı K/Z",
+        dashboardOpenCount: "açık işlem",
+        dashboardClosedCount: "kapanan işlem",
+        dashboardCurrencyBreakdown: "Para birimine göre toplam",
+        dashboardLifetime: "Tüm dönem",
+        accountSettings: "Hesap bilgileri",
+        profileEmailHelp: "E-posta adresi güvenlik nedeniyle bu ekrandan değiştirilemez.",
+        profileLanguage: "Arayüz dili",
+        profileMarketsRequired: "Devam etmek için en az bir piyasa seç.",
+        profileSave: "Bilgileri kaydet",
+        profileSaved: "Profil bilgilerin güncellendi.",
+        statNet: "Net K/Z",
+        statWinRate: "Kazanma oranı",
+        recentTitle: "Son işlemler",
+        chartTitle: "Performans",
+        viewAll: "Tümünü gör ↗",
+        dashboardNoClosed: "Henüz kapanan işlem yok",
+        chartEmpty: "Kapattığın işlemler burada görünecek.",
+        tradeSaved: "Trade kaydedildi.",
+        tradeSaving: "Trade kaydediliyor…",
+        tradeOptionCustom: "Diğer (kendim yazacağım)",
+        tradeEdit: "Düzenle",
+        tradeDelete: "Sil",
+        tradeDeleteConfirm: "Bu trade kaydını silmek istiyor musun?",
         authEyebrow: "KİŞİSEL TRADING ALANIN",
         authMainTitle: "İşlemlerin<br><em>sana özel.</em>",
         authDescription: "Her kaydın hesabında şifreli saklanır. Piyasalarını ve işlem alışkanlıklarını belirle, profesyonel trade günlüğünü hemen kullanmaya başla.",
@@ -211,9 +259,7 @@ const accountTranslations = {
         dashEyebrow: "KİŞİSEL ALAN",
         dashGreeting: "Merhaba",
         dashSubtitle: "Trade günlüğün sadece senin hesabında şifreli olarak saklanır.",
-        btnExportCsv: "Tümünü CSV İndir",
-        btnExportJson: "JSON Yedeği",
-        btnLogout: "Çıkış Yap ↗",
+        btnLogout: "Çıkış yap",
         vaultTitle: "Şifreli Kişisel Kasa",
         vaultDesc: "Profilin, işlemlerin ve grafiklerin AES-256-GCM ile diskte şifreli tutulur; parolan scrypt özeti olarak saklanır. Şifreleme anahtarı uygulama sunucusunda bulunduğundan bu uçtan uca şifreleme değildir. Dışa aktarımlar şifresizdir.",
         journalEyebrow: "YENİ KAYIT",
@@ -221,6 +267,12 @@ const accountTranslations = {
         journalStep: "01 / KAYIT",
         tradeBasics: "Temel bilgiler",
         tradeRiskDetails: "Pozisyon ve risk detayları",
+        tradeMarginAmount: "Kullanılan teminat",
+        tradeCalculationHint: "Forex'te lot büyüklüğünü seçerek 1 lotun kaç birim olduğunu belirle. P&L paritenin karşıt para birimindedir; diğer para birimlerine çevrilmez.",
+        tradeCalcPnl: "Net K/Z",
+        tradeCalcNotional: "Pozisyon büyüklüğü",
+        tradeCalcMargin: "Tahmini teminat",
+        tradeCalcRoe: "Teminat getirisi",
         tradeReviewDetails: "Notlar ve değerlendirme",
         tradeMediaDetails: "Grafik ve ekran görüntüleri",
         tradeMarket: "Piyasa",
@@ -240,8 +292,8 @@ const accountTranslations = {
         tradeExitPrice: "Çıkış Fiyatı",
         tradeOutcome: "İşlem sonucu",
         outcomeOpen: "Açık",
-        outcomeWin: "Kâr",
-        outcomeLoss: "Zarar",
+        outcomeWin: "Kârla kapandı",
+        outcomeLoss: "Zararda kapandı",
         outcomeBreakeven: "Başabaş",
         outcomePartial: "Kısmi kapandı",
         tradeExitReason: "Çıkış nedeni",
@@ -253,6 +305,11 @@ const accountTranslations = {
         exitReasonLiquidation: "Likide oldu",
         exitReasonPartial: "Kısmi çıkış",
         tradeQuantity: "Miktar / Kontrat",
+        tradeForexLots: "Lot miktarı",
+        tradeContractSize: "1 lot = birim (1:X)",
+        tradeMicroLot: "Mikro 1.000",
+        tradeMiniLot: "Mini 10.000",
+        tradeStandardLot: "Standart 100.000",
         tradeLeverage: "Kaldıraç",
         tradeStopLoss: "Stop Loss",
         tradeTakeProfit: "Take Profit",
@@ -266,7 +323,7 @@ const accountTranslations = {
         tradeSession: "Seans",
         tradeMoodBefore: "İşlem Öncesi Duygu",
         tradeMoodAfter: "İşlem Sonrası Duygu",
-        tradeCurrency: "Rapor Para Birimi",
+        tradeCurrency: "K/Z Para Birimi",
         tradeNotes: "İşlem Notları & 5N1K Analizi",
         tradeEntryReason: "İşleme giriş gerekçem",
         tradeConfluences: "Giriş teyitleri / confluence",
@@ -281,14 +338,41 @@ const accountTranslations = {
         archiveHeading: "Trade Geçmişin",
         searchPlaceholder: "Sembol / strateji ara",
         filterAllMarkets: "Tüm piyasalar",
-        btnExportSelectedCsv: "Seçileni CSV İndir",
-        btnExportSelectedJson: "Seçileni JSON İndir",
         emptyTrades: "Henüz trade kaydetmedin.",
         footerTagline: "Kişisel trading günlüğü",
         footerPrivacy: "Gizlilik ve kullanım"
     },
     en: {
         plansAndSupport: "Plans & Support",
+        dashboardAddTrade: "+ New trade",
+        dashboardOverview: "Overview",
+        dashboardTotalTrades: "Total trades",
+        overviewDescription: "Your trading performance and recent entries.",
+        dashboardChartNote: "Cumulative result from your recorded trades",
+        dashboardNoBalance: "Recorded P&L, not account balance",
+        dashboardOpenCount: "open trades",
+        dashboardClosedCount: "closed trades",
+        dashboardCurrencyBreakdown: "Totals by currency",
+        dashboardLifetime: "All time",
+        accountSettings: "Account details",
+        profileEmailHelp: "For security, your email cannot be changed here.",
+        profileLanguage: "Interface language",
+        profileMarketsRequired: "Select at least one market to continue.",
+        profileSave: "Save details",
+        profileSaved: "Your profile details were updated.",
+        statNet: "Net P&L",
+        statWinRate: "Win rate",
+        recentTitle: "Recent trades",
+        chartTitle: "Performance",
+        viewAll: "View all ↗",
+        dashboardNoClosed: "No closed trades yet",
+        chartEmpty: "Closed trades will appear here.",
+        tradeSaved: "Trade saved.",
+        tradeSaving: "Saving trade…",
+        tradeOptionCustom: "Other (enter my own)",
+        tradeEdit: "Edit",
+        tradeDelete: "Delete",
+        tradeDeleteConfirm: "Are you sure you want to delete this trade record?",
         authEyebrow: "YOUR PRIVATE TRADING SPACE",
         authMainTitle: "Your trades,<br><em>private to you.</em>",
         authDescription: "Every record is stored encrypted in your vault. Set your markets and habits, and start keeping your edge today.",
@@ -332,9 +416,7 @@ const accountTranslations = {
         dashEyebrow: "PRIVATE VAULT",
         dashGreeting: "Welcome",
         dashSubtitle: "Your trading journal is encrypted and strictly accessible by you.",
-        btnExportCsv: "Export All CSV",
-        btnExportJson: "JSON Backup",
-        btnLogout: "Sign Out ↗",
+        btnLogout: "Sign out",
         vaultTitle: "Encrypted Private Vault",
         vaultDesc: "Your profile, trades, and charts are encrypted at rest with AES-256-GCM; your password is stored as a scrypt hash. The application server holds the encryption key, so this is not end-to-end encryption. Exports are unencrypted.",
         journalEyebrow: "NEW ENTRY",
@@ -342,6 +424,12 @@ const accountTranslations = {
         journalStep: "01 / LOG",
         tradeBasics: "Trade basics",
         tradeRiskDetails: "Position & risk details",
+        tradeMarginAmount: "Margin used",
+        tradeCalculationHint: "For Forex, choose units per lot. P&L is shown in the pair's quote currency and is not converted to other currencies.",
+        tradeCalcPnl: "Net P&L",
+        tradeCalcNotional: "Position size",
+        tradeCalcMargin: "Estimated margin",
+        tradeCalcRoe: "Margin return",
         tradeReviewDetails: "Notes & review",
         tradeMediaDetails: "Charts & screenshots",
         tradeMarket: "Market",
@@ -361,8 +449,8 @@ const accountTranslations = {
         tradeExitPrice: "Exit Price",
         tradeOutcome: "Trade outcome",
         outcomeOpen: "Open",
-        outcomeWin: "Profit",
-        outcomeLoss: "Loss",
+        outcomeWin: "Closed in profit",
+        outcomeLoss: "Closed at a loss",
         outcomeBreakeven: "Breakeven",
         outcomePartial: "Partially closed",
         tradeExitReason: "Exit reason",
@@ -374,6 +462,11 @@ const accountTranslations = {
         exitReasonLiquidation: "Liquidated",
         exitReasonPartial: "Partial exit",
         tradeQuantity: "Quantity / Contracts",
+        tradeForexLots: "Lot quantity",
+        tradeContractSize: "Units per lot (1:X)",
+        tradeMicroLot: "Micro 1,000",
+        tradeMiniLot: "Mini 10,000",
+        tradeStandardLot: "Standard 100,000",
         tradeLeverage: "Leverage",
         tradeStopLoss: "Stop Loss",
         tradeTakeProfit: "Take Profit",
@@ -387,7 +480,7 @@ const accountTranslations = {
         tradeSession: "Session",
         tradeMoodBefore: "Mood Before",
         tradeMoodAfter: "Mood After",
-        tradeCurrency: "Reporting Currency",
+        tradeCurrency: "P&L Currency",
         tradeNotes: "Trade Notes & Analysis",
         tradeEntryReason: "Why I entered this trade",
         tradeConfluences: "Entry confirmations / confluences",
@@ -402,14 +495,41 @@ const accountTranslations = {
         archiveHeading: "Trade History",
         searchPlaceholder: "Search symbol / strategy",
         filterAllMarkets: "All markets",
-        btnExportSelectedCsv: "Export Selected CSV",
-        btnExportSelectedJson: "Export Selected JSON",
         emptyTrades: "No trades logged yet.",
         footerTagline: "Personal trading journal",
         footerPrivacy: "Privacy & Terms"
     },
     fr: {
         plansAndSupport: "Forfaits & Support",
+        dashboardAddTrade: "+ Nouveau trade",
+        dashboardOverview: "Vue d’ensemble",
+        dashboardTotalTrades: "Trades au total",
+        overviewDescription: "Vos performances et vos trades récents.",
+        dashboardChartNote: "Résultat cumulé de vos trades enregistrés",
+        dashboardNoBalance: "P&L enregistré, pas le solde du compte",
+        dashboardOpenCount: "trades ouverts",
+        dashboardClosedCount: "trades clôturés",
+        dashboardCurrencyBreakdown: "Totaux par devise",
+        dashboardLifetime: "Depuis le début",
+        accountSettings: "Informations du compte",
+        profileEmailHelp: "Pour votre sécurité, l’e-mail ne peut pas être modifié ici.",
+        profileLanguage: "Langue de l’interface",
+        profileMarketsRequired: "Sélectionnez au moins un marché pour continuer.",
+        profileSave: "Enregistrer",
+        profileSaved: "Vos informations ont été mises à jour.",
+        statNet: "P&L net",
+        statWinRate: "Taux de réussite",
+        recentTitle: "Trades récents",
+        chartTitle: "Performance",
+        viewAll: "Tout voir ↗",
+        dashboardNoClosed: "Aucun trade clôturé",
+        chartEmpty: "Les trades clôturés apparaîtront ici.",
+        tradeSaved: "Trade enregistré.",
+        tradeSaving: "Enregistrement du trade…",
+        tradeOptionCustom: "Autre (saisie libre)",
+        tradeEdit: "Modifier",
+        tradeDelete: "Supprimer",
+        tradeDeleteConfirm: "Voulez-vous vraiment supprimer ce trade ?",
         authEyebrow: "ESPACE DE TRADING PERSONNEL",
         authMainTitle: "Vos trades,<br><em>en toute intimité.</em>",
         authDescription: "Tous vos enregistrements sont chiffrés. Choisissez vos marchés et commencez à consigner vos décisions dès aujourd'hui.",
@@ -453,9 +573,7 @@ const accountTranslations = {
         dashEyebrow: "ESPACE PERSONNEL",
         dashGreeting: "Bienvenue",
         dashSubtitle: "Votre journal de trading est chiffré et strictement accessible par vous.",
-        btnExportCsv: "Exporter tout en CSV",
-        btnExportJson: "Sauvegarde JSON",
-        btnLogout: "Déconnexion ↗",
+        btnLogout: "Déconnexion",
         vaultTitle: "Coffre personnel chiffré",
         vaultDesc: "Votre profil, vos trades et vos graphiques sont chiffrés au repos avec AES-256-GCM ; votre mot de passe est stocké sous forme de hachage scrypt. Le serveur détient la clé de chiffrement : ce n'est donc pas un chiffrement de bout en bout. Les exports ne sont pas chiffrés.",
         journalEyebrow: "NOUVELLE ENTRÉE",
@@ -463,6 +581,12 @@ const accountTranslations = {
         journalStep: "01 / ENREGISTRER",
         tradeBasics: "Informations principales",
         tradeRiskDetails: "Position et risque",
+        tradeMarginAmount: "Marge utilisée",
+        tradeCalculationHint: "Pour le Forex, choisissez le nombre d'unités par lot. Le P&L est affiché dans la devise de contrepartie et n'est pas converti.",
+        tradeCalcPnl: "P&L net",
+        tradeCalcNotional: "Taille de position",
+        tradeCalcMargin: "Marge estimée",
+        tradeCalcRoe: "Rendement de la marge",
         tradeReviewDetails: "Notes et analyse",
         tradeMediaDetails: "Graphiques et captures",
         tradeMarket: "Marché",
@@ -482,8 +606,8 @@ const accountTranslations = {
         tradeExitPrice: "Prix de sortie",
         tradeOutcome: "Résultat du trade",
         outcomeOpen: "Ouvert",
-        outcomeWin: "Gain",
-        outcomeLoss: "Perte",
+        outcomeWin: "Clôturé en gain",
+        outcomeLoss: "Clôturé en perte",
         outcomeBreakeven: "À l'équilibre",
         outcomePartial: "Partiellement clôturé",
         tradeExitReason: "Motif de sortie",
@@ -495,6 +619,11 @@ const accountTranslations = {
         exitReasonLiquidation: "Liquidation",
         exitReasonPartial: "Sortie partielle",
         tradeQuantity: "Quantité / Contrats",
+        tradeForexLots: "Quantité de lots",
+        tradeContractSize: "Unités par lot (1:X)",
+        tradeMicroLot: "Micro 1 000",
+        tradeMiniLot: "Mini 10 000",
+        tradeStandardLot: "Standard 100 000",
         tradeLeverage: "Effet de levier",
         tradeStopLoss: "Stop Loss",
         tradeTakeProfit: "Take Profit",
@@ -508,7 +637,7 @@ const accountTranslations = {
         tradeSession: "Session",
         tradeMoodBefore: "Émotion avant",
         tradeMoodAfter: "Émotion après",
-        tradeCurrency: "Devise de compte",
+        tradeCurrency: "Devise du P&L",
         tradeNotes: "Notes et analyse du trade",
         tradeEntryReason: "Pourquoi je suis entré dans ce trade",
         tradeConfluences: "Confirmations d'entrée / confluences",
@@ -523,14 +652,41 @@ const accountTranslations = {
         archiveHeading: "Historique des trades",
         searchPlaceholder: "Rechercher symbole / stratégie",
         filterAllMarkets: "Tous les marchés",
-        btnExportSelectedCsv: "Exporter la sélection en CSV",
-        btnExportSelectedJson: "Exporter la sélection en JSON",
         emptyTrades: "Aucun trade enregistré pour le moment.",
         footerTagline: "Journal de trading personnel",
         footerPrivacy: "Confidentialité et conditions"
     },
     es: {
         plansAndSupport: "Planes y apoyo",
+        dashboardAddTrade: "+ Nuevo trade",
+        dashboardOverview: "Resumen",
+        dashboardTotalTrades: "Trades totales",
+        overviewDescription: "Tu rendimiento y tus operaciones recientes.",
+        dashboardChartNote: "Resultado acumulado de tus trades registrados",
+        dashboardNoBalance: "P/G registrado, no saldo de la cuenta",
+        dashboardOpenCount: "trades abiertos",
+        dashboardClosedCount: "trades cerrados",
+        dashboardCurrencyBreakdown: "Totales por moneda",
+        dashboardLifetime: "Todo el período",
+        accountSettings: "Datos de la cuenta",
+        profileEmailHelp: "Por seguridad, el correo no se puede cambiar aquí.",
+        profileLanguage: "Idioma de la interfaz",
+        profileMarketsRequired: "Selecciona al menos un mercado para continuar.",
+        profileSave: "Guardar datos",
+        profileSaved: "Tus datos se actualizaron.",
+        statNet: "P/G neto",
+        statWinRate: "Tasa de aciertos",
+        recentTitle: "Operaciones recientes",
+        chartTitle: "Rendimiento",
+        viewAll: "Ver todo ↗",
+        dashboardNoClosed: "Aún no hay operaciones cerradas",
+        chartEmpty: "Aquí aparecerán tus operaciones cerradas.",
+        tradeSaved: "Operación guardada.",
+        tradeSaving: "Guardando operación…",
+        tradeOptionCustom: "Otro (escribir manualmente)",
+        tradeEdit: "Editar",
+        tradeDelete: "Eliminar",
+        tradeDeleteConfirm: "¿Seguro que quieres eliminar esta operación?",
         authEyebrow: "TU ESPACIO PERSONAL DE TRADING",
         authMainTitle: "Tus operaciones,<br><em>totalmente privadas.</em>",
         authDescription: "Cada registro se almacena cifrado en tu bóveda. Configura tus mercados y hábitos, y perfecciona tu método hoy mismo.",
@@ -574,9 +730,7 @@ const accountTranslations = {
         dashEyebrow: "ÁREA PRIVADA",
         dashGreeting: "Hola",
         dashSubtitle: "Tu diario de trading está cifrado y accesible solo por ti.",
-        btnExportCsv: "Descargar todo en CSV",
-        btnExportJson: "Copia de respaldo JSON",
-        btnLogout: "Cerrar sesión ↗",
+        btnLogout: "Cerrar sesión",
         vaultTitle: "Bóveda personal cifrada",
         vaultDesc: "Tu perfil, operaciones y gráficos se cifran en reposo con AES-256-GCM; tu contraseña se guarda como hash scrypt. El servidor de la aplicación tiene la clave, así que no es cifrado de extremo a extremo. Las exportaciones no están cifradas.",
         journalEyebrow: "NUEVA ENTRADA",
@@ -584,6 +738,12 @@ const accountTranslations = {
         journalStep: "01 / REGISTRO",
         tradeBasics: "Datos principales",
         tradeRiskDetails: "Posición y riesgo",
+        tradeMarginAmount: "Margen utilizado",
+        tradeCalculationHint: "En Forex, elige las unidades por lote. El P&L se muestra en la divisa cotizada del par y no se convierte.",
+        tradeCalcPnl: "P&L neto",
+        tradeCalcNotional: "Tamaño de posición",
+        tradeCalcMargin: "Margen estimado",
+        tradeCalcRoe: "Rendimiento del margen",
         tradeReviewDetails: "Notas y análisis",
         tradeMediaDetails: "Gráficos e imágenes",
         tradeMarket: "Mercado",
@@ -603,8 +763,8 @@ const accountTranslations = {
         tradeExitPrice: "Precio de salida",
         tradeOutcome: "Resultado de la operación",
         outcomeOpen: "Abierta",
-        outcomeWin: "Ganancia",
-        outcomeLoss: "Pérdida",
+        outcomeWin: "Cerrada con ganancias",
+        outcomeLoss: "Cerrada con pérdidas",
         outcomeBreakeven: "Sin pérdidas ni ganancias",
         outcomePartial: "Cierre parcial",
         tradeExitReason: "Motivo de salida",
@@ -616,6 +776,11 @@ const accountTranslations = {
         exitReasonLiquidation: "Liquidación",
         exitReasonPartial: "Salida parcial",
         tradeQuantity: "Cantidad / Contratos",
+        tradeForexLots: "Cantidad de lotes",
+        tradeContractSize: "Unidades por lote (1:X)",
+        tradeMicroLot: "Micro 1.000",
+        tradeMiniLot: "Mini 10.000",
+        tradeStandardLot: "Estándar 100.000",
         tradeLeverage: "Apalancamiento",
         tradeStopLoss: "Stop Loss",
         tradeTakeProfit: "Take Profit",
@@ -629,7 +794,7 @@ const accountTranslations = {
         tradeSession: "Sesión",
         tradeMoodBefore: "Estado antes",
         tradeMoodAfter: "Estado después",
-        tradeCurrency: "Moneda",
+        tradeCurrency: "Moneda del P&L",
         tradeNotes: "Notas y análisis de la operación",
         tradeEntryReason: "Por qué entré en esta operación",
         tradeConfluences: "Confirmaciones de entrada / confluencias",
@@ -644,14 +809,41 @@ const accountTranslations = {
         archiveHeading: "Historial de Operaciones",
         searchPlaceholder: "Buscar símbolo / estrategia",
         filterAllMarkets: "Todos los mercados",
-        btnExportSelectedCsv: "Exportar selección CSV",
-        btnExportSelectedJson: "Exportar selección JSON",
         emptyTrades: "Aún no has registrado ninguna operación.",
         footerTagline: "Diario personal de trading",
         footerPrivacy: "Privacidad y términos"
     },
     de: {
         plansAndSupport: "Tarife & Support",
+        dashboardAddTrade: "+ Neuer Trade",
+        dashboardOverview: "Übersicht",
+        dashboardTotalTrades: "Trades insgesamt",
+        overviewDescription: "Deine Trading-Performance und letzten Einträge.",
+        dashboardChartNote: "Kumuliertes Ergebnis deiner erfassten Trades",
+        dashboardNoBalance: "Erfasstes P&L, kein Kontostand",
+        dashboardOpenCount: "offene Trades",
+        dashboardClosedCount: "geschlossene Trades",
+        dashboardCurrencyBreakdown: "Summen nach Währung",
+        dashboardLifetime: "Gesamter Zeitraum",
+        accountSettings: "Kontodaten",
+        profileEmailHelp: "Aus Sicherheitsgründen kann die E-Mail hier nicht geändert werden.",
+        profileLanguage: "Oberflächensprache",
+        profileMarketsRequired: "Wähle mindestens einen Markt aus.",
+        profileSave: "Daten speichern",
+        profileSaved: "Deine Kontodaten wurden aktualisiert.",
+        statNet: "Netto-P&L",
+        statWinRate: "Trefferquote",
+        recentTitle: "Letzte Trades",
+        chartTitle: "Performance",
+        viewAll: "Alle anzeigen ↗",
+        dashboardNoClosed: "Noch keine geschlossenen Trades",
+        chartEmpty: "Geschlossene Trades erscheinen hier.",
+        tradeSaved: "Trade gespeichert.",
+        tradeSaving: "Trade wird gespeichert…",
+        tradeOptionCustom: "Andere (selbst eingeben)",
+        tradeEdit: "Bearbeiten",
+        tradeDelete: "Löschen",
+        tradeDeleteConfirm: "Möchtest du diesen Trade wirklich löschen?",
         authEyebrow: "DEIN PRIVATER TRADING-BEREICH",
         authMainTitle: "Deine Trades,<br><em>vollständig privat.</em>",
         authDescription: "Jeder Datensatz wird verschlüsselt in deinem Tresor aufbewahrt. Wähle deine Märkte und starte noch heute.",
@@ -695,9 +887,7 @@ const accountTranslations = {
         dashEyebrow: "PRIVATER BEREICH",
         dashGreeting: "Willkommen",
         dashSubtitle: "Dein Trading-Tagebuch ist verschlüsselt und nur für dich zugänglich.",
-        btnExportCsv: "Alles als CSV exportieren",
-        btnExportJson: "JSON-Sicherung",
-        btnLogout: "Abmelden ↗",
+        btnLogout: "Abmelden",
         vaultTitle: "Verschlüsselter persönlicher Tresor",
         vaultDesc: "Dein Profil, deine Trades und Charts werden im Ruhezustand mit AES-256-GCM verschlüsselt; dein Passwort wird als scrypt-Hash gespeichert. Der Anwendungsserver besitzt den Schlüssel, daher ist dies keine Ende-zu-Ende-Verschlüsselung. Exporte sind unverschlüsselt.",
         journalEyebrow: "NEUER EINTRAG",
@@ -705,6 +895,12 @@ const accountTranslations = {
         journalStep: "01 / EINTRAG",
         tradeBasics: "Trade-Grunddaten",
         tradeRiskDetails: "Position und Risiko",
+        tradeMarginAmount: "Verwendete Margin",
+        tradeCalculationHint: "Wähle für Forex die Einheiten pro Lot. Der P&L wird in der Kurswährung des Paares angezeigt und nicht umgerechnet.",
+        tradeCalcPnl: "Netto-P&L",
+        tradeCalcNotional: "Positionsgröße",
+        tradeCalcMargin: "Geschätzte Margin",
+        tradeCalcRoe: "Margin-Rendite",
         tradeReviewDetails: "Notizen und Analyse",
         tradeMediaDetails: "Charts und Screenshots",
         tradeMarket: "Markt",
@@ -724,8 +920,8 @@ const accountTranslations = {
         tradeExitPrice: "Ausstiegspreis",
         tradeOutcome: "Trade-Ergebnis",
         outcomeOpen: "Offen",
-        outcomeWin: "Gewinn",
-        outcomeLoss: "Verlust",
+        outcomeWin: "Mit Gewinn geschlossen",
+        outcomeLoss: "Mit Verlust geschlossen",
         outcomeBreakeven: "Break-even",
         outcomePartial: "Teilweise geschlossen",
         tradeExitReason: "Ausstiegsgrund",
@@ -737,6 +933,11 @@ const accountTranslations = {
         exitReasonLiquidation: "Liquidiert",
         exitReasonPartial: "Teilweiser Ausstieg",
         tradeQuantity: "Menge / Kontrakte",
+        tradeForexLots: "Lot-Menge",
+        tradeContractSize: "Einheiten pro Lot (1:X)",
+        tradeMicroLot: "Micro 1.000",
+        tradeMiniLot: "Mini 10.000",
+        tradeStandardLot: "Standard 100.000",
         tradeLeverage: "Hebel",
         tradeStopLoss: "Stop Loss",
         tradeTakeProfit: "Take Profit",
@@ -750,7 +951,7 @@ const accountTranslations = {
         tradeSession: "Handelszeit",
         tradeMoodBefore: "Gefühl vorher",
         tradeMoodAfter: "Gefühl nachher",
-        tradeCurrency: "Berichtswährung",
+        tradeCurrency: "P&L-Währung",
         tradeNotes: "Notizen & Analyse",
         tradeEntryReason: "Warum ich in diesen Trade eingestiegen bin",
         tradeConfluences: "Einstiegsbestätigungen / Confluences",
@@ -765,13 +966,92 @@ const accountTranslations = {
         archiveHeading: "Trade-Historie",
         searchPlaceholder: "Symbol / Strategie suchen",
         filterAllMarkets: "Alle Märkte",
-        btnExportSelectedCsv: "Auswahl als CSV exportieren",
-        btnExportSelectedJson: "Auswahl als JSON exportieren",
         emptyTrades: "Bisher wurden keine Trades erfasst.",
         footerTagline: "Persönliches Trading-Tagebuch",
         footerPrivacy: "Datenschutz & Nutzungsbedingungen"
     }
 };
+
+Object.assign(accountTranslations.tr, {
+    forgetDevice: "Bu cihazı hatırlamayı bırak",
+    deviceForgotten: "Bu cihaz artık hatırlanmayacak; sonraki girişinde e-posta kodu istenecek.",
+    loginVerificationTitle: "E-posta kodunu doğrula",
+    loginVerificationSubtitle: "Girişini tamamlamak için e-postana gönderdiğimiz 6 haneli kodu gir.",
+    loginVerificationSent: "Doğrulama kodu şu adrese gönderildi:",
+    loginCodeLabel: "6 haneli kod",
+    rememberThisDevice: "Bu cihazı 30 gün hatırla",
+    verifyLogin: "Kodu doğrula ve giriş yap",
+    backToLogin: "Giriş ekranına dön",
+    exportTrades: "Dışarı aktar",
+    exportCsvAll: "CSV + görselleri ZIP olarak indir",
+    exportJsonAll: "JSON + görselleri ZIP olarak indir",
+    exportCsvSelected: "Seçilenleri CSV + görsellerle ZIP indir",
+    exportJsonSelected: "Seçilenleri JSON + görsellerle ZIP indir"
+});
+Object.assign(accountTranslations.en, {
+    forgetDevice: "Forget this device",
+    deviceForgotten: "This device is no longer remembered; email verification will be required next time.",
+    loginVerificationTitle: "Verify your email code",
+    loginVerificationSubtitle: "Enter the 6-digit code we sent to your email to finish signing in.",
+    loginVerificationSent: "A verification code was sent to:",
+    loginCodeLabel: "6-digit code",
+    rememberThisDevice: "Remember this device for 30 days",
+    verifyLogin: "Verify code and sign in",
+    backToLogin: "Back to sign in",
+    exportTrades: "Export",
+    exportCsvAll: "Download CSV + images as ZIP",
+    exportJsonAll: "Download JSON + images as ZIP",
+    exportCsvSelected: "Download selected CSV + images as ZIP",
+    exportJsonSelected: "Download selected JSON + images as ZIP"
+});
+Object.assign(accountTranslations.fr, {
+    forgetDevice: "Oublier cet appareil",
+    deviceForgotten: "Cet appareil ne sera plus mémorisé ; le code e-mail sera demandé à la prochaine connexion.",
+    loginVerificationTitle: "Vérifiez votre code e-mail",
+    loginVerificationSubtitle: "Saisissez le code à 6 chiffres envoyé par e-mail pour terminer la connexion.",
+    loginVerificationSent: "Un code de vérification a été envoyé à :",
+    loginCodeLabel: "Code à 6 chiffres",
+    rememberThisDevice: "Mémoriser cet appareil pendant 30 jours",
+    verifyLogin: "Vérifier et se connecter",
+    backToLogin: "Retour à la connexion",
+    exportTrades: "Exporter",
+    exportCsvAll: "Télécharger CSV et images en ZIP",
+    exportJsonAll: "Télécharger JSON et images en ZIP",
+    exportCsvSelected: "Télécharger la sélection CSV et images en ZIP",
+    exportJsonSelected: "Télécharger la sélection JSON et images en ZIP"
+});
+Object.assign(accountTranslations.es, {
+    forgetDevice: "Olvidar este dispositivo",
+    deviceForgotten: "Este dispositivo ya no se recordará; se pedirá un código por correo la próxima vez.",
+    loginVerificationTitle: "Verifica tu código de correo",
+    loginVerificationSubtitle: "Introduce el código de 6 dígitos que enviamos a tu correo para iniciar sesión.",
+    loginVerificationSent: "Enviamos un código de verificación a:",
+    loginCodeLabel: "Código de 6 dígitos",
+    rememberThisDevice: "Recordar este dispositivo durante 30 días",
+    verifyLogin: "Verificar código e iniciar sesión",
+    backToLogin: "Volver al inicio de sesión",
+    exportTrades: "Exportar",
+    exportCsvAll: "Descargar CSV e imágenes en ZIP",
+    exportJsonAll: "Descargar JSON e imágenes en ZIP",
+    exportCsvSelected: "Descargar selección CSV e imágenes en ZIP",
+    exportJsonSelected: "Descargar selección JSON e imágenes en ZIP"
+});
+Object.assign(accountTranslations.de, {
+    forgetDevice: "Dieses Gerät vergessen",
+    deviceForgotten: "Dieses Gerät wird nicht mehr gespeichert; beim nächsten Anmelden ist ein E-Mail-Code erforderlich.",
+    loginVerificationTitle: "E-Mail-Code bestätigen",
+    loginVerificationSubtitle: "Gib den 6-stelligen Code ein, den wir dir zum Anmelden per E-Mail gesendet haben.",
+    loginVerificationSent: "Ein Bestätigungscode wurde gesendet an:",
+    loginCodeLabel: "6-stelliger Code",
+    rememberThisDevice: "Dieses Gerät 30 Tage merken",
+    verifyLogin: "Code bestätigen und anmelden",
+    backToLogin: "Zurück zur Anmeldung",
+    exportTrades: "Exportieren",
+    exportCsvAll: "CSV und Bilder als ZIP herunterladen",
+    exportJsonAll: "JSON und Bilder als ZIP herunterladen",
+    exportCsvSelected: "Ausgewählte CSV und Bilder als ZIP herunterladen",
+    exportJsonSelected: "Ausgewählte JSON und Bilder als ZIP herunterladen"
+});
 
 // Universal Language Controller
 function applyAccountLanguage(lang) {
@@ -795,7 +1075,12 @@ function applyAccountLanguage(lang) {
         }
     });
 
-    if (profile) renderTrades();
+    if (profile) {
+        renderTrades();
+        renderDashboard();
+    }
+    updateForexContractControls();
+    updateTradeCalculationPreview();
 }
 
 // Theme Controller
@@ -839,6 +1124,13 @@ function initPasswordToggles() {
             btn.textContent = isPassword ? "🙈" : "👁️";
         });
     });
+    document.querySelectorAll("[data-contract-size-preset]").forEach((button) => {
+        button.addEventListener("click", () => {
+            tradeForm.elements.contractSize.value = button.dataset.contractSizePreset;
+            updateForexContractControls();
+            updateTradeResultFields();
+        });
+    });
 }
 
 
@@ -847,8 +1139,34 @@ function showAuthTab(tab) {
     const isRegister = tab === "register";
 
     loginPanel.hidden = !isLogin;
+    loginVerificationPanel.hidden = true;
     registerPanel.hidden = !isRegister;
     forgotPanel.hidden = tab !== "forgot";
+    pendingLoginChallenge = "";
+    loginVerificationForm.reset();
+    showError("#login-verification-error", "");
+}
+
+function showLoginVerification(result) {
+    pendingLoginChallenge = result.challengeId;
+    loginPanel.hidden = true;
+    registerPanel.hidden = true;
+    forgotPanel.hidden = true;
+    loginVerificationPanel.hidden = false;
+    const language = currentAccountLanguage();
+    const dict = accountTranslations[language] || accountTranslations.tr;
+    document.querySelector("#login-verification-info").textContent = `${dict.loginVerificationSent} ${result.emailHint}`;
+    document.querySelector("#login-code").focus();
+}
+
+async function finishAuthentication(result) {
+    if (result.requiresVerification) {
+        showLoginVerification(result);
+        return;
+    }
+    csrfToken = result.csrfToken;
+    showUserDashboard(result.profile);
+    await loadTrades();
 }
 
 function showError(id, message) {
@@ -870,17 +1188,22 @@ function showUserDashboard(user) {
     authView.hidden = true;
     dashboardView.hidden = false;
     document.querySelector("#user-name").textContent = user.name;
+    document.querySelector("#overview-user-name").textContent = user.name;
+    profileForm.elements.name.value = user.name || "";
+    profileForm.elements.email.value = user.email || "";
+    profileForm.elements.phone.value = user.phone || "";
+    profileForm.elements.intensity.value = user.preferences?.intensity || "occasional";
+    profileForm.elements.currency.value = user.preferences?.currency || "TRY";
+    profileForm.elements.symbols.value = (user.preferences?.symbols || []).join(", ");
+    profileForm.elements.language.value = user.language || currentAccountLanguage();
+    const markets = new Set(user.preferences?.markets || []);
+    profileForm.querySelectorAll('[name="profileMarkets"]').forEach((input) => {
+        input.checked = markets.has(input.value);
+    });
     const currencySelect = tradeForm.elements.currency;
     if (user.preferences?.currency && [...currencySelect.options].some((option) => option.value === user.preferences.currency)) {
         currencySelect.value = user.preferences.currency;
     }
-}
-
-function calculatePnl(trade) {
-    if (trade.exitPrice === null || trade.exitPrice === undefined || trade.exitPrice === "") return null;
-    const direction = trade.side === "short" ? -1 : 1;
-    const gross = (Number(trade.exitPrice) - Number(trade.entryPrice)) * Number(trade.quantity) * direction;
-    return gross - (Number(trade.fees) || 0) - (Number(trade.funding) || 0);
 }
 
 function formatNumber(value, currency) {
@@ -895,6 +1218,215 @@ function formatDate(value) {
     const curLang = localStorage.getItem("ledgerly-language") || "tr";
     const options = value.includes("T") ? { dateStyle: "medium", timeStyle: "short" } : { dateStyle: "medium" };
     return Number.isNaN(date.getTime()) ? value : new Intl.DateTimeFormat(curLang, options).format(date);
+}
+
+function localDateTimeInputValue(date = new Date()) {
+    const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
+    return localDate.toISOString().slice(0, 16);
+}
+
+function normalizeTradeDates(trade) {
+    const today = localDateTimeInputValue();
+    return {
+        ...trade,
+        openedAt: trade.openedAt || today,
+        closedAt: trade.closedAt || (isClosedTrade(trade) ? today : "")
+    };
+}
+
+function updateForexContractControls({ setDefaultSize = false, syncQuoteCurrency = false } = {}) {
+    const isForex = tradeForm.elements.market.value === "forex";
+    const contractField = tradeForm.elements.contractSize;
+    document.querySelector("[data-forex-contract-field]").hidden = !isForex;
+    contractField.required = isForex;
+    if (!isForex) contractField.value = "1";
+    else if (setDefaultSize) contractField.value = "100000";
+
+    const curLang = localStorage.getItem("ledgerly-language") || "tr";
+    const dict = accountTranslations[curLang] || accountTranslations.tr;
+    document.querySelector("[data-quantity-label]").textContent = isForex ? dict.tradeForexLots : dict.tradeQuantity;
+    document.querySelectorAll("[data-contract-size-preset]").forEach((button) => {
+        button.setAttribute("aria-pressed", String(isForex && contractField.value === button.dataset.contractSizePreset));
+    });
+
+    if (syncQuoteCurrency && isForex) {
+        const symbol = tradeForm.elements.symbol.value.toUpperCase().replace(/[^A-Z]/g, "");
+        const quoteCurrency = symbol.match(/^[A-Z]{3}([A-Z]{3})$/)?.[1];
+        if (quoteCurrency) {
+            const currencyField = tradeForm.elements.currency;
+            let option = [...currencyField.options].find((item) => item.value === quoteCurrency);
+            if (!option) {
+                option = document.createElement("option");
+                option.value = quoteCurrency;
+                option.textContent = quoteCurrency;
+                currencyField.add(option);
+            }
+            currencyField.value = quoteCurrency;
+        }
+    } else if (syncQuoteCurrency) {
+        const currencyField = tradeForm.elements.currency;
+        const preferredCurrency = profile?.preferences?.currency || "TRY";
+        if ([...currencyField.options].some((item) => item.value === preferredCurrency)) {
+            currencyField.value = preferredCurrency;
+        }
+    }
+}
+
+function showDashboardView(view) {
+    document.querySelectorAll("[data-dashboard-panel]").forEach((panel) => {
+        panel.hidden = panel.dataset.dashboardPanel !== view;
+    });
+    document.querySelectorAll(".dashboard-nav-item").forEach((button) => {
+        const isActive = button.dataset.dashboardView === view;
+        button.classList.toggle("is-active", isActive);
+        if (isActive) button.setAttribute("aria-current", "page");
+        else button.removeAttribute("aria-current");
+    });
+    if (view === "trades") renderTrades();
+}
+
+function formatCurrency(value, currency) {
+    const curLang = localStorage.getItem("ledgerly-language") || "tr";
+    try {
+        return new Intl.NumberFormat(curLang, { style: "currency", currency, maximumFractionDigits: 2 }).format(value);
+    } catch {
+        return `${formatNumber(value)} ${currency}`;
+    }
+}
+
+function renderPerformanceChart(series, currency) {
+    const container = document.querySelector("#account-performance-chart");
+    container.replaceChildren();
+    if (!series.length) {
+        const empty = document.createElement("p");
+        empty.className = "chart-empty";
+        const curLang = localStorage.getItem("ledgerly-language") || "tr";
+        empty.textContent = accountTranslations[curLang]?.chartEmpty || accountTranslations.tr.chartEmpty;
+        container.append(empty);
+        return;
+    }
+
+    const width = 720;
+    const height = 220;
+    const padding = 18;
+    const values = [0, ...series.map((item) => item.total)];
+    const min = Math.min(...values);
+    const max = Math.max(...values);
+    const span = max - min || 1;
+    const points = series.map((item, index) => {
+        const x = padding + (series.length === 1 ? (width - padding * 2) / 2 : index * (width - padding * 2) / (series.length - 1));
+        const y = height - padding - ((item.total - min) / span) * (height - padding * 2);
+        return `${x},${y}`;
+    });
+    const zeroY = height - padding - ((0 - min) / span) * (height - padding * 2);
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+    svg.setAttribute("preserveAspectRatio", "none");
+    svg.setAttribute("aria-hidden", "true");
+    const grid = document.createElementNS(svg.namespaceURI, "line");
+    grid.setAttribute("x1", String(padding));
+    grid.setAttribute("x2", String(width - padding));
+    grid.setAttribute("y1", String(zeroY));
+    grid.setAttribute("y2", String(zeroY));
+    grid.setAttribute("class", "chart-zero-line");
+    const path = document.createElementNS(svg.namespaceURI, "polyline");
+    path.setAttribute("points", `${padding},${zeroY} ${points.join(" ")}`);
+    path.setAttribute("class", "chart-performance-line");
+    const dot = document.createElementNS(svg.namespaceURI, "circle");
+    const [lastX, lastY] = points.at(-1).split(",");
+    dot.setAttribute("cx", lastX);
+    dot.setAttribute("cy", lastY);
+    dot.setAttribute("r", "5");
+    dot.setAttribute("class", "chart-performance-dot");
+    svg.append(grid, path, dot);
+    container.append(svg);
+    container.setAttribute("aria-label", `${series.length} ${currency} trade results, ${formatCurrency(series.at(-1).total, currency)} cumulative`);
+}
+
+function tradeIcon(trade) {
+    const symbol = String(trade.symbol || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    const knownCrypto = { BTC: "₿", XBT: "₿", ETH: "Ξ", SOL: "◎", XRP: "✕", DOGE: "Ð", ADA: "₳" };
+    const token = Object.keys(knownCrypto).find((code) => symbol.startsWith(code));
+    if (token) return knownCrypto[token];
+    if (trade.market === "us_stocks" || trade.market === "indices") return symbol.slice(0, 1) || "•";
+    return "🐧";
+}
+
+function renderDashboard() {
+    const curLang = localStorage.getItem("ledgerly-language") || "tr";
+    const closedTrades = trades.map((trade) => ({ trade, pnl: calculatePnl(trade) }))
+        .filter((item) => isClosedTrade(item.trade) && item.pnl !== null);
+    const currencyTotals = sumClosedTradePnlByCurrency(trades);
+    const preferredCurrency = profile?.preferences?.currency || closedTrades[0]?.trade.currency || "USD";
+    const currency = currencyTotals.has(preferredCurrency) ? preferredCurrency : currencyTotals.keys().next().value || preferredCurrency;
+    const currencyTrades = closedTrades.filter((item) => (item.trade.currency || "TRY") === currency);
+    const netValues = [...currencyTotals.values()];
+    const wins = closedTrades.filter((item) => item.pnl > 0).length;
+    const winRate = closedTrades.length ? (wins / closedTrades.length) * 100 : null;
+    const openCount = trades.filter((trade) => !isClosedTrade(trade)).length;
+    const dict = accountTranslations[curLang] || accountTranslations.tr;
+
+    document.querySelector("#overview-period").textContent = dict.dashboardLifetime;
+    document.querySelector("#stat-net-value").textContent = currencyTotals.size
+        ? [...currencyTotals].map(([tradeCurrency, total]) => formatCurrency(total, tradeCurrency)).join("\n")
+        : "—";
+    document.querySelector("#stat-net-note").textContent = currencyTotals.size > 1
+        ? dict.dashboardCurrencyBreakdown
+        : currencyTotals.size === 1 ? currencyTotals.keys().next().value : dict.dashboardNoClosed;
+    document.querySelector("#stat-net-value").classList.toggle("negative", netValues.length === 1 && netValues[0] < 0);
+    document.querySelector("#stat-net-value").classList.toggle("currency-breakdown", currencyTotals.size > 1);
+    document.querySelector("#stat-win-rate").textContent = winRate === null ? "—" : `${new Intl.NumberFormat(curLang, { maximumFractionDigits: 1 }).format(winRate)}%`;
+    document.querySelector("#stat-closed-count").textContent = `${closedTrades.length} ${dict.dashboardClosedCount}`;
+    document.querySelector("#stat-trade-count").textContent = String(trades.length);
+    document.querySelector("#stat-open-count").textContent = `${openCount} ${dict.dashboardOpenCount}`;
+    document.querySelector("#trade-count").textContent = String(trades.length);
+
+    const series = [...currencyTrades]
+        .sort((a, b) => new Date(a.trade.closedAt || a.trade.openedAt) - new Date(b.trade.closedAt || b.trade.openedAt))
+        .reduce((items, item) => {
+            const previous = items.at(-1)?.total || 0;
+            items.push({ trade: item.trade, total: previous + item.pnl });
+            return items;
+        }, []);
+    renderPerformanceChart(series, currency);
+    review(document.querySelector("#review"), closedTrades.map(({trade,pnl})=>({
+        pnl, currency:trade.currency||"TRY", date:trade.closedAt||trade.openedAt,
+        symbol:trade.symbol, setup:trade.setupType||trade.strategy
+    })), currency, curLang);
+
+    const recentContainer = document.querySelector("#overview-trade-list");
+    recentContainer.replaceChildren();
+    const recent = [...trades].sort((a, b) => new Date(b.openedAt) - new Date(a.openedAt)).slice(0, 5);
+    document.querySelector("#overview-trade-empty").hidden = recent.length > 0;
+    for (const trade of recent) {
+        const row = document.createElement("article");
+        row.className = "overview-trade";
+        const visual = trade.attachments?.[0]
+            ? document.createElement("img")
+            : document.createElement("span");
+        visual.className = "overview-trade-visual";
+        if (visual instanceof HTMLImageElement) {
+            visual.src = trade.attachments[0].url;
+            visual.alt = "";
+            visual.loading = "lazy";
+        } else {
+            visual.textContent = tradeIcon(trade);
+            visual.setAttribute("aria-hidden", "true");
+        }
+        const details = document.createElement("div");
+        details.className = "overview-trade-details";
+        const title = document.createElement("strong");
+        title.textContent = trade.symbol;
+        const meta = document.createElement("small");
+        meta.textContent = `${marketNames[trade.market] || trade.market} · ${trade.side === "short" ? dict.tradeShort : dict.tradeLong} · ${formatDate(trade.openedAt)}`;
+        details.append(title, meta);
+        const pnl = calculatePnl(trade);
+        const result = document.createElement("strong");
+        result.className = `overview-trade-result${pnl === null ? "" : pnl >= 0 ? " positive" : " negative"}`;
+        result.textContent = pnl === null ? dict.outcomeOpen : formatCurrency(pnl, trade.currency || "TRY");
+        row.append(visual, details, result);
+        recentContainer.append(row);
+    }
 }
 
 function addMetric(container, label, value) {
@@ -914,6 +1446,8 @@ function renderTrades() {
     const filtered = trades.filter((trade) => (!market || trade.market === market) && (!query || `${trade.symbol} ${trade.strategy} ${trade.setupType} ${trade.entryReason} ${trade.notes}`.toLowerCase().includes(query)));
     tradeList.replaceChildren();
     tradeEmpty.hidden = filtered.length !== 0;
+    const pageMessage = document.querySelector("#trade-page-message");
+    if (pageMessage && !pageMessage.classList.contains("is-error")) pageMessage.textContent = "";
 
     const curLang = localStorage.getItem("ledgerly-language") || "tr";
     const dict = accountTranslations[curLang] || accountTranslations.tr;
@@ -921,6 +1455,10 @@ function renderTrades() {
     filtered.forEach((trade) => {
         const card = document.createElement("article");
         card.className = "trade-card";
+        const toggle = document.createElement("button");
+        toggle.type = "button";
+        toggle.className = "trade-card-toggle";
+        toggle.setAttribute("aria-expanded", "false");
         const header = document.createElement("div");
         header.className = "trade-card-head";
         const titleGroup = document.createElement("div");
@@ -930,19 +1468,39 @@ function renderTrades() {
         symbol.textContent = trade.symbol;
         const meta = document.createElement("p");
         meta.className = "trade-meta";
-        meta.textContent = `${marketNames[trade.market] || trade.market} · ${trade.side === "short" ? "Short" : "Long"} · ${trade.timeframe || "Zaman dilimi yok"} · ${formatDate(trade.openedAt)}`;
+        meta.textContent = `${marketNames[trade.market] || trade.market} · ${trade.side === "short" ? dict.tradeShort : dict.tradeLong} · ${trade.timeframe || "—"} · ${formatDate(trade.openedAt)}`;
         titleGroup.append(symbol, meta);
-        const pnl = calculatePnl(trade);
+        const metrics = calculateTradeMetrics(trade);
+        const pnl = metrics.pnl;
         const pnlLabel = document.createElement("strong");
         pnlLabel.className = `trade-pnl${pnl === null ? "" : pnl >= 0 ? " positive" : " negative"}`;
         pnlLabel.textContent = pnl === null ? (curLang === "en" ? "Open Position" : "Açık İşlem") : new Intl.NumberFormat(curLang, { style: "currency", currency: trade.currency || "TRY" }).format(pnl);
-        header.append(titleGroup, pnlLabel);
+        const expandIcon = document.createElement("span");
+        expandIcon.className = "trade-card-expand-icon";
+        expandIcon.setAttribute("aria-hidden", "true");
+        expandIcon.textContent = "⌄";
+        header.append(titleGroup, pnlLabel, expandIcon);
+        toggle.append(header);
+        const details = document.createElement("div");
+        details.className = "trade-card-details";
+        details.id = `trade-details-${trade.id}`;
+        details.hidden = true;
+        toggle.setAttribute("aria-controls", details.id);
+        toggle.addEventListener("click", () => {
+            details.hidden = !details.hidden;
+            toggle.setAttribute("aria-expanded", String(!details.hidden));
+            card.classList.toggle("is-expanded", !details.hidden);
+        });
 
         const grid = document.createElement("div");
         grid.className = "trade-card-grid";
         addMetric(grid, curLang === "en" ? "Entry" : "Giriş", formatNumber(trade.entryPrice));
         addMetric(grid, curLang === "en" ? "Exit" : "Çıkış", formatNumber(trade.exitPrice));
-        addMetric(grid, curLang === "en" ? "Qty" : "Miktar", formatNumber(trade.quantity));
+        addMetric(grid, trade.market === "forex" ? dict.tradeForexLots : curLang === "en" ? "Qty" : "Miktar", formatNumber(trade.quantity));
+        if (trade.market === "forex") addMetric(grid, dict.tradeContractSize, formatNumber(trade.contractSize || 1));
+        addMetric(grid, curLang === "en" ? "Leverage" : "Kaldıraç", metrics.leverage === null ? "—" : `${formatNumber(metrics.leverage)}x`);
+        addMetric(grid, dict.tradeCalcRoe, metrics.returnOnMargin === null ? "—" : `%${formatNumber(metrics.returnOnMargin)}`);
+        addMetric(grid, curLang === "en" ? "Margin" : "Teminat", metrics.marginUsed === null ? "—" : formatCurrency(metrics.marginUsed, trade.currency || "TRY"));
         addMetric(grid, curLang === "en" ? "SL / TP" : "Stop / Hedef", `${formatNumber(trade.stopLoss)} / ${formatNumber(trade.takeProfit)}`);
         addMetric(grid, curLang === "en" ? "Strategy" : "Strateji", trade.strategy || "—");
         addMetric(grid, dict.tradeOutcome, dict[`outcome${trade.outcome?.[0]?.toUpperCase()}${trade.outcome?.slice(1)}`] || dict.outcomeOpen);
@@ -966,14 +1524,14 @@ function renderTrades() {
         });
         const edit = document.createElement("button");
         edit.type = "button";
-        edit.textContent = curLang === "en" ? "Edit" : "Düzenle";
+        edit.textContent = dict.tradeEdit;
         edit.addEventListener("click", () => beginEdit(trade));
         const remove = document.createElement("button");
         remove.type = "button";
-        remove.textContent = curLang === "en" ? "Delete" : "Sil";
+        remove.textContent = dict.tradeDelete;
         remove.addEventListener("click", () => removeTrade(trade.id));
         actions.append(select, edit, remove);
-        card.append(header, grid, actions);
+        details.append(grid, actions);
         for (const [label, value] of [
             [dict.tradeSetupType, trade.setupType],
             [dict.tradeEntryReason, trade.entryReason],
@@ -990,7 +1548,7 @@ function renderTrades() {
             const content = document.createElement("span");
             content.textContent = value;
             notes.append(heading, content);
-            card.append(notes);
+            details.append(notes);
         }
         if (trade.attachments?.length) {
             const gallery = document.createElement("div");
@@ -1007,16 +1565,18 @@ function renderTrades() {
                 link.append(image);
                 gallery.append(link);
             }
-            card.append(gallery);
+            details.append(gallery);
         }
+        card.append(toggle, details);
         tradeList.append(card);
     });
 }
 
 async function loadTrades() {
-    const result = await apiRequest("/api/trades");
-    trades = result.trades || [];
+    const result = await apiRequest("/api/trades/recalculate", { method: "POST", body: "{}" });
+    trades = (result.trades || []).map(normalizeTradeDates);
     renderTrades();
+    renderDashboard();
 }
 
 function beginEdit(trade) {
@@ -1028,16 +1588,38 @@ function beginEdit(trade) {
         if (field.type === "checkbox") field.checked = Boolean(value);
         else field.value = value ?? "";
     });
+    tradeForm.elements.contractSize.value = String(trade.contractSize ?? 1);
+    updateForexContractControls();
+    syncTradeOption("strategy", trade.strategy || "");
+    syncTradeOption("setupType", trade.setupType || "");
     editingAttachments = trade.attachments || [];
+    updateTradeResultFields();
     renderAttachmentPreview();
     document.querySelector("#cancel-edit").hidden = false;
     const curLang = localStorage.getItem("ledgerly-language") || "tr";
     document.querySelector("#journal-heading").textContent = curLang === "en" ? "Edit Trade Record" : "Trade kaydını düzenle";
+    if (!tradeDialog.open) tradeDialog.showModal();
     tradeForm.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
+function syncTradeOption(name, value) {
+    const optionList = document.querySelector(`[data-trade-option-list="${name}"]`);
+    const hiddenInput = tradeForm.elements.namedItem(name);
+    const customInput = tradeForm.elements.namedItem(`${name}Custom`);
+    const hasPreset = [...optionList.querySelectorAll("[data-option-value]")].some((button) => button.dataset.optionValue === value);
+    const selectedValue = hasPreset ? value : value ? "custom" : "";
+    for (const button of optionList.querySelectorAll("[data-option-value]")) {
+        button.setAttribute("aria-pressed", String(button.dataset.optionValue === selectedValue));
+    }
+    hiddenInput.value = value;
+    customInput.value = hasPreset ? "" : value;
+}
+
 function resetTradeForm() {
+    if (tradeSaveInProgress) return;
     tradeForm.reset();
+    syncTradeOption("strategy", "");
+    syncTradeOption("setupType", "");
     document.querySelectorAll(".trade-form-details").forEach((section) => { section.open = false; });
     editingAttachments = [];
     renderAttachmentPreview();
@@ -1045,9 +1627,12 @@ function resetTradeForm() {
     currentEditId = "";
     tradeForm.elements.fees.value = "0";
     tradeForm.elements.funding.value = "0";
+    updateForexContractControls();
+    updateTradeResultFields();
     document.querySelector("#cancel-edit").hidden = true;
     const curLang = localStorage.getItem("ledgerly-language") || "tr";
     document.querySelector("#journal-heading").textContent = curLang === "en" ? "Log New Trade" : "Trade günlüğüne ekle";
+    if (tradeDialog.open) tradeDialog.close();
 }
 
 function renderAttachmentPreview() {
@@ -1093,39 +1678,77 @@ function readAttachment(file) {
 
 async function removeTrade(id) {
     const curLang = localStorage.getItem("ledgerly-language") || "tr";
-    const confirmPrompt = curLang === "en" ? "Are you sure you want to delete this trade record?" : "Bu trade kaydını silmek istiyor musun?";
+    const confirmPrompt = accountTranslations[curLang]?.tradeDeleteConfirm || accountTranslations.tr.tradeDeleteConfirm;
     if (!window.confirm(confirmPrompt)) return;
     try {
         await apiRequest(`/api/trades/${encodeURIComponent(id)}`, { method: "DELETE", body: "{}" });
         selectedTradeIds.delete(id);
         await loadTrades();
     } catch (error) {
-        tradeMessage.textContent = error.message;
-        tradeMessage.classList.add("is-error");
+        const message = document.querySelector("#trade-page-message");
+        message.textContent = error.message;
+        message.classList.add("is-error");
     }
 }
 
-function exportTrades(format, selectedOnly = false) {
+async function exportTrades(format, selectedOnly = false) {
     const curLang = localStorage.getItem("ledgerly-language") || "tr";
     const records = selectedOnly ? trades.filter((trade) => selectedTradeIds.has(trade.id)) : trades;
     if (!records.length) {
-        tradeMessage.textContent = selectedOnly
+        const message = selectedOnly
             ? (curLang === "en" ? "Select trades to export first." : "Önce dışa aktarmak için trade seç.")
             : (curLang === "en" ? "No trades to export." : "Dışa aktarılacak trade yok.");
-        tradeMessage.classList.add("is-error");
+        showDashboardView("trades");
+        const pageMessage = document.querySelector("#trade-page-message");
+        pageMessage.textContent = message;
+        pageMessage.classList.add("is-error");
         return;
     }
-    const fields = ["id", "market", "symbol", "side", "openedAt", "closedAt", "orderType", "timeframe", "entryPrice", "exitPrice", "quantity", "leverage", "stopLoss", "takeProfit", "breakEvenAt", "breakEvenMoved", "outcome", "exitReason", "riskPercent", "fees", "funding", "strategy", "setupType", "entryReason", "confluences", "marketContext", "exitNotes", "session", "moodBefore", "moodAfter", "followedPlan", "currency", "notes", "attachments", "createdAt", "updatedAt"];
+    const files = [];
+    const exportRecords = [];
+    const safePathPart = (value) => String(value || "")
+        .replace(/[^\p{L}\p{N}._-]+/gu, "_")
+        .replace(/^\.+/u, "")
+        .slice(0, 100) || "trade";
+    for (const trade of records) {
+        const exportedAttachments = [];
+        for (const [index, attachment] of (trade.attachments || []).entries()) {
+            const imageUrl = new URL(attachment.url, location.href);
+            if (imageUrl.origin !== location.origin) throw new Error("Dışa aktarım için görsel kaynağı güvenli değil.");
+            const response = await fetch(imageUrl, { credentials: "same-origin" });
+            if (!response.ok) throw new Error(`"${attachment.name}" görseli indirilemedi (${response.status}).`);
+            const path = `images/${safePathPart(trade.id)}/${String(index + 1).padStart(2, "0")}-${safePathPart(attachment.name)}`;
+            files.push({ name: path, data: new Uint8Array(await response.arrayBuffer()) });
+            exportedAttachments.push({ name: attachment.name, mimeType: attachment.mimeType, file: path });
+        }
+        exportRecords.push({
+            ...trade,
+            ...calculateTradeMetrics(trade),
+            attachments: exportedAttachments
+        });
+    }
+
+    const fields = ["id", "market", "symbol", "side", "openedAt", "closedAt", "orderType", "timeframe", "entryPrice", "exitPrice", "quantity", "contractSize", "leverage", "marginAmount", "positionNotional", "marginUsed", "returnOnMargin", "pnl", "stopLoss", "takeProfit", "breakEvenAt", "breakEvenMoved", "outcome", "exitReason", "riskPercent", "fees", "funding", "strategy", "setupType", "entryReason", "confluences", "marketContext", "exitNotes", "session", "moodBefore", "moodAfter", "followedPlan", "currency", "notes", "attachments", "createdAt", "updatedAt"];
     const csvEscape = (value) => `"${String(value ?? "").replaceAll('"', '""')}"`;
     const content = format === "json"
-        ? JSON.stringify(records, null, 2)
-        : [fields.map(csvEscape).join(","), ...records.map((record) => fields.map((field) => csvEscape(record[field])).join(","))].join("\r\n");
-    const blob = new Blob(["\ufeff", content], { type: format === "json" ? "application/json;charset=utf-8" : "text/csv;charset=utf-8" });
+        ? JSON.stringify(exportRecords, null, 2)
+        : [fields.map(csvEscape).join(","), ...exportRecords.map((record) => fields.map((field) => {
+            const value = Array.isArray(record[field]) ? JSON.stringify(record[field]) : record[field];
+            return csvEscape(value);
+        }).join(","))].join("\r\n");
+    files.unshift({
+        name: format === "json" ? "trades.json" : "trades.csv",
+        data: format === "json" ? content : `\ufeff${content}`
+    });
+    const archive = createStoredZip(files);
+    const objectUrl = URL.createObjectURL(new Blob([archive], { type: "application/zip" }));
     const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = `ledgerly-trades-${new Date().toISOString().slice(0, 10)}.${format === "json" ? "json" : "csv"}`;
+    link.href = objectUrl;
+    link.download = `ledgerly-trades-${new Date().toISOString().slice(0, 10)}.zip`;
+    document.body.append(link);
     link.click();
-    URL.revokeObjectURL(link.href);
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
 }
 
 // Event Listeners
@@ -1134,18 +1757,93 @@ document.querySelector("#goto-login-from-register").addEventListener("click", ()
 document.querySelector("#goto-login-from-forgot").addEventListener("click", () => showAuthTab("login"));
 document.querySelector("#goto-forgot-btn")?.addEventListener("click", () => showAuthTab("forgot"));
 
+document.querySelectorAll("[data-dashboard-view]").forEach((button) => {
+    button.addEventListener("click", () => showDashboardView(button.dataset.dashboardView));
+});
+document.querySelectorAll("[data-open-dashboard-view]").forEach((button) => {
+    button.addEventListener("click", () => showDashboardView(button.dataset.openDashboardView));
+});
+document.querySelector("#add-trade-button").addEventListener("click", () => {
+    resetTradeForm();
+    tradeForm.elements.openedAt.value = localDateTimeInputValue();
+    tradeDialog.showModal();
+});
+document.querySelectorAll("[data-open-trade-dialog]").forEach((button) => {
+    button.addEventListener("click", () => document.querySelector("#add-trade-button").click());
+});
+document.querySelector("#close-trade-dialog").addEventListener("click", resetTradeForm);
+tradeDialog.addEventListener("click", (event) => {
+    if (event.target === tradeDialog) resetTradeForm();
+});
+
+profileForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const message = document.querySelector("#profile-message");
+    message.textContent = "";
+    message.classList.remove("is-error");
+    try {
+        const markets = [...profileForm.querySelectorAll('[name="profileMarkets"]:checked')].map((input) => input.value);
+        if (!markets.length) {
+            const curLang = localStorage.getItem("ledgerly-language") || "tr";
+            message.textContent = accountTranslations[curLang]?.profileMarketsRequired || accountTranslations.tr.profileMarketsRequired;
+            message.classList.add("is-error");
+            return;
+        }
+        const symbols = profileForm.elements.symbols.value.split(",").map((symbol) => symbol.trim()).filter(Boolean);
+        const result = await apiRequest("/api/auth/profile", {
+            method: "PUT",
+            body: JSON.stringify({
+                name: profileForm.elements.name.value,
+                phone: profileForm.elements.phone.value,
+                markets,
+                intensity: profileForm.elements.intensity.value,
+                currency: profileForm.elements.currency.value,
+                symbols,
+                language: profileForm.elements.language.value
+            })
+        });
+        showUserDashboard(result.profile);
+        applyAccountLanguage(result.profile.language || currentAccountLanguage());
+        const curLang = localStorage.getItem("ledgerly-language") || "tr";
+        message.textContent = accountTranslations[curLang]?.profileSaved || accountTranslations.tr.profileSaved;
+    } catch (error) {
+        message.textContent = error.message;
+        message.classList.add("is-error");
+    }
+});
+
 loginForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     showError("#login-error", "");
     try {
         const result = await apiRequest("/api/auth/login", { method: "POST", body: JSON.stringify(Object.fromEntries(new FormData(loginForm))) });
-        csrfToken = result.csrfToken;
-        showUserDashboard(result.profile);
-        await loadTrades();
+        await finishAuthentication(result);
     } catch (error) {
         showError("#login-error", error.message);
     }
 });
+
+loginVerificationForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    showError("#login-verification-error", "");
+    try {
+        const formData = new FormData(loginVerificationForm);
+        const result = await apiRequest("/api/auth/verify-login", {
+            method: "POST",
+            body: JSON.stringify({
+                challengeId: pendingLoginChallenge,
+                code: formData.get("code"),
+                rememberDevice: formData.has("rememberDevice")
+            })
+        });
+        pendingLoginChallenge = "";
+        await finishAuthentication(result);
+    } catch (error) {
+        showError("#login-verification-error", error.message);
+    }
+});
+
+document.querySelector("#back-to-login").addEventListener("click", () => showAuthTab("login"));
 
 registerForm.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -1165,9 +1863,7 @@ registerForm.addEventListener("submit", async (event) => {
     }
     try {
         const result = await apiRequest("/api/auth/register", { method: "POST", body: JSON.stringify(data) });
-        csrfToken = result.csrfToken;
-        showUserDashboard(result.profile);
-        await loadTrades();
+        await finishAuthentication(result);
     } catch (error) {
         showError("#register-error", error.message);
     }
@@ -1213,18 +1909,125 @@ tradeForm.addEventListener("submit", async (event) => {
     tradeMessage.textContent = "";
     tradeMessage.classList.remove("is-error");
     const data = Object.fromEntries(new FormData(tradeForm));
+    data.openedAt = data.openedAt || localDateTimeInputValue();
     data.followedPlan = tradeForm.elements.followedPlan.checked;
+    const classification = classifyTradeOutcome(data);
+    if (classification) Object.assign(data, classification);
+    else data.outcome = "open";
+    if (!data.closedAt && (data.outcome ? data.outcome !== "open" : Boolean(data.exitPrice))) {
+        data.closedAt = localDateTimeInputValue();
+    }
     try {
         data.attachments = await Promise.all([...document.querySelector("#trade-attachments").files].map(readAttachment));
         data.keepAttachments = editingAttachments.map((attachment) => attachment.id);
         await apiRequest(currentEditId ? `/api/trades/${encodeURIComponent(currentEditId)}` : "/api/trades", { method: currentEditId ? "PUT" : "POST", body: JSON.stringify(data) });
         resetTradeForm();
-        tradeMessage.textContent = "Trade kaydedildi.";
         await loadTrades();
+        showDashboardView("trades");
+        const pageMessage = document.querySelector("#trade-page-message");
+        const curLang = localStorage.getItem("ledgerly-language") || "tr";
+        pageMessage.textContent = accountTranslations[curLang]?.tradeSaved || accountTranslations.tr.tradeSaved;
+        pageMessage.classList.remove("is-error");
     } catch (error) {
         tradeMessage.textContent = error.message;
         tradeMessage.classList.add("is-error");
     }
+});
+
+function updateTradeCalculationPreview() {
+    const data = Object.fromEntries(new FormData(tradeForm));
+    const metrics = calculateTradeMetrics(data);
+    const leverageField = tradeForm.elements.leverage;
+    const marginEntered = Number.isFinite(Number(data.marginAmount)) && Number(data.marginAmount) > 0;
+    leverageField.readOnly = marginEntered;
+    if (marginEntered && metrics.leverage !== null) leverageField.value = String(Number(metrics.leverage.toPrecision(8)));
+    const leverageValue = metrics.leverage ?? Number(leverageField.value);
+    document.querySelectorAll("[data-leverage-preset]").forEach((button) => {
+        const presetValue = Number(button.dataset.leveragePreset);
+        button.setAttribute("aria-pressed", String(Number.isFinite(leverageValue) && Math.abs(leverageValue - presetValue) < 1e-8));
+    });
+
+    const curLang = localStorage.getItem("ledgerly-language") || "tr";
+    const dict = accountTranslations[curLang] || accountTranslations.tr;
+    const currency = data.currency || "TRY";
+    const preview = document.querySelector("#trade-calculation-preview");
+    const values = [
+        [dict.tradeCalcPnl, metrics.pnl === null ? "—" : formatCurrency(metrics.pnl, currency), metrics.pnl],
+        [dict.tradeCalcNotional, metrics.positionNotional === null ? "—" : formatCurrency(metrics.positionNotional, currency), null],
+        [dict.tradeCalcMargin, metrics.marginUsed === null ? "—" : formatCurrency(metrics.marginUsed, currency), null],
+        [dict.tradeCalcRoe, metrics.returnOnMargin === null ? "—" : `%${formatNumber(metrics.returnOnMargin)}`, metrics.returnOnMargin]
+    ];
+    preview.replaceChildren(...values.map(([label, value, numericValue]) => {
+        const item = document.createElement("div");
+        const title = document.createElement("small");
+        title.textContent = label;
+        const result = document.createElement("strong");
+        result.textContent = value;
+        if (typeof numericValue === "number") result.classList.toggle(numericValue < 0 ? "negative" : "positive", numericValue !== 0);
+        item.append(title, result);
+        return item;
+    }));
+}
+
+function updateTradeResultFields() {
+    const data = Object.fromEntries(new FormData(tradeForm));
+    const classification = classifyTradeOutcome(data);
+    if (classification) {
+        tradeForm.elements.outcome.value = classification.outcome;
+        tradeForm.elements.exitReason.value = classification.exitReason;
+    } else if (!data.exitPrice) {
+        tradeForm.elements.outcome.value = "open";
+        if (["stop_loss", "take_profit"].includes(tradeForm.elements.exitReason.value)) {
+            tradeForm.elements.exitReason.value = "";
+        }
+    }
+    updateTradeCalculationPreview();
+}
+
+const tradeResultFieldNames = new Set(["market", "symbol", "side", "entryPrice", "exitPrice", "quantity", "contractSize", "leverage", "marginAmount", "stopLoss", "takeProfit", "fees", "funding", "currency"]);
+const updateTradeResultFromInput = (event) => {
+    if (event.target.name === "market") updateForexContractControls({ setDefaultSize: true, syncQuoteCurrency: true });
+    else if (event.target.name === "symbol") updateForexContractControls({ syncQuoteCurrency: true });
+    if (tradeResultFieldNames.has(event.target.name)) updateTradeResultFields();
+};
+tradeForm.addEventListener("input", updateTradeResultFromInput);
+tradeForm.addEventListener("change", updateTradeResultFromInput);
+document.querySelectorAll("[data-trade-option-list] [data-option-value]").forEach((button) => {
+    button.addEventListener("click", () => {
+        const optionList = button.closest("[data-trade-option-list]");
+        const name = optionList.dataset.tradeOptionList;
+        const hiddenInput = tradeForm.elements.namedItem(name);
+        const customInput = tradeForm.elements.namedItem(`${name}Custom`);
+        const isCustom = button.dataset.optionValue === "custom";
+        for (const option of optionList.querySelectorAll("[data-option-value]")) {
+            option.setAttribute("aria-pressed", String(option === button));
+        }
+        if (isCustom) {
+            hiddenInput.value = customInput.value.trim();
+            customInput.focus();
+        } else {
+            hiddenInput.value = button.dataset.optionValue;
+            customInput.value = "";
+        }
+    });
+});
+document.querySelectorAll("[data-trade-option-list]").forEach((optionList) => {
+    const name = optionList.dataset.tradeOptionList;
+    const hiddenInput = tradeForm.elements.namedItem(name);
+    const customInput = tradeForm.elements.namedItem(`${name}Custom`);
+    customInput.addEventListener("input", () => {
+        hiddenInput.value = customInput.value.trim();
+        for (const option of optionList.querySelectorAll("[data-option-value]")) {
+            option.setAttribute("aria-pressed", String(option.dataset.optionValue === "custom"));
+        }
+    });
+});
+document.querySelectorAll("[data-leverage-preset]").forEach((button) => {
+    button.addEventListener("click", () => {
+        tradeForm.elements.marginAmount.value = "";
+        tradeForm.elements.leverage.value = button.dataset.leveragePreset;
+        updateTradeResultFields();
+    });
 });
 
 document.querySelector("#trade-attachments").addEventListener("change", (event) => {
@@ -1247,10 +2050,18 @@ document.querySelector("#trade-attachments").addEventListener("change", (event) 
 document.querySelector("#cancel-edit").addEventListener("click", resetTradeForm);
 document.querySelector("#trade-search").addEventListener("input", renderTrades);
 document.querySelector("#market-filter").addEventListener("change", renderTrades);
-document.querySelector("#export-all-csv").addEventListener("click", () => exportTrades("csv"));
-document.querySelector("#export-all-json").addEventListener("click", () => exportTrades("json"));
-document.querySelector("#export-selected-csv").addEventListener("click", () => exportTrades("csv", true));
-document.querySelector("#export-selected-json").addEventListener("click", () => exportTrades("json", true));
+document.querySelectorAll("[data-export-format]").forEach((button) => {
+    button.addEventListener("click", async () => {
+        button.closest("details")?.removeAttribute("open");
+        try {
+            await exportTrades(button.dataset.exportFormat, button.hasAttribute("data-export-selected"));
+        } catch (error) {
+            const pageMessage = document.querySelector("#trade-page-message");
+            pageMessage.textContent = error.message || "Trade dışa aktarılamadı.";
+            pageMessage.classList.add("is-error");
+        }
+    });
+});
 
 document.querySelector("#logout-button").addEventListener("click", async () => {
     try { await apiRequest("/api/auth/logout", { method: "POST", body: "{}" }); } catch { /* Session cleared server-side */ }

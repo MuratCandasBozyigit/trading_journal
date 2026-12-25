@@ -5,6 +5,8 @@ import { promisify } from "node:util";
 import { existsSync } from "node:fs";
 import { basename, extname, join, normalize, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { calculateTradeMetrics, classifyTradeOutcome, tradeNeedsCalculationUpdate } from "../assets/js/trade-calculations.js";
+import { createEmailVerificationCode, createTrustedDeviceToken, hashEmailVerificationCode, hashTrustedDeviceToken, verifyEmailVerificationCode } from "./login-security.mjs";
 import sql from "mssql";
 import nodemailer from "nodemailer";
 
@@ -34,16 +36,25 @@ const database = new sql.ConnectionPool({
     connectionTimeout: 15_000,
     requestTimeout: 30_000
 });
-const port = Number(process.env.PORT || 3000);
-const baseUrl = (process.env.APP_BASE_URL || `http://localhost:${port}`).replace(/\/$/, "");
+const endpoint = process.env.PORT || "3000";
+const port = /^\d+$/.test(endpoint) ? Number(endpoint) : endpoint;
+const baseUrl = (process.env.APP_BASE_URL || (typeof port === "number" ? `http://localhost:${port}` : "https://tradeolog.com.tr")).replace(/\/$/, "");
 const termsVersion = "2026-11-01-v2";
 const privacyVersion = "2026-11-01-v2";
 const paymentTermsVersion = "2026-11-01-v2";
 const sessionCookie = "ledgerly_admin";
+const trustedDeviceCookie = "ledgerly_device";
 const sessions = new Map();
 const userSessions = new Map();
+const loginChallenges = new Map();
+const loginCodeLimits = new Map();
 const loginAttempts = new Map();
 const authAttempts = new Map();
+const loginChallengeTtl = 5 * 60_000;
+const trustedDeviceTtl = 30 * 24 * 60 * 60_000;
+const maxLoginCodeAttempts = 5;
+const maxLoginCodeSends = 3;
+const loginCodeLimitWindow = 15 * 60_000;
 const coffeeAmountOptions = new Set([1, 5, 10, 25, 50, 100, 200, 250, 500, 1000]);
 const maxBodyBytes = 65_536;
 const maxAttachmentRequestBytes = 8 * 1024 * 1024;
@@ -87,6 +98,7 @@ const mimeTypes = {
     ".json": "application/json; charset=utf-8",
     ".svg": "image/svg+xml",
     ".ttf": "font/ttf",
+    ".xml": "application/xml; charset=utf-8",
     ".txt": "text/plain; charset=utf-8",
     ".jpg": "image/jpeg",
     ".png": "image/png",
@@ -148,6 +160,9 @@ const accountEmailContent = {
         loginSubject: "Ledgerly hesabına yeni giriş",
         loginTitle: "Yeni bir giriş yapıldı",
         loginBody: "Ledgerly hesabına yeni bir giriş yapıldı. Bu giriş sana ait değilse hesabını güvene almak için şifreni hemen değiştir.",
+        loginCodeSubject: "Ledgerly giriş doğrulama kodun",
+        loginCodeTitle: "Giriş kodun",
+        loginCodeBody: "Girişini tamamlamak için bu tek kullanımlık kodu kullan. Kod 5 dakika geçerlidir; kimseyle paylaşma.",
         resetSubject: "Ledgerly şifre sıfırlama bağlantısı",
         resetTitle: "Şifreni güvenle yenile",
         resetBody: "Şifreni yenilemek için aşağıdaki bağlantıyı kullan. Bağlantı 30 dakika geçerlidir ve yalnızca bir kez kullanılabilir.",
@@ -168,6 +183,9 @@ const accountEmailContent = {
         loginSubject: "New sign-in to your Ledgerly account",
         loginTitle: "A new sign-in was detected",
         loginBody: "A new sign-in to your Ledgerly account was completed. If this was not you, change your password immediately to secure your account.",
+        loginCodeSubject: "Your Ledgerly sign-in code",
+        loginCodeTitle: "Your sign-in code",
+        loginCodeBody: "Use this one-time code to finish signing in. It expires in 5 minutes. Never share it.",
         resetSubject: "Your Ledgerly password reset link",
         resetTitle: "Reset your password securely",
         resetBody: "Use the link below to choose a new password. This link expires in 30 minutes and can only be used once.",
@@ -188,6 +206,9 @@ const accountEmailContent = {
         loginSubject: "Nouvelle connexion à votre compte Ledgerly",
         loginTitle: "Une nouvelle connexion a été détectée",
         loginBody: "Une nouvelle connexion à votre compte Ledgerly a eu lieu. Si ce n'était pas vous, changez immédiatement votre mot de passe.",
+        loginCodeSubject: "Votre code de connexion Ledgerly",
+        loginCodeTitle: "Votre code de connexion",
+        loginCodeBody: "Utilisez ce code à usage unique pour terminer la connexion. Il expire dans 5 minutes. Ne le partagez jamais.",
         resetSubject: "Lien de réinitialisation du mot de passe Ledgerly",
         resetTitle: "Réinitialisez votre mot de passe en sécurité",
         resetBody: "Utilisez le lien ci-dessous pour choisir un nouveau mot de passe. Il expire dans 30 minutes et ne peut être utilisé qu'une fois.",
@@ -208,6 +229,9 @@ const accountEmailContent = {
         loginSubject: "Nuevo inicio de sesión en Ledgerly",
         loginTitle: "Se detectó un nuevo inicio de sesión",
         loginBody: "Se ha iniciado sesión en tu cuenta de Ledgerly. Si no has sido tú, cambia la contraseña inmediatamente para proteger la cuenta.",
+        loginCodeSubject: "Tu código de acceso a Ledgerly",
+        loginCodeTitle: "Tu código de acceso",
+        loginCodeBody: "Usa este código de un solo uso para completar el inicio de sesión. Caduca en 5 minutos. No lo compartas.",
         resetSubject: "Enlace para restablecer tu contraseña de Ledgerly",
         resetTitle: "Restablece tu contraseña de forma segura",
         resetBody: "Usa el enlace siguiente para elegir una contraseña nueva. Caduca en 30 minutos y solo se puede usar una vez.",
@@ -228,6 +252,9 @@ const accountEmailContent = {
         loginSubject: "Neue Anmeldung bei deinem Ledgerly-Konto",
         loginTitle: "Eine neue Anmeldung wurde erkannt",
         loginBody: "Bei deinem Ledgerly-Konto wurde eine neue Anmeldung durchgeführt. Falls du das nicht warst, ändere sofort dein Passwort.",
+        loginCodeSubject: "Dein Ledgerly-Anmeldecode",
+        loginCodeTitle: "Dein Anmeldecode",
+        loginCodeBody: "Verwende diesen einmaligen Code, um die Anmeldung abzuschließen. Er läuft in 5 Minuten ab. Teile ihn niemals.",
         resetSubject: "Dein Ledgerly-Link zum Zurücksetzen des Passworts",
         resetTitle: "Setze dein Passwort sicher zurück",
         resetBody: "Über den folgenden Link kannst du ein neues Passwort festlegen. Der Link läuft in 30 Minuten ab und kann nur einmal verwendet werden.",
@@ -251,25 +278,29 @@ function escapeEmailHtml(value) {
     })[character]);
 }
 
-async function deliverAccountEmail(email, type, language, { name = "", resetUrl = "" } = {}) {
+async function deliverAccountEmail(email, type, language, { name = "", resetUrl = "", code = "" } = {}) {
     const port = Number(process.env.SMTP_PORT || 587);
     if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error("SMTP_PORT must be a valid TCP port.");
     const user = process.env.SMTP_USER;
     const password = process.env.SMTP_PASSWORD || process.env.SMTP_PASS;
     const content = accountEmailContent[language] || accountEmailContent.tr;
     const isReset = type === "passwordReset";
+    const isLoginCode = type === "loginCode";
     const subject = isReset ? content.resetSubject
         : type === "welcome" ? content.welcomeSubject
             : type === "login" ? content.loginSubject
-                : content.changedSubject;
+                : isLoginCode ? content.loginCodeSubject
+                    : content.changedSubject;
     const title = isReset ? content.resetTitle
         : type === "welcome" ? content.welcomeTitle
             : type === "login" ? content.loginTitle
-                : content.changedTitle;
+                : isLoginCode ? content.loginCodeTitle
+                    : content.changedTitle;
     const body = isReset ? content.resetBody
         : type === "welcome" ? content.welcomeBody
             : type === "login" ? content.loginBody
-                : content.changedBody;
+                : isLoginCode ? content.loginCodeBody
+                    : content.changedBody;
     const button = isReset ? content.resetButton : content.button;
     const targetUrl = isReset ? resetUrl : new URL("/pages/account.html", baseUrl).href;
     const greeting = content.greeting(name || email);
@@ -279,6 +310,7 @@ async function deliverAccountEmail(email, type, language, { name = "", resetUrl 
     const safeButton = escapeEmailHtml(button);
     const safeUrl = escapeEmailHtml(targetUrl);
     const safeBrand = escapeEmailHtml(content.brand);
+    const safeCode = escapeEmailHtml(code);
     const transport = nodemailer.createTransport({
         host: process.env.SMTP_HOST,
         port,
@@ -291,8 +323,10 @@ async function deliverAccountEmail(email, type, language, { name = "", resetUrl 
             from,
             to: email,
             subject,
-            text: `${greeting}\n\n${title}\n\n${body}\n\n${button}: ${targetUrl}\n\n${content.safety}\n\n${content.footer}`,
-            html: `<!doctype html><html lang="${language}"><body style="margin:0;background:#f4f6f5;font-family:Arial,Helvetica,sans-serif;color:#17221e"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f4f6f5;padding:32px 12px"><tr><td align="center"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;background:#fff;border:1px solid #e3e9e5;border-radius:16px;overflow:hidden"><tr><td style="padding:26px 32px;border-bottom:1px solid #e8ede9"><div style="font-size:21px;font-weight:700;letter-spacing:-.5px"><span style="display:inline-block;width:28px;height:28px;line-height:28px;text-align:center;border-radius:8px;background:#163e32;color:#fff;font-size:17px;margin-right:8px">L</span>ledgerly<span style="color:#4d9d78">.</span></div><div style="padding:8px 0 0 38px;color:#77827c;font-size:12px">${safeBrand}</div></td></tr><tr><td style="padding:32px"><p style="margin:0 0 18px;color:#55625a;font-size:14px">${safeGreeting}</p><h1 style="margin:0 0 14px;font-size:23px;line-height:1.3">${safeTitle}</h1><p style="margin:0 0 24px;color:#536159;font-size:15px;line-height:1.7">${safeBody}</p><p style="margin:0 0 24px"><a href="${safeUrl}" style="display:inline-block;padding:13px 20px;border-radius:9px;background:#163e32;color:#fff;text-decoration:none;font-weight:700;font-size:14px">${safeButton}</a></p>${isReset ? `<p style="margin:0 0 18px;color:#68756e;font-size:12px;line-height:1.6">${escapeEmailHtml(content.safety)}</p>` : ""}<p style="margin:0;color:#7b867f;font-size:12px;line-height:1.6">${escapeEmailHtml(content.footer)}</p></td></tr><tr><td style="padding:18px 32px;background:#f8faf8;color:#8a948e;font-size:11px">Ledgerly · ${safeBrand}</td></tr></table></td></tr></table></body></html>`
+            text: isLoginCode
+                ? `${greeting}\n\n${title}\n\n${code}\n\n${body}\n\n${content.footer}`
+                : `${greeting}\n\n${title}\n\n${body}\n\n${button}: ${targetUrl}\n\n${content.safety}\n\n${content.footer}`,
+            html: `<!doctype html><html lang="${language}"><body style="margin:0;background:#f4f6f5;font-family:Arial,Helvetica,sans-serif;color:#17221e"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f4f6f5;padding:32px 12px"><tr><td align="center"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;background:#fff;border:1px solid #e3e9e5;border-radius:16px;overflow:hidden"><tr><td style="padding:26px 32px;border-bottom:1px solid #e8ede9"><div style="font-size:21px;font-weight:700;letter-spacing:-.5px"><span style="display:inline-block;width:28px;height:28px;line-height:28px;text-align:center;border-radius:8px;background:#163e32;color:#fff;font-size:17px;margin-right:8px">L</span>ledgerly<span style="color:#4d9d78">.</span></div><div style="padding:8px 0 0 38px;color:#77827c;font-size:12px">${safeBrand}</div></td></tr><tr><td style="padding:32px"><p style="margin:0 0 18px;color:#55625a;font-size:14px">${safeGreeting}</p><h1 style="margin:0 0 14px;font-size:23px;line-height:1.3">${safeTitle}</h1><p style="margin:0 0 24px;color:#536159;font-size:15px;line-height:1.7">${safeBody}</p>${isLoginCode ? `<p style="margin:0 0 24px;padding:16px;border-radius:9px;background:#f4f6f5;color:#163e32;text-align:center;font-size:30px;font-weight:700;letter-spacing:8px">${safeCode}</p>` : `<p style="margin:0 0 24px"><a href="${safeUrl}" style="display:inline-block;padding:13px 20px;border-radius:9px;background:#163e32;color:#fff;text-decoration:none;font-weight:700;font-size:14px">${safeButton}</a></p>`}${isReset ? `<p style="margin:0 0 18px;color:#68756e;font-size:12px;line-height:1.6">${escapeEmailHtml(content.safety)}</p>` : ""}<p style="margin:0;color:#7b867f;font-size:12px;line-height:1.6">${escapeEmailHtml(content.footer)}</p></td></tr><tr><td style="padding:18px 32px;background:#f8faf8;color:#8a948e;font-size:11px">Ledgerly · ${safeBrand}</td></tr></table></td></tr></table></body></html>`
         });
         console.info("Account email accepted by SMTP server", { type, responseCode: result.responseCode, messageId: result.messageId });
     } finally {
@@ -396,6 +430,19 @@ async function initializeDatabase() {
                 CONSTRAINT FK_password_reset_tokens_users FOREIGN KEY (user_id)
                     REFERENCES dbo.users(id) ON DELETE CASCADE
             );
+        END;
+        IF OBJECT_ID(N'dbo.trusted_devices', N'U') IS NULL
+        BEGIN
+            CREATE TABLE dbo.trusted_devices (
+                token_hash CHAR(64) NOT NULL PRIMARY KEY,
+                user_id NVARCHAR(36) NOT NULL,
+                expires_at DATETIME2 NOT NULL,
+                created_at DATETIME2 NOT NULL,
+                last_used_at DATETIME2 NOT NULL,
+                CONSTRAINT FK_trusted_devices_users FOREIGN KEY (user_id)
+                    REFERENCES dbo.users(id) ON DELETE CASCADE
+            );
+            CREATE INDEX IX_trusted_devices_user_id ON dbo.trusted_devices(user_id);
         END;
         IF OBJECT_ID(N'dbo.trade_attachments', N'U') IS NULL
         BEGIN
@@ -554,6 +601,7 @@ async function consumePasswordResetToken(tokenHash, passwordSalt, passwordHash) 
             userId: resetData.user_id
         }, transaction);
         await query("DELETE FROM dbo.password_reset_tokens WHERE token_hash = @tokenHash", { tokenHash }, transaction);
+        await query("DELETE FROM dbo.trusted_devices WHERE user_id = @userId", { userId: resetData.user_id }, transaction);
         return updateResult.rowsAffected[0] > 0 ? resetData.user_id : false;
     });
 }
@@ -566,6 +614,109 @@ function currentUser(request) {
         return null;
     }
     return { token, ...session };
+}
+
+function takeLoginCodeSendSlot(userId, address) {
+    const now = Date.now();
+    for (const [key, limit] of loginCodeLimits) {
+        if (limit.resetAt <= now) loginCodeLimits.delete(key);
+    }
+    const keys = [`ip:${address}`, `user:${userId}`];
+    if (keys.some((key) => (loginCodeLimits.get(key)?.count || 0) >= maxLoginCodeSends)) return false;
+    for (const key of keys) {
+        const limit = loginCodeLimits.get(key) || { count: 0, resetAt: now + loginCodeLimitWindow };
+        limit.count += 1;
+        loginCodeLimits.set(key, limit);
+    }
+    return true;
+}
+
+function maskEmail(email) {
+    const [local = "", domain = ""] = email.split("@");
+    const visible = local.slice(0, 1);
+    return `${visible}${"*".repeat(Math.max(2, local.length - 1))}@${domain}`;
+}
+
+function clearLoginChallengesForUser(userId) {
+    for (const [challengeId, challenge] of loginChallenges) {
+        if (challenge.userId === userId) loginChallenges.delete(challengeId);
+    }
+}
+
+async function issueLoginChallenge({ userId, email, name, language, address }) {
+    if (!takeLoginCodeSendSlot(userId, address)) return null;
+    const code = createEmailVerificationCode();
+    const challengeId = randomBytes(32).toString("base64url");
+    await deliverAccountEmail(email, "loginCode", language, { name, code });
+    for (const [id, challenge] of loginChallenges) {
+        if (challenge.expiresAt <= Date.now()) loginChallenges.delete(id);
+    }
+    clearLoginChallengesForUser(userId);
+    loginChallenges.set(challengeId, {
+        userId,
+        email,
+        name,
+        language,
+        codeHash: hashEmailVerificationCode(code),
+        expiresAt: Date.now() + loginChallengeTtl,
+        attempts: 0
+    });
+    return { challengeId, emailHint: maskEmail(email) };
+}
+
+async function trustedDeviceIsValid(request, userId) {
+    const token = parseCookies(request)[trustedDeviceCookie];
+    if (!token || !/^[A-Za-z0-9_-]{43}$/.test(token)) return false;
+    const tokenHash = hashTrustedDeviceToken(token);
+    const result = await query("SELECT expires_at FROM dbo.trusted_devices WHERE token_hash = @tokenHash AND user_id = @userId", { tokenHash, userId });
+    const row = result.recordset[0];
+    if (!row) return false;
+    if (new Date(row.expires_at).getTime() <= Date.now()) {
+        await query("DELETE FROM dbo.trusted_devices WHERE token_hash = @tokenHash", { tokenHash });
+        return false;
+    }
+    await query("UPDATE dbo.trusted_devices SET last_used_at = @lastUsedAt WHERE token_hash = @tokenHash", {
+        tokenHash,
+        lastUsedAt: new Date()
+    });
+    return true;
+}
+
+async function rememberTrustedDevice(userId) {
+    const token = createTrustedDeviceToken();
+    const now = new Date();
+    await query(`
+        INSERT INTO dbo.trusted_devices (token_hash, user_id, expires_at, created_at, last_used_at)
+        VALUES (@tokenHash, @userId, @expiresAt, @createdAt, @lastUsedAt)
+    `, {
+        tokenHash: hashTrustedDeviceToken(token),
+        userId,
+        expiresAt: new Date(now.getTime() + trustedDeviceTtl),
+        createdAt: now,
+        lastUsedAt: now
+    });
+    return token;
+}
+
+function completeUserLogin(request, response, record, { deviceToken, clearDevice = false } = {}) {
+    const token = randomBytes(32).toString("base64url");
+    const csrfToken = randomBytes(24).toString("base64url");
+    userSessions.set(token, { userId: record.id, csrfToken, expiresAt: Date.now() + 7 * 24 * 60 * 60_000 });
+    const secureCookie = secureCookieAttribute(request);
+    const cookies = [`ledgerly_user=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=604800${secureCookie}`];
+    if (deviceToken) cookies.push(`${trustedDeviceCookie}=${deviceToken}; HttpOnly; SameSite=Strict; Path=/; Max-Age=2592000${secureCookie}`);
+    else if (clearDevice) cookies.push(`${trustedDeviceCookie}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0${secureCookie}`);
+    const { vault } = readUserVault(record);
+    response.writeHead(200, {
+        "content-type": "application/json; charset=utf-8",
+        "set-cookie": cookies,
+        "cache-control": "no-store"
+    });
+    response.end(JSON.stringify({
+        csrfToken,
+        profile: { id: record.id, name: vault.name, email: vault.email, phone: vault.phone, language: vault.language, preferences: vault.preferences }
+    }));
+    void sendAccountNotification(vault.email, "login", vault.language, { name: vault.name });
 }
 
 function userCsrfValid(request, response, session) {
@@ -640,11 +791,14 @@ function validateTrade(input, id, existing = {}) {
     const symbol = stringField("symbol", 40).toUpperCase();
     const entryPrice = numberField("entryPrice");
     const quantity = numberField("quantity");
+    const contractSize = numberField("contractSize");
     if (!allowedMarkets.has(market) || !allowedSides.has(side) || !symbol || !Number.isFinite(entryPrice) || entryPrice <= 0 || !Number.isFinite(quantity) || quantity <= 0) return null;
+    if (input.contractSize !== undefined && input.contractSize !== null && input.contractSize !== "" && (!Number.isFinite(contractSize) || contractSize <= 0)) return null;
     if (!allowedExitReasons.has(stringField("exitReason", 40))) return null;
-    const numeric = ["exitPrice", "stopLoss", "takeProfit", "breakEvenAt", "leverage", "riskPercent", "fees", "funding"];
+    const numeric = ["exitPrice", "stopLoss", "takeProfit", "breakEvenAt", "contractSize", "leverage", "marginAmount", "riskPercent", "fees", "funding"];
     const result = { ...existing, id, market, symbol, side, entryPrice, quantity };
     numeric.forEach((key) => {
+        if (key === "contractSize" && input[key] === undefined) return;
         const value = numberField(key);
         result[key] = value !== null && Number.isFinite(value) ? value : null;
     });
@@ -656,6 +810,10 @@ function validateTrade(input, id, existing = {}) {
     result.outcome = new Set(["open", "win", "loss", "breakeven", "partial"]).has(input.outcome) ? input.outcome : "open";
     result.updatedAt = new Date().toISOString();
     result.createdAt = existing.createdAt || new Date().toISOString();
+    const classification = classifyTradeOutcome(result);
+    if (classification) Object.assign(result, classification);
+    else if (result.exitPrice === null) result.outcome = "open";
+    Object.assign(result, calculateTradeMetrics(result));
     return result;
 }
 
@@ -892,7 +1050,11 @@ async function serveStatic(pathname, response) {
         return;
     }
     const relativeToRoot = filePath.slice(projectRoot.length + 1);
-    if (relativeToRoot.startsWith(".") || filePath.startsWith(`${resolve(projectRoot, "backend")}${sep}`)) {
+    const parts = relativeToRoot.split(sep);
+    const allowed = ["index.html", "robots.txt", "sitemap.xml", "llms.txt"].includes(relativeToRoot)
+        || (parts[0] === "pages" && parts.length === 2 && extname(filePath) === ".html")
+        || (parts[0] === "assets" && Object.hasOwn(mimeTypes, extname(filePath)));
+    if (!allowed || parts.some(part => part.startsWith(".") || part.includes(":"))) {
         response.writeHead(404);
         response.end("Not found");
         return;
@@ -904,7 +1066,7 @@ async function serveStatic(pathname, response) {
             "x-content-type-options": "nosniff",
             "x-frame-options": "DENY",
             "referrer-policy": "strict-origin-when-cross-origin",
-            "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://www.paytr.com; frame-src https://www.paytr.com; object-src 'none'; base-uri 'self'; form-action 'self' https://www.paytr.com",
+            "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://www.paytr.com; frame-src https://www.paytr.com; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self' https://www.paytr.com",
             "cache-control": extname(filePath) === ".html" ? "no-cache" : "public, max-age=3600"
         });
         response.end(body);
@@ -1202,12 +1364,15 @@ async function handler(request, response) {
             return true;
         });
         if (!registration) return sendJson(response, 409, { error: "Bu e-posta adresiyle zaten hesap var." });
-        const token = randomBytes(32).toString("base64url");
-        const csrfToken = randomBytes(24).toString("base64url");
-        userSessions.set(token, { userId: id, csrfToken, expiresAt: Date.now() + 7 * 24 * 60 * 60_000 });
-        const secureCookie = secureCookieAttribute(request);
-        response.writeHead(201, { "content-type": "application/json; charset=utf-8", "set-cookie": `ledgerly_user=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=604800${secureCookie}`, "cache-control": "no-store" });
-        response.end(JSON.stringify({ csrfToken, profile: { id, ...profile } }));
+        let challenge;
+        try {
+            challenge = await issueLoginChallenge({ userId: id, email: normalizedEmail, name, language, address });
+        } catch (error) {
+            console.error("Registration verification email delivery failed", { code: error.code || "SMTP_ERROR" });
+            return sendJson(response, 503, { error: "E-posta doğrulama kodu gönderilemedi. Giriş ekranından tekrar deneyebilirsin." });
+        }
+        if (!challenge) return sendJson(response, 429, { error: "Çok fazla doğrulama kodu istendi. Bir süre sonra tekrar dene." });
+        sendJson(response, 201, { requiresVerification: true, ...challenge });
         void sendAccountNotification(normalizedEmail, "welcome", language, { name });
         return;
     }
@@ -1232,15 +1397,53 @@ async function handler(request, response) {
             authAttempts.set(attemptKey, attempts);
             return sendJson(response, 401, { error: "E-posta veya şifre hatalı." });
         }
-        const token = randomBytes(32).toString("base64url");
-        const csrfToken = randomBytes(24).toString("base64url");
-        userSessions.set(token, { userId: record.id, csrfToken, expiresAt: Date.now() + 7 * 24 * 60 * 60_000 });
         authAttempts.delete(attemptKey);
+        if (await trustedDeviceIsValid(request, record.id)) {
+            clearLoginChallengesForUser(record.id);
+            completeUserLogin(request, response, record);
+            return;
+        }
         const { vault } = readUserVault(record);
-        const secureCookie = secureCookieAttribute(request);
-        response.writeHead(200, { "content-type": "application/json; charset=utf-8", "set-cookie": `ledgerly_user=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=604800${secureCookie}`, "cache-control": "no-store" });
-        response.end(JSON.stringify({ csrfToken, profile: { id: record.id, name: vault.name, email: vault.email, phone: vault.phone, preferences: vault.preferences } }));
-        void sendAccountNotification(email, "login", language, { name: vault.name });
+        let challenge;
+        try {
+            challenge = await issueLoginChallenge({ userId: record.id, email, name: vault.name, language: vault.language || language, address });
+        } catch (error) {
+            console.error("Login verification email delivery failed", { code: error.code || "SMTP_ERROR" });
+            return sendJson(response, 503, { error: "Giriş doğrulama kodu e-postayla gönderilemedi. SMTP ayarlarını kontrol edip tekrar dene." });
+        }
+        if (!challenge) return sendJson(response, 429, { error: "Çok fazla doğrulama kodu istendi. Bir süre sonra tekrar dene." });
+        sendJson(response, 200, { requiresVerification: true, ...challenge });
+        return;
+    }
+
+    if (request.method === "POST" && url.pathname === "/api/auth/verify-login") {
+        if (!hasExpectedOrigin(request, response, baseUrl)) return;
+        const input = await readRequestData(request);
+        const challengeId = typeof input.challengeId === "string" ? input.challengeId : "";
+        const code = typeof input.code === "string" ? input.code : "";
+        const challenge = loginChallenges.get(challengeId);
+        if (!challenge || challenge.expiresAt <= Date.now()) {
+            if (challenge) loginChallenges.delete(challengeId);
+            return sendJson(response, 400, { error: "Kod geçersiz veya süresi dolmuş. Giriş ekranından yeniden dene." });
+        }
+        const codeMatches = verifyEmailVerificationCode(code, challenge.codeHash);
+        if (!codeMatches) {
+            challenge.attempts += 1;
+            if (challenge.attempts >= maxLoginCodeAttempts) {
+                loginChallenges.delete(challengeId);
+                return sendJson(response, 429, { error: "Çok fazla hatalı kod girildi. Şifreyle tekrar giriş yapıp yeni kod iste." });
+            }
+            return sendJson(response, 400, { error: "Kod hatalı. E-postandaki 6 haneli kodu kontrol et." });
+        }
+
+        const record = await findUserById(challenge.userId);
+        if (!record) {
+            loginChallenges.delete(challengeId);
+            return sendJson(response, 401, { error: "Hesap bulunamadı. Tekrar giriş yap." });
+        }
+        const deviceToken = input.rememberDevice === true ? await rememberTrustedDevice(record.id) : null;
+        clearLoginChallengesForUser(record.id);
+        completeUserLogin(request, response, record, { deviceToken, clearDevice: !deviceToken });
         return;
     }
 
@@ -1249,7 +1452,59 @@ async function handler(request, response) {
         if (!session) return sendJson(response, 401, { error: "Oturum açılmamış." });
         const user = await readUserProfile(session);
         if (!user) return sendJson(response, 401, { error: "Kullanıcı bulunamadı." });
-        return sendJson(response, 200, { csrfToken: session.csrfToken, profile: { id: session.userId, name: user.vault.name, email: user.vault.email, phone: user.vault.phone, preferences: user.vault.preferences } });
+        return sendJson(response, 200, { csrfToken: session.csrfToken, profile: { id: session.userId, name: user.vault.name, email: user.vault.email, phone: user.vault.phone, language: user.vault.language, preferences: user.vault.preferences } });
+    }
+
+    if (request.method === "PUT" && url.pathname === "/api/auth/profile") {
+        const session = currentUser(request);
+        if (!session) return sendJson(response, 401, { error: "Oturum açman gerekiyor." });
+        if (!userCsrfValid(request, response, session)) return;
+        const input = await readRequestData(request);
+        const name = typeof input.name === "string" ? input.name.trim() : "";
+        const phone = typeof input.phone === "string" ? input.phone.trim() : "";
+        const allowedMarkets = new Set(["forex", "crypto_spot", "crypto_futures", "bist", "viop", "us_stocks", "commodities", "indices", "options", "other"]);
+        const markets = Array.isArray(input.markets) ? [...new Set(input.markets)] : null;
+        const symbols = Array.isArray(input.symbols) ? [...new Set(input.symbols
+            .filter((symbol) => typeof symbol === "string")
+            .map((symbol) => symbol.trim().toUpperCase().slice(0, 24))
+            .filter(Boolean))] : null;
+        const intensityValues = new Set(["occasional", "weekly", "daily", "multiple_daily"]);
+        const currencies = new Set(["TRY", "USD", "EUR"]);
+        const languages = new Set(["tr", "en", "fr", "es", "de"]);
+        if (name.length < 2 || name.length > 100) return sendJson(response, 400, { error: "Ad soyad 2 ile 100 karakter arasında olmalı." });
+        if (phone.length < 6 || phone.length > 32) return sendJson(response, 400, { error: "Telefon numarası 6 ile 32 karakter arasında olmalı." });
+        if (!markets || markets.length < 1 || markets.length > 10 || markets.some((market) => typeof market !== "string" || !allowedMarkets.has(market))) {
+            return sendJson(response, 400, { error: "En az bir geçerli piyasa seçmelisin." });
+        }
+        if (!symbols || symbols.length > 30) return sendJson(response, 400, { error: "En fazla 30 geçerli sembol ekleyebilirsin." });
+        if (!intensityValues.has(input.intensity)) return sendJson(response, 400, { error: "Geçerli bir işlem yoğunluğu seçmelisin." });
+        if (!currencies.has(input.currency)) return sendJson(response, 400, { error: "Geçerli bir rapor para birimi seçmelisin." });
+        if (!languages.has(input.language)) return sendJson(response, 400, { error: "Geçerli bir arayüz dili seçmelisin." });
+        const updatedProfile = await withDatabaseTransaction(async (transaction) => {
+            const record = await findUserById(session.userId, transaction);
+            if (!record) return null;
+            const { userDek, vault } = readUserVault(record);
+            vault.name = name;
+            vault.phone = phone;
+            vault.language = input.language;
+            vault.preferences = {
+                ...(vault.preferences || {}),
+                markets,
+                intensity: input.intensity,
+                symbols,
+                currency: input.currency
+            };
+            const profileVault = { ...vault };
+            delete profileVault.trades;
+            await query("UPDATE dbo.users SET vault = @vault, updated_at = @updatedAt WHERE id = @userId", {
+                vault: JSON.stringify(encryptJson(profileVault, userDek, userDatabaseKey(session.userId, "vault"))),
+                updatedAt: new Date().toISOString(),
+                userId: session.userId
+            }, transaction);
+            return { id: session.userId, name: vault.name, email: vault.email, phone: vault.phone, language: vault.language, preferences: vault.preferences };
+        });
+        if (!updatedProfile) return sendJson(response, 404, { error: "Kullanıcı bulunamadı." });
+        return sendJson(response, 200, { profile: updatedProfile });
     }
 
     if (request.method === "POST" && url.pathname === "/api/auth/logout") {
@@ -1258,6 +1513,27 @@ async function handler(request, response) {
         if (session) userSessions.delete(session.token);
         const secureCookie = secureCookieAttribute(request);
         response.writeHead(200, { "content-type": "application/json; charset=utf-8", "set-cookie": `ledgerly_user=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0${secureCookie}`, "cache-control": "no-store" });
+        response.end(JSON.stringify({ ok: true }));
+        return;
+    }
+
+    if (request.method === "POST" && url.pathname === "/api/auth/forget-device") {
+        const session = currentUser(request);
+        if (!session) return sendJson(response, 401, { error: "Oturum açman gerekiyor." });
+        if (!userCsrfValid(request, response, session)) return;
+        const deviceToken = parseCookies(request)[trustedDeviceCookie];
+        if (deviceToken && /^[A-Za-z0-9_-]{43}$/.test(deviceToken)) {
+            await query("DELETE FROM dbo.trusted_devices WHERE token_hash = @tokenHash AND user_id = @userId", {
+                tokenHash: hashTrustedDeviceToken(deviceToken),
+                userId: session.userId
+            });
+        }
+        const secureCookie = secureCookieAttribute(request);
+        response.writeHead(200, {
+            "content-type": "application/json; charset=utf-8",
+            "set-cookie": `${trustedDeviceCookie}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0${secureCookie}`,
+            "cache-control": "no-store"
+        });
         response.end(JSON.stringify({ ok: true }));
         return;
     }
@@ -1354,11 +1630,22 @@ async function handler(request, response) {
                 userSessions.delete(sessToken);
             }
         }
+        clearLoginChallengesForUser(resetUserId);
 
-        return sendJson(response, 200, {
+        const secureCookie = secureCookieAttribute(request);
+        response.writeHead(200, {
+            "content-type": "application/json; charset=utf-8",
+            "set-cookie": [
+                `ledgerly_user=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0${secureCookie}`,
+                `${trustedDeviceCookie}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0${secureCookie}`
+            ],
+            "cache-control": "no-store"
+        });
+        response.end(JSON.stringify({
             ok: true,
             message: "Şifreniz başarıyla güncellendi. Yeni şifrenizle giriş yapabilirsiniz."
-        });
+        }));
+        return;
     }
 
     if (url.pathname === "/api/trades" || url.pathname.startsWith("/api/trades/")) {
@@ -1389,6 +1676,39 @@ async function handler(request, response) {
         }
         if (request.method === "GET" && url.pathname === "/api/trades") return sendJson(response, 200, { trades: user.vault.trades || [] });
         if (!["GET", "HEAD"].includes(request.method) && !userCsrfValid(request, response, session)) return;
+
+        if (request.method === "POST" && url.pathname === "/api/trades/recalculate") {
+            const existingTrades = user.vault.trades || [];
+            const needsUpdate = existingTrades.some((trade) => tradeNeedsCalculationUpdate(
+                trade,
+                classifyTradeOutcome(trade),
+                calculateTradeMetrics(trade)
+            ));
+            let updatedCount = 0;
+            if (needsUpdate) {
+                updatedCount = await mutateUserVault(session.userId, (vault) => {
+                    for (let index = 0; index < vault.trades.length; index += 1) {
+                        const trade = vault.trades[index];
+                        const classification = classifyTradeOutcome(trade);
+                        const metrics = calculateTradeMetrics(trade);
+                        if (!tradeNeedsCalculationUpdate(trade, classification, metrics)) continue;
+                        vault.trades[index] = {
+                            ...trade,
+                            ...(classification || {}),
+                            ...metrics,
+                            updatedAt: new Date().toISOString()
+                        };
+                        updatedCount += 1;
+                    }
+                    return updatedCount;
+                });
+                if (updatedCount === null) return sendJson(response, 404, { error: "Kullanıcı bulunamadı." });
+                const updatedUser = await readUserProfile(session);
+                if (!updatedUser) return sendJson(response, 404, { error: "Kullanıcı bulunamadı." });
+                return sendJson(response, 200, { trades: updatedUser.vault.trades || [], updatedCount });
+            }
+            return sendJson(response, 200, { trades: existingTrades, updatedCount });
+        }
 
         if (request.method === "POST" && url.pathname === "/api/trades") {
             const input = await readRequestData(request, maxAttachmentRequestBytes);

@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /pages/admin.html
+
+Sitemap: https://tradeolog.com.tr/sitemap.xml

@@ -1,30 +1,30 @@
 const translations = {
     tr: {
-        pageTitle: "Ledgerly — Trade Günlüğü", navProduct: "Ürün", navHow: "Nasıl çalışır", navJournal: "Günlük", navCta: "Günlüğü keşfet", languageLabel: "Dil seç", eyebrow: "Her işlemin daha net bir görünümü", heroTitle: 'Planla işlem yap.<br><span>Her hamleden öğren.</span>', heroDescription: "Kararlarını kaydetmek, örüntüleri fark etmek ve daha tutarlı bir süreç oluşturmak için trading günlüğün.", heroCta: "Günlüğü keşfet", watchDemo: "Nasıl çalıştığını gör", heroProof: "Tahminlere değil, sürece odaklan.",
+        pageTitle: "Tradeolog — Trade Günlüğü", navProduct: "Ürün", navHow: "Nasıl çalışır", navJournal: "Günlük", navCta: "Günlüğü keşfet", languageLabel: "Dil seç", eyebrow: "Her işlemin daha net bir görünümü", heroTitle: 'Planla işlem yap.<br><span>Her hamleden öğren.</span>', heroDescription: "Kararlarını kaydetmek, örüntüleri fark etmek ve daha tutarlı bir süreç oluşturmak için trading günlüğün.", heroCta: "Günlüğü keşfet", watchDemo: "Nasıl çalıştığını gör", heroProof: "Tahminlere değil, sürece odaklan.",
         dashboardWorkspace: "ÇALIŞMA ALANI", dashboardOverview: "GENEL BAKIŞ", dashboardTitle: 'Günaydın, Alex <span aria-hidden="true">✳</span>', dashboardDate: "1 Eki – 31 Eki", statNet: "Net K/Z", statWinRate: "Kazanma oranı", statAvgR: "Ortalama R", vsLastMonth: "geçen aya göre", tradesLogged: "işlem kaydedildi", chartTitle: "Performans", chartSubtitle: "Kümülatif hesap büyümesi", chartLabel: "Seçilen dönem için yükselen performans grafiği", recentTitle: "Son işlemler", viewAll: "Tümünü gör ↗", tableMarket: "PİYASA", tableSide: "YÖN", tableResult: "SONUÇ", tableDate: "TARİH", long: "Long", short: "Short", floatingNote: "Bu ayki ilerleme",
         tickerOne: "HER KARARI KAYDET", tickerTwo: "AVANTAJINI KEŞFET", tickerThree: "TUTARLILIK OLUŞTUR", tickerFour: "NETLİKLE DEĞERLENDİR", storyEyebrow: "Daha iyi bir işlem alışkanlığı", storyTitle: 'En iyi avantaj,<br><span>kendini tanımaktır.</span>', storyDescription: "Piyasalar hızlı hareket eder. Günlüğün yavaşlamana, her işlemin arkasındaki düşünceyi kaydetmene ve deneyimini tekrarlanabilir bir sürece dönüştürmene yardımcı olur.", storyLink: "Her işlemi anlamlı kıl", featureOneTitle: "Nedenini kaydet", featureOneText: "Fikirlerin tazeyken işlem planını, tezini ve ruh halini not et.", featureTwoTitle: "Örüntüleri gör", featureTwoText: "Sonuçlarını stratejiye, piyasaya ve işlem alışkanlıklarına göre incele.", featureThreeTitle: "Tutarlılık oluştur", featureThreeText: "İşlem sonrası değerlendirmeyi rutine katmak için hatırlatmalardan yararlan.",
         closingEyebrow: "Bir sonraki işlemin burada başlar", closingTitle: 'Düşünmek için<br><span>kendine alan aç.</span>', closingText: "İşlem kararlarını anlamanın daha sakin ve net yolu tek bir kayıtla başlar.", closingCta: "Erken Rrişim Al", footerNote: "İşlemin arkasındaki emek için bir günlük.", menuOpen: "Menüyü aç", menuClose: "Menüyü kapat", dateLocale: "tr-TR"
     },
     en: {
-        pageTitle: "Ledgerly — Trade Journal", navProduct: "Product", navHow: "How it works", navJournal: "Journal", navCta: "Explore the journal", languageLabel: "Choose language", eyebrow: "A clearer view of every trade", heroTitle: 'Trade with a plan.<br><span>Learn from every move.</span>', heroDescription: "A thoughtful trading journal for tracking decisions, spotting patterns, and building a more consistent process.", heroCta: "Explore the journal", watchDemo: "See how it works", heroProof: "Made for the process, not the prediction.",
+        pageTitle: "Tradeolog — Trade Journal", navProduct: "Product", navHow: "How it works", navJournal: "Journal", navCta: "Explore the journal", languageLabel: "Choose language", eyebrow: "A clearer view of every trade", heroTitle: 'Trade with a plan.<br><span>Learn from every move.</span>', heroDescription: "A thoughtful trading journal for tracking decisions, spotting patterns, and building a more consistent process.", heroCta: "Explore the journal", watchDemo: "See how it works", heroProof: "Made for the process, not the prediction.",
         dashboardWorkspace: "WORKSPACE", dashboardOverview: "YOUR OVERVIEW", dashboardTitle: 'Good morning, Alex <span aria-hidden="true">✳</span>', dashboardDate: "Oct 1 – Oct 31", statNet: "Net P&amp;L", statWinRate: "Win rate", statAvgR: "Average R", vsLastMonth: "vs last month", tradesLogged: "trades logged", chartTitle: "Performance", chartSubtitle: "Cumulative account growth", chartLabel: "A rising performance chart for the selected period", recentTitle: "Recent trades", viewAll: "View all ↗", tableMarket: "MARKET", tableSide: "SIDE", tableResult: "RESULT", tableDate: "DATE", long: "Long", short: "Short", floatingNote: "This month's progress",
         tickerOne: "LOG EVERY DECISION", tickerTwo: "FIND YOUR EDGE", tickerThree: "BUILD CONSISTENCY", tickerFour: "REVIEW WITH CLARITY", storyEyebrow: "A better trading habit", storyTitle: 'The best edge is<br><span>knowing yourself.</span>', storyDescription: "Markets move fast. Your journal helps you slow down, capture the thinking behind each trade, and turn hindsight into a process you can repeat.", storyLink: "Make every trade count", featureOneTitle: "Capture the why", featureOneText: "Record your setup, thesis, and state of mind while the details are fresh.", featureTwoTitle: "See the patterns", featureTwoText: "Review performance by setup, market, and the habits behind your results.", featureThreeTitle: "Build consistency", featureThreeText: "Use gentle reminders to make post-trade reflection part of your routine.",
         closingEyebrow: "Your next trade starts here", closingTitle: 'Make space to<br><span>think clearly.</span>', closingText: "A calmer, clearer way to understand your trading decisions starts with one entry.", closingCta: "Get Early Access", footerNote: "A journal for the work behind the trade.", menuOpen: "Open menu", menuClose: "Close menu", dateLocale: "en-GB"
     },
     fr: {
-        pageTitle: "Ledgerly — Journal de trading", navProduct: "Produit", navHow: "Fonctionnement", navJournal: "Journal", navCta: "Découvrir le journal", languageLabel: "Choisir la langue", eyebrow: "Une vision plus claire de chaque trade", heroTitle: 'Tradez avec un plan.<br><span>Apprenez de chaque mouvement.</span>', heroDescription: "Un journal de trading pour suivre vos décisions, repérer les tendances et construire une méthode plus régulière.", heroCta: "Découvrir le journal", watchDemo: "Voir comment ça marche", heroProof: "Conçu pour la méthode, pas la prédiction.",
+        pageTitle: "Tradeolog — Journal de trading", navProduct: "Produit", navHow: "Fonctionnement", navJournal: "Journal", navCta: "Découvrir le journal", languageLabel: "Choisir la langue", eyebrow: "Une vision plus claire de chaque trade", heroTitle: 'Tradez avec un plan.<br><span>Apprenez de chaque mouvement.</span>', heroDescription: "Un journal de trading pour suivre vos décisions, repérer les tendances et construire une méthode plus régulière.", heroCta: "Découvrir le journal", watchDemo: "Voir comment ça marche", heroProof: "Conçu pour la méthode, pas la prédiction.",
         dashboardWorkspace: "ESPACE DE TRAVAIL", dashboardOverview: "VOTRE APERÇU", dashboardTitle: 'Bonjour, Alex <span aria-hidden="true">✳</span>', dashboardDate: "1 oct. – 31 oct.", statNet: "P&amp;L net", statWinRate: "Taux de réussite", statAvgR: "R moyen", vsLastMonth: "vs mois dernier", tradesLogged: "trades enregistrés", chartTitle: "Performance", chartSubtitle: "Croissance cumulée du compte", chartLabel: "Courbe de performance à la hausse pour la période choisie", recentTitle: "Trades récents", viewAll: "Tout voir ↗", tableMarket: "MARCHÉ", tableSide: "POSITION", tableResult: "RÉSULTAT", tableDate: "DATE", long: "Long", short: "Short", floatingNote: "Progression du mois",
         tickerOne: "NOTEZ CHAQUE DÉCISION", tickerTwo: "TROUVEZ VOTRE AVANTAGE", tickerThree: "GAGNEZ EN RÉGULARITÉ", tickerFour: "ANALYSEZ AVEC CLARTÉ", storyEyebrow: "Une meilleure habitude de trading", storyTitle: 'Le meilleur avantage,<br><span>c’est de se connaître.</span>', storyDescription: "Les marchés vont vite. Votre journal vous aide à ralentir, à noter le raisonnement derrière chaque trade et à transformer le recul en méthode reproductible.", storyLink: "Donnez du sens à chaque trade", featureOneTitle: "Notez le pourquoi", featureOneText: "Consignez votre configuration, votre thèse et votre état d’esprit à chaud.", featureTwoTitle: "Repérez les tendances", featureTwoText: "Analysez vos résultats par stratégie, marché et habitudes de trading.", featureThreeTitle: "Gagnez en régularité", featureThreeText: "Des rappels discrets font du bilan après trade une habitude.",
         closingEyebrow: "Votre prochain trade commence ici", closingTitle: 'Prenez le temps<br><span>de réfléchir.</span>', closingText: "Une façon plus sereine et plus claire de comprendre vos décisions commence par une note.", closingCta: "Accès Anticipé", footerNote: "Un journal pour le travail derrière chaque trade.", menuOpen: "Ouvrir le menu", menuClose: "Fermer le menu", dateLocale: "fr-FR"
     },
     es: {
-        pageTitle: "Ledgerly — Diario de trading", navProduct: "Producto", navHow: "Cómo funciona", navJournal: "Diario", navCta: "Explorar el diario", languageLabel: "Elegir idioma", eyebrow: "Una visión más clara de cada operación", heroTitle: 'Opera con un plan.<br><span>Aprende de cada movimiento.</span>', heroDescription: "Un diario de trading para registrar decisiones, detectar patrones y desarrollar un proceso más constante.", heroCta: "Explorar el diario", watchDemo: "Descubre cómo funciona", heroProof: "Hecho para el proceso, no para predecir.",
+        pageTitle: "Tradeolog — Diario de trading", navProduct: "Producto", navHow: "Cómo funciona", navJournal: "Diario", navCta: "Explorar el diario", languageLabel: "Elegir idioma", eyebrow: "Una visión más clara de cada operación", heroTitle: 'Opera con un plan.<br><span>Aprende de cada movimiento.</span>', heroDescription: "Un diario de trading para registrar decisiones, detectar patrones y desarrollar un proceso más constante.", heroCta: "Explorar el diario", watchDemo: "Descubre cómo funciona", heroProof: "Hecho para el proceso, no para predecir.",
         dashboardWorkspace: "ESPACIO DE TRABAJO", dashboardOverview: "TU RESUMEN", dashboardTitle: 'Buenos días, Alex <span aria-hidden="true">✳</span>', dashboardDate: "1 oct – 31 oct", statNet: "P/G netas", statWinRate: "Tasa de acierto", statAvgR: "R promedio", vsLastMonth: "vs. mes pasado", tradesLogged: "operaciones registradas", chartTitle: "Rendimiento", chartSubtitle: "Crecimiento acumulado de la cuenta", chartLabel: "Gráfico ascendente del rendimiento para el período elegido", recentTitle: "Operaciones recientes", viewAll: "Ver todas ↗", tableMarket: "MERCADO", tableSide: "POSICIÓN", tableResult: "RESULTADO", tableDate: "FECHA", long: "Largo", short: "Corto", floatingNote: "Progreso de este mes",
         tickerOne: "REGISTRA CADA DECISIÓN", tickerTwo: "ENCUENTRA TU VENTAJA", tickerThree: "CREA CONSTANCIA", tickerFour: "ANALIZA CON CLARIDAD", storyEyebrow: "Un mejor hábito de trading", storyTitle: 'La mejor ventaja es<br><span>conocerte.</span>', storyDescription: "Los mercados se mueven rápido. Tu diario te ayuda a hacer una pausa, anotar el razonamiento de cada operación y convertir la experiencia en un proceso repetible.", storyLink: "Aprovecha cada operación", featureOneTitle: "Anota el porqué", featureOneText: "Registra tu estrategia, tu tesis y tu estado de ánimo mientras lo tienes presente.", featureTwoTitle: "Detecta patrones", featureTwoText: "Revisa tus resultados por estrategia, mercado y hábitos de trading.", featureThreeTitle: "Crea constancia", featureThreeText: "Usa recordatorios suaves para incorporar la revisión a tu rutina.",
         closingEyebrow: "Tu próxima operación empieza aquí", closingTitle: 'Haz espacio para<br><span>pensar con claridad.</span>', closingText: "Una forma más tranquila y clara de entender tus decisiones empieza con un registro.", closingCta: "Acceso Anticipado", footerNote: "Un diario para el trabajo detrás de cada operación.", menuOpen: "Abrir menú", menuClose: "Cerrar menú", dateLocale: "es-ES"
     },
     de: {
-        pageTitle: "Ledgerly — Trading-Tagebuch", navProduct: "Produkt", navHow: "So funktioniert's", navJournal: "Tagebuch", navCta: "Tagebuch entdecken", languageLabel: "Sprache auswählen", eyebrow: "Jeder Trade klarer im Blick", heroTitle: 'Handle mit einem Plan.<br><span>Lerne aus jeder Bewegung.</span>', heroDescription: "Ein Trading-Tagebuch, um Entscheidungen festzuhalten, Muster zu erkennen und einen beständigen Prozess aufzubauen.", heroCta: "Tagebuch entdecken", watchDemo: "So funktioniert's", heroProof: "Für den Prozess, nicht für Prognosen.",
+        pageTitle: "Tradeolog — Trading-Tagebuch", navProduct: "Produkt", navHow: "So funktioniert's", navJournal: "Tagebuch", navCta: "Tagebuch entdecken", languageLabel: "Sprache auswählen", eyebrow: "Jeder Trade klarer im Blick", heroTitle: 'Handle mit einem Plan.<br><span>Lerne aus jeder Bewegung.</span>', heroDescription: "Ein Trading-Tagebuch, um Entscheidungen festzuhalten, Muster zu erkennen und einen beständigen Prozess aufzubauen.", heroCta: "Tagebuch entdecken", watchDemo: "So funktioniert's", heroProof: "Für den Prozess, nicht für Prognosen.",
         dashboardWorkspace: "ARBEITSBEREICH", dashboardOverview: "DEIN ÜBERBLICK", dashboardTitle: 'Guten Morgen, Alex <span aria-hidden="true">✳</span>', dashboardDate: "1. Okt. – 31. Okt.", statNet: "Netto-P&amp;L", statWinRate: "Trefferquote", statAvgR: "Durchschnittliches R", vsLastMonth: "zum Vormonat", tradesLogged: "Trades erfasst", chartTitle: "Performance", chartSubtitle: "Kumuliertes Kontowachstum", chartLabel: "Steigendes Performance-Diagramm für den ausgewählten Zeitraum", recentTitle: "Letzte Trades", viewAll: "Alle ansehen ↗", tableMarket: "MARKT", tableSide: "RICHTUNG", tableResult: "ERGEBNIS", tableDate: "DATUM", long: "Long", short: "Short", floatingNote: "Fortschritt in diesem Monat",
         tickerOne: "JEDE ENTSCHEIDUNG FESTHALTEN", tickerTwo: "VORTEILE ERKENNEN", tickerThree: "KONTINUITÄT AUFBAUEN", tickerFour: "KLARHEIT GEWINNEN", storyEyebrow: "Eine bessere Trading-Routine", storyTitle: 'Der größte Vorteil ist,<br><span>sich selbst zu kennen.</span>', storyDescription: "Märkte bewegen sich schnell. Dein Tagebuch hilft dir, innezuhalten, die Gedanken hinter jedem Trade festzuhalten und daraus einen wiederholbaren Prozess zu machen.", storyLink: "Jeder Trade zählt", featureOneTitle: "Das Warum festhalten", featureOneText: "Halte Setup, These und Stimmung fest, solange die Details noch präsent sind.", featureTwoTitle: "Muster erkennen", featureTwoText: "Analysiere Ergebnisse nach Setup, Markt und deinen Trading-Gewohnheiten.", featureThreeTitle: "Beständigkeit aufbauen", featureThreeText: "Sanfte Erinnerungen machen die Nachbereitung zum Teil deiner Routine.",
         closingEyebrow: "Dein nächster Trade beginnt hier", closingTitle: 'Schaffe Raum<br><span>für klare Gedanken.</span>', closingText: "Ein ruhigerer und klarerer Blick auf deine Entscheidungen beginnt mit einem Eintrag.", closingCta: "Frühzugang Sichern", footerNote: "Ein Tagebuch für die Arbeit hinter jedem Trade.", menuOpen: "Menü öffnen", menuClose: "Menü schließen", dateLocale: "de-DE"
@@ -37,14 +37,14 @@ Object.assign(translations.tr, {
     adminLink: "Yerel admin", adminEyebrow: "Tarayıcı içi demo", adminTitle: "Paket yönetimi", adminWarning: "Demo erişimi. Şifre ve veriler bu tarayıcıda tutulur; herkese açık sitede güvenli değildir.", adminUsername: "Kullanıcı adı", adminPassword: "Şifre", adminLogin: "Giriş yap", adminManageTitle: "Paketleri yönet", adminStorageNote: "Paketler bu tarayıcıdaki IndexedDB veritabanında saklanır.", packageName: "Paket adı", packagePrice: "Fiyat", packagePeriod: "Ödeme dönemi", packageDescription: "Açıklama", packageFeatures: "Özellikler (her satıra bir tane)", packageFeatured: "Bu paketi öne çıkar", adminBadLogin: "Kullanıcı adı veya şifre hatalı.", adminSaved: "Paket kaydedildi.", adminConfirmDelete: "Bu paketi silmek istiyor musun?", adminNoPackages: "Henüz paket yok.", packageButtonFree: "Ücretsiz başla",
     coffeeCta: "Bana kahve ısmarla", coffeeEyebrow: "Bağımsız Geliştiriciye Destek", coffeeTitle: "Bana bir kahve ısmarla", coffeeNote: "PayTR ödeme adımı için güvenli bir sunucu ve mağaza bilgileri gerekir. Bunlar tarayıcı koduna konmamalı. Bu düğme entegrasyon için hazırdır.", coffeeContact: "Destek için iletişim", menuOpen: "Menüyü aç", menuClose: "Menüyü kapat",
     coffeeSupportTitle: 'İyi araçlar bir kahveyle büyür.<br><span>Bağımsız üretime destek ol.</span>',
-    coffeeSupportDescription: "Ledgerly reklamsız, gizliliğe saygılı ve bağımsız bir trade günlüğüdür. Günlük kararlarına netlik katıyorsa bir kahve ısmarlayarak sunucu masraflarına ve yeni özelliklere katkıda bulunabilirsin.",
+    coffeeSupportDescription: "Tradeolog reklamsız, gizliliğe saygılı ve bağımsız bir trade günlüğüdür. Günlük kararlarına netlik katıyorsa bir kahve ısmarlayarak sunucu masraflarına ve yeni özelliklere katkıda bulunabilirsin.",
     coffeeSupportCta: "Kahveyle Destek Ol",
     coffeeAmountSelected: "Seçilen destek tutarı",
     coffeeCurrencyLabel: "Para Birimi",
     customAmountLabel: "Ya da farklı bir tutar belirle",
     coffeeTrustSecure: "🔒 PayTR 256-Bit SSL & 3D Secure",
     coffeeTrustOnetime: "⚡ Tek seferlik gönüllü katkı, gizli abonelik yok",
-    coffeeTrustFree: "🤍 Ledgerly’yi kullanmak her zaman ücretsizdir",
+    coffeeTrustFree: "🤍 Tradeolog’yi kullanmak her zaman ücretsizdir",
     coffeePerk_1: "Espresso ☕",
     coffeePerk_5: "Filtre Kahve ☕",
     coffeePerk_10: "Kahve & Kruvasan 🥐",
@@ -64,14 +64,14 @@ Object.assign(translations.en, {
     adminLink: "Local admin", adminEyebrow: "Browser-local demo", adminTitle: "Plan admin", adminWarning: "Demo access. The password and data live in this browser; this is not secure for a public website.", adminUsername: "Username", adminPassword: "Password", adminLogin: "Sign in", adminManageTitle: "Manage plans", adminStorageNote: "Plans are stored in this browser with IndexedDB.", packageName: "Plan name", packagePrice: "Price", packagePeriod: "Billing period", packageDescription: "Description", packageFeatures: "Features (one per line)", packageFeatured: "Highlight this plan", adminBadLogin: "Username or password is incorrect.", adminSaved: "Plan saved.", adminConfirmDelete: "Delete this plan?", adminNoPackages: "No plans yet.", packageButtonFree: "Start free",
     coffeeCta: "Buy me a coffee", coffeeEyebrow: "Support Independent Development", coffeeTitle: "Buy me a coffee", coffeeNote: "PayTR checkout requires a secure server and merchant credentials. They must never be placed in browser code. This button is ready for that integration.", coffeeContact: "Contact for support", menuOpen: "Open menu", menuClose: "Close menu",
     coffeeSupportTitle: 'Fuel independent development.<br><span>Buy me a coffee.</span>',
-    coffeeSupportDescription: "Ledgerly is built independently with privacy first and zero ads. If it brings clarity to your trading routine, buying a coffee helps keep servers running and fuels continuous improvements.",
+    coffeeSupportDescription: "Tradeolog is built independently with privacy first and zero ads. If it brings clarity to your trading routine, buying a coffee helps keep servers running and fuels continuous improvements.",
     coffeeSupportCta: "Support with a Coffee",
     coffeeAmountSelected: "Selected support amount",
     coffeeCurrencyLabel: "Currency",
     customAmountLabel: "Or enter a custom amount",
     coffeeTrustSecure: "🔒 Secure PayTR 256-Bit SSL & 3D Secure",
     coffeeTrustOnetime: "⚡ One-time voluntary gift, no recurring charge",
-    coffeeTrustFree: "🤍 Ledgerly remains completely free to use",
+    coffeeTrustFree: "🤍 Tradeolog remains completely free to use",
     coffeePerk_1: "Espresso ☕",
     coffeePerk_5: "Fresh Brew ☕",
     coffeePerk_10: "Coffee & Pastry 🥐",
@@ -89,14 +89,14 @@ Object.assign(translations.fr, {
     adminLink: "Admin local", adminEyebrow: "Démo locale au navigateur", adminTitle: "Gestion des offres", adminWarning: "Accès démo. Le mot de passe et les données restent dans ce navigateur ; ce n’est pas sécurisé pour un site public.", adminUsername: "Identifiant", adminPassword: "Mot de passe", adminLogin: "Se connecter", adminManageTitle: "Gérer les offres", adminStorageNote: "Les offres sont enregistrées dans IndexedDB sur ce navigateur.", packageName: "Nom de l’offre", packagePrice: "Prix", packagePeriod: "Période de facturation", packageDescription: "Description", packageFeatures: "Fonctionnalités (une par ligne)", packageFeatured: "Mettre cette offre en avant", adminBadLogin: "Identifiant ou mot de passe incorrect.", adminSaved: "Offre enregistrée.", adminConfirmDelete: "Supprimer cette offre ?", adminNoPackages: "Aucune offre pour le moment.", packageButtonFree: "Commencer gratuitement",
     coffeeCta: "Offrez-moi un café", coffeeEyebrow: "Soutenez le développement indépendant", coffeeTitle: "Offrez-moi un café", coffeeNote: "Le paiement PayTR nécessite un serveur sécurisé et des identifiants marchand. Ils ne doivent jamais être dans le code navigateur. Ce bouton est prêt pour cette intégration.", coffeeContact: "Nous contacter", menuOpen: "Ouvrir le menu", menuClose: "Fermer le menu",
     coffeeSupportTitle: 'Les bons outils grandissent avec un café.<br><span>Soutenez l’indépendance.</span>',
-    coffeeSupportDescription: "Ledgerly est développé de façon indépendante, sans pub et respectueux de votre vie privée. Si l'outil vous aide dans vos trades, un café permet de couvrir l'hébergement et d'ajouter de nouvelles fonctionnalités.",
+    coffeeSupportDescription: "Tradeolog est développé de façon indépendante, sans pub et respectueux de votre vie privée. Si l'outil vous aide dans vos trades, un café permet de couvrir l'hébergement et d'ajouter de nouvelles fonctionnalités.",
     coffeeSupportCta: "Offrir un café",
     coffeeAmountSelected: "Montant choisi",
     coffeeCurrencyLabel: "Devise",
     customAmountLabel: "Ou choisissez un autre montant",
     coffeeTrustSecure: "🔒 PayTR 256-Bit SSL sécurisé & 3D Secure",
     coffeeTrustOnetime: "⚡ Don ponctuel et volontaire, sans abonnement",
-    coffeeTrustFree: "🤍 L'accès à Ledgerly reste totalement gratuit",
+    coffeeTrustFree: "🤍 L'accès à Tradeolog reste totalement gratuit",
     coffeePerk_1: "Expresso ☕",
     coffeePerk_5: "Café filtre ☕",
     coffeePerk_10: "Café & Croissant 🥐",
@@ -114,14 +114,14 @@ Object.assign(translations.es, {
     adminLink: "Admin local", adminEyebrow: "Demo en este navegador", adminTitle: "Administrar planes", adminWarning: "Acceso de demostración. La contraseña y los datos están en este navegador; no es seguro para un sitio público.", adminUsername: "Usuario", adminPassword: "Contraseña", adminLogin: "Entrar", adminManageTitle: "Gestionar planes", adminStorageNote: "Los planes se guardan en IndexedDB de este navegador.", packageName: "Nombre del plan", packagePrice: "Precio", packagePeriod: "Periodo de facturación", packageDescription: "Descripción", packageFeatures: "Funciones (una por línea)", packageFeatured: "Destacar este plan", adminBadLogin: "El usuario o la contraseña no son correctos.", adminSaved: "Plan guardado.", adminConfirmDelete: "¿Eliminar este plan?", adminNoPackages: "Todavía no hay planes.", packageButtonFree: "Empezar gratis",
     coffeeCta: "Invítame a un café", coffeeEyebrow: "Apoya el desarrollo independiente", coffeeTitle: "Invítame a un café", coffeeNote: "El pago con PayTR necesita un servidor seguro y credenciales de comercio. Nunca deben incluirse en el código del navegador. Este botón está listo para integrar el servicio.", coffeeContact: "Contactar para apoyar", menuOpen: "Abrir menú", menuClose: "Cerrar menú",
     coffeeSupportTitle: 'Las buenas herramientas crecen taza a taza.<br><span>Apoya la creación independiente.</span>',
-    coffeeSupportDescription: "Ledgerly se construye de forma independiente, sin publicidad y con total privacidad. Si aporta claridad a tus operaciones, invitar a un café ayuda con los servidores y el desarrollo continuo.",
+    coffeeSupportDescription: "Tradeolog se construye de forma independiente, sin publicidad y con total privacidad. Si aporta claridad a tus operaciones, invitar a un café ayuda con los servidores y el desarrollo continuo.",
     coffeeSupportCta: "Apoyar con un café",
     coffeeAmountSelected: "Aportación seleccionada",
     coffeeCurrencyLabel: "Moneda",
     customAmountLabel: "O introduce una cantidad personalizada",
     coffeeTrustSecure: "🔒 Pasarela PayTR con SSL de 256 bits y 3D Secure",
     coffeeTrustOnetime: "⚡ Aportación voluntaria única, sin cargos recurrentes",
-    coffeeTrustFree: "🤍 Ledgerly seguirá siendo completamente gratis",
+    coffeeTrustFree: "🤍 Tradeolog seguirá siendo completamente gratis",
     coffeePerk_1: "Espresso ☕",
     coffeePerk_5: "Café del día ☕",
     coffeePerk_10: "Café y Bollería 🥐",
@@ -139,14 +139,14 @@ Object.assign(translations.de, {
     adminLink: "Lokaler Admin", adminEyebrow: "Lokale Browser-Demo", adminTitle: "Tarifverwaltung", adminWarning: "Demo-Zugang. Passwort und Daten liegen in diesem Browser; für eine öffentliche Website ist das nicht sicher.", adminUsername: "Benutzername", adminPassword: "Passwort", adminLogin: "Anmelden", adminManageTitle: "Tarife verwalten", adminStorageNote: "Tarife werden in IndexedDB dieses Browsers gespeichert.", packageName: "Tarifname", packagePrice: "Preis", packagePeriod: "Abrechnungszeitraum", packageDescription: "Beschreibung", packageFeatures: "Funktionen (eine pro Zeile)", packageFeatured: "Diesen Tarif hervorheben", adminBadLogin: "Benutzername oder Passwort ist falsch.", adminSaved: "Tarif gespeichert.", adminConfirmDelete: "Diesen Tarif löschen?", adminNoPackages: "Noch keine Tarife.", packageButtonFree: "Kostenlos starten",
     coffeeCta: "Spendier mir einen Kaffee", coffeeEyebrow: "Unabhängige Entwicklung unterstützen", coffeeTitle: "Spendier mir einen Kaffee", coffeeNote: "PayTR-Zahlungen benötigen einen sicheren Server und Händler-Zugangsdaten. Diese dürfen niemals im Browsercode stehen. Die Schaltfläche ist für die Integration vorbereitet.", coffeeContact: "Kontakt aufnehmen", menuOpen: "Menü öffnen", menuClose: "Menü schließen",
     coffeeSupportTitle: 'Gute Tools wachsen Tasse für Tasse.<br><span>Unterstütze unabhängige Arbeit.</span>',
-    coffeeSupportDescription: "Ledgerly wird unabhängig, werbefrei und datenschutzorientiert entwickelt. Wenn dir das Tagebuch hilft, unterstützt ein Kaffee die Serverkosten und neue Funktionen.",
+    coffeeSupportDescription: "Tradeolog wird unabhängig, werbefrei und datenschutzorientiert entwickelt. Wenn dir das Tagebuch hilft, unterstützt ein Kaffee die Serverkosten und neue Funktionen.",
     coffeeSupportCta: "Mit einem Kaffee unterstützen",
     coffeeAmountSelected: "Ausgewählter Betrag",
     coffeeCurrencyLabel: "Währung",
     customAmountLabel: "Oder einen eigenen Betrag eingeben",
     coffeeTrustSecure: "🔒 Sichere PayTR 256-Bit SSL-Verschlüsselung & 3D Secure",
     coffeeTrustOnetime: "⚡ Einmalige freiwillige Unterstützung, kein Abonnement",
-    coffeeTrustFree: "🤍 Ledgerly bleibt dauerhaft kostenlos nutzbar",
+    coffeeTrustFree: "🤍 Tradeolog bleibt dauerhaft kostenlos nutzbar",
     coffeePerk_1: "Espresso ☕",
     coffeePerk_5: "Filterkaffee ☕",
     coffeePerk_10: "Kaffee & Gebäck 🥐",
@@ -160,23 +160,23 @@ Object.assign(translations.de, {
     translations.de.accountLink = "Registrieren / Anmelden";
 translations.tr.adminLogout = "Oturumu kapat";
 Object.assign(translations.tr, { packageStarter: "Başlangıç", packageStarterDescription: "Disiplinli bir rutine ilk adım.", packageStarterFeature1: "Sınırsız işlem günlüğü", packageStarterFeature2: "Aylık performans grafiği", packageStarterFeature3: "Etiketler ve işlem notları", packageTraderDescription: "Daha derin analiz ve düzenli değerlendirme.", packageTraderFeature1: "Gelişmiş performans analizi", packageTraderFeature2: "Strateji ve piyasa etiketleri", packageTraderFeature3: "İşlem sonrası hatırlatmalar", packageDesk: "Desk", packageDeskDescription: "Birden fazla piyasa için kapsamlı çalışma alanı.", packageDeskFeature1: "Çoklu piyasa panosu", packageDeskFeature2: "VİOP ve spot piyasa alanları", packageDeskFeature3: "Öncelikli gelişmiş raporlar" });
-translations.tr.pricingPageTitle = "Ledgerly — Fiyatlandırma";
+translations.tr.pricingPageTitle = "Tradeolog — Fiyatlandırma";
 translations.tr.pricingFeature4 = "AES-256-GCM ile şifreli veri saklama";
 translations.en.adminLogout = "Sign out";
 Object.assign(translations.en, { packageStarter: "Starter", packageStarterDescription: "Your first step toward a more deliberate routine.", packageStarterFeature1: "Unlimited journal entries", packageStarterFeature2: "Monthly performance chart", packageStarterFeature3: "Trade tags and notes", packageTraderDescription: "Deeper analysis and a more considered review.", packageTraderFeature1: "Advanced performance analysis", packageTraderFeature2: "Strategy and market tags", packageTraderFeature3: "Post-trade reminders", packageDesk: "Desk", packageDeskDescription: "A broader workspace across multiple markets.", packageDeskFeature1: "Multi-market dashboard", packageDeskFeature2: "VIOP and spot-market workspaces", packageDeskFeature3: "Priority advanced reports" });
-translations.en.pricingPageTitle = "Ledgerly — Pricing";
+translations.en.pricingPageTitle = "Tradeolog — Pricing";
 translations.en.pricingFeature4 = "AES-256-GCM encrypted data at rest";
 translations.fr.adminLogout = "Se déconnecter";
 Object.assign(translations.fr, { packageStarter: "Essentiel", packageStarterDescription: "Un premier pas vers une routine plus réfléchie.", packageStarterFeature1: "Journal de trades illimité", packageStarterFeature2: "Graphique mensuel des performances", packageStarterFeature3: "Tags et notes de trade", packageTraderDescription: "Une analyse approfondie et un meilleur suivi.", packageTraderFeature1: "Analyse avancée des performances", packageTraderFeature2: "Tags de stratégie et de marché", packageTraderFeature3: "Rappels après les trades", packageDesk: "Desk", packageDeskDescription: "Un espace de travail pour plusieurs marchés.", packageDeskFeature1: "Tableau de bord multi-marchés", packageDeskFeature2: "Espaces VIOP et marchés au comptant", packageDeskFeature3: "Rapports avancés prioritaires" });
-translations.fr.pricingPageTitle = "Ledgerly — Tarifs";
+translations.fr.pricingPageTitle = "Tradeolog — Tarifs";
 translations.fr.pricingFeature4 = "Données chiffrées au repos avec AES-256-GCM";
 translations.es.adminLogout = "Cerrar sesión";
 Object.assign(translations.es, { packageStarter: "Inicial", packageStarterDescription: "El primer paso hacia una rutina más consciente.", packageStarterFeature1: "Diario de operaciones ilimitado", packageStarterFeature2: "Gráfico mensual de rendimiento", packageStarterFeature3: "Etiquetas y notas de trading", packageTraderDescription: "Análisis más profundo y seguimiento constante.", packageTraderFeature1: "Análisis avanzado del rendimiento", packageTraderFeature2: "Etiquetas de estrategia y mercado", packageTraderFeature3: "Recordatorios tras operar", packageDesk: "Desk", packageDeskDescription: "Un espacio de trabajo para varios mercados.", packageDeskFeature1: "Panel multidivisa", packageDeskFeature2: "Espacios para VIOP y mercado al contado", packageDeskFeature3: "Informes avanzados prioritarios" });
-translations.es.pricingPageTitle = "Ledgerly — Precios";
+translations.es.pricingPageTitle = "Tradeolog — Precios";
 translations.es.pricingFeature4 = "Datos cifrados en reposo con AES-256-GCM";
 translations.de.adminLogout = "Abmelden";
 Object.assign(translations.de, { packageStarter: "Starter", packageStarterDescription: "Der erste Schritt zu einer bewussteren Routine.", packageStarterFeature1: "Unbegrenzte Tagebucheinträge", packageStarterFeature2: "Monatliches Performance-Diagramm", packageStarterFeature3: "Trade-Tags und Notizen", packageTraderDescription: "Detailliertere Analysen und regelmäßige Reviews.", packageTraderFeature1: "Erweiterte Performance-Analyse", packageTraderFeature2: "Strategie- und Markt-Tags", packageTraderFeature3: "Erinnerungen nach Trades", packageDesk: "Desk", packageDeskDescription: "Ein Arbeitsbereich für mehrere Märkte.", packageDeskFeature1: "Multi-Markt-Dashboard", packageDeskFeature2: "VIOP- und Spot-Marktbereiche", packageDeskFeature3: "Erweiterte Berichte mit Priorität" });
-translations.de.pricingPageTitle = "Ledgerly — Preise";
+translations.de.pricingPageTitle = "Tradeolog — Preise";
 translations.de.pricingFeature4 = "AES-256-GCM-Verschlüsselung gespeicherter Daten";
 Object.assign(translations.tr, { roadmapEyebrow: "Sıradaki fikirler için alan", roadmapTitle: 'Daha fazla piyasa.<br><span>Tek bir net süreç.</span>', roadmapDescription: "Paket yapısı ürünle birlikte büyüyebilir. Spot, VİOP ve kaldıraçsız takip ayrı özellikler olarak eklenebilir.", roadmapLater: "Planlanıyor", roadmapSpot: "Spot piyasa takibi", roadmapSpotText: "Spot pozisyonları, girişleri ve değerlendirmeleri için özel alan.", roadmapViop: "VİOP takibi", roadmapViopText: "VİOP işlemlerine göre tasarlanmış ayrı alanlar ve analiz.", roadmapLeverage: "Kaldıraçsız yatırım", roadmapLeverageText: "Kaldıraç kullanmadan pozisyonlarını izlemek isteyenlere özel takip." });
 Object.assign(translations.en, { roadmapEyebrow: "Room for what comes next", roadmapTitle: 'More markets.<br><span>One clear process.</span>', roadmapDescription: "Plans can grow with the product. Spot, VIOP, and unleveraged tracking can be added as distinct features.", roadmapLater: "Planned", roadmapSpot: "Spot market tracking", roadmapSpotText: "A focused workspace for spot positions, entries, and reviews.", roadmapViop: "VIOP tracking", roadmapViopText: "Separate fields and analysis designed around VIOP trades.", roadmapLeverage: "Leverage-free investing", roadmapLeverageText: "Optional tracking for users who want to follow unleveraged positions." });
@@ -193,6 +193,52 @@ Object.assign(translations.en, { paymentPendingTitle: "Waiting for payment confi
 Object.assign(translations.fr, { paymentPendingTitle: "Confirmation du paiement en attente", paymentPendingText: "Nous attendons la notification vérifiée de PayTR. Vous pouvez revenir consulter cette page plus tard.", paymentSuccessTitle: "Merci pour votre soutien", paymentSuccessText: "PayTR a confirmé votre paiement.", paymentFailedTitle: "Le paiement n’a pas abouti", paymentFailedText: "PayTR n’a pas validé le paiement. Vous pouvez réessayer depuis la page des tarifs." });
 Object.assign(translations.es, { paymentPendingTitle: "Esperando la confirmación del pago", paymentPendingText: "Esperamos la notificación verificada de PayTR. Puedes volver a consultar esta página más tarde.", paymentSuccessTitle: "Gracias por tu apoyo", paymentSuccessText: "PayTR confirmó el pago.", paymentFailedTitle: "El pago no se completó", paymentFailedText: "PayTR no aprobó el pago. Puedes volver a precios e intentarlo de nuevo." });
 Object.assign(translations.de, { paymentPendingTitle: "Warte auf Zahlungsbestätigung", paymentPendingText: "Wir warten auf die verifizierte Benachrichtigung von PayTR. Du kannst diese Seite später erneut aufrufen.", paymentSuccessTitle: "Vielen Dank für deine Unterstützung", paymentSuccessText: "PayTR hat die Zahlung bestätigt.", paymentFailedTitle: "Zahlung nicht abgeschlossen", paymentFailedText: "PayTR hat die Zahlung nicht bestätigt. Du kannst es über die Tarifseite erneut versuchen." });
+
+Object.assign(translations.tr, {
+    demoPageTitle: "Tradeolog — Etkileşimli Demo",
+    navDemo: "Demo",
+    demoCta: "Demoyu Gör",
+    dashboardTitle: 'Günaydın, Murat <span aria-hidden="true">✳</span>',
+    demoBadge: "ETKİLEŞİMLİ DEMO",
+    demoTitle: "Günlüğünün içine göz at.",
+    demoDescription: "Genel bakışı, performans grafiğini ve son işlemleri ayrı demo alanında keşfet."
+});
+Object.assign(translations.en, {
+    demoPageTitle: "Tradeolog — Interactive Demo",
+    navDemo: "Demo",
+    demoCta: "View demo",
+    dashboardTitle: 'Good morning, Alex <span aria-hidden="true">✳</span>',
+    demoBadge: "INTERACTIVE DEMO",
+    demoTitle: "Take a look inside your journal.",
+    demoDescription: "Explore the overview, performance chart, and recent trades in a separate demo workspace."
+});
+Object.assign(translations.fr, {
+    demoPageTitle: "Tradeolog — Démo interactive",
+    navDemo: "Démo",
+    demoCta: "Voir la démo",
+    dashboardTitle: 'Bonjour, Camille <span aria-hidden="true">✳</span>',
+    demoBadge: "DÉMO INTERACTIVE",
+    demoTitle: "Découvrez votre journal.",
+    demoDescription: "Explorez l’aperçu, le graphique de performance et les trades récents dans un espace de démonstration."
+});
+Object.assign(translations.es, {
+    demoPageTitle: "Tradeolog — Demo interactiva",
+    navDemo: "Demo",
+    demoCta: "Ver demo",
+    dashboardTitle: 'Buenos días, Alex <span aria-hidden="true">✳</span>',
+    demoBadge: "DEMO INTERACTIVA",
+    demoTitle: "Descubre tu diario.",
+    demoDescription: "Explora el resumen, el gráfico de rendimiento y las operaciones recientes en un espacio de demostración."
+});
+Object.assign(translations.de, {
+    demoPageTitle: "Tradeolog — Interaktive Demo",
+    navDemo: "Demo",
+    demoCta: "Demo ansehen",
+    dashboardTitle: 'Guten Morgen, Lena <span aria-hidden="true">✳</span>',
+    demoBadge: "INTERAKTIVE DEMO",
+    demoTitle: "Wirf einen Blick in dein Journal.",
+    demoDescription: "Entdecke Übersicht, Performance-Diagramm und letzte Trades in einem separaten Demo-Bereich."
+});
 
 const languageSelect = document.querySelector("#language-select");
 const menuToggle = document.querySelector(".menu-toggle");
@@ -525,7 +571,11 @@ let chartProgress = reduceMotion ? 1 : 0;
 function applyLanguage(language) {
     const copy = translations[language] || translations.en;
     document.documentElement.lang = language;
-    document.title = document.body.classList.contains("pricing-page") ? copy.pricingPageTitle || copy.pageTitle : copy.pageTitle;
+    document.title = document.body.classList.contains("demo-page")
+        ? copy.demoPageTitle || copy.pageTitle
+        : document.body.classList.contains("pricing-page")
+            ? copy.pricingPageTitle || copy.pageTitle
+            : copy.pageTitle;
 
     document.querySelectorAll("[data-i18n]").forEach((element) => {
         const translation = copy[element.dataset.i18n];

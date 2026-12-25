@@ -4,17 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#f7f7f2">
-    <meta name="description" content="Ledgerly kişisel trading günlüğü hesabı.">
+    <meta name="description" content="Tradeolog kişisel trading günlüğü hesabı.">
     <meta name="robots" content="noindex, nofollow">
-    <title>Ledgerly — Hesabım</title>
+    <link rel="icon" href="../assets/images/ledgerly-mark.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="../assets/images/ledgerly-mark.svg">
+    <title>Tradeolog — Hesabım</title>
     <script>try { const cookieTheme = document.cookie.split("; ").find((item) => item.startsWith("ledgerly-theme="))?.split("=")[1]; document.documentElement.dataset.theme = cookieTheme || localStorage.getItem("ledgerly-theme") || "light"; } catch { document.documentElement.dataset.theme = "light"; }</script>
-    <link rel="stylesheet" href="../assets/css/account.css?v=20261120-account-email-i18n-2">
-    <script src="../assets/js/account.js?v=20261120-account-email-i18n-2" defer></script>
+    <link rel="stylesheet" href="../assets/css/account.css?v=20261123-trade-calculation-export">
+    <script type="module" src="../assets/js/account.js?v=20261223-review" defer></script>
+<link rel="stylesheet" href="../assets/css/review.css">
 </head>
 <body>
     <main class="account-shell">
         <header class="account-header">
-            <a class="account-brand" href="../index.html"><span class="brand-mark">L</span><span>ledgerly<span class="brand-period">.</span></span></a>
+            <a class="account-brand" href="../index.html"><img class="brand-mark" src="../assets/images/ledgerly-mark.svg" alt="" width="32" height="32"><span>tradeolog<span class="brand-period">.</span></span></a>
             <div class="account-header-controls">
                 <label class="sr-only" for="language-select">Dil / Language</label>
                 <select class="account-lang-select" id="language-select" aria-label="Language selection">
@@ -68,6 +71,26 @@
                         </button>
                     </form>
                     <p class="auth-switch"><span data-i18n="registerPrompt">Hesabın yok mu?</span> <button type="button" class="text-sublink" id="goto-register-btn" data-i18n="tabRegister">Hesap oluştur</button></p>
+                </div>
+
+                <div id="login-verification-panel" hidden>
+                    <h2 data-i18n="loginVerificationTitle">E-posta kodunu doğrula</h2>
+                    <p class="auth-subtitle" data-i18n="loginVerificationSubtitle">Girişini tamamlamak için e-postana gönderdiğimiz 6 haneli kodu gir.</p>
+                    <p class="account-message" id="login-verification-info" role="status"></p>
+                    <form id="login-verification-form" class="account-form">
+                        <label for="login-code" data-i18n="loginCodeLabel">6 haneli kod</label>
+                        <input id="login-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+                        <label class="consent-check">
+                            <input name="rememberDevice" type="checkbox">
+                            <span data-i18n="rememberThisDevice">Bu cihazı 30 gün hatırla</span>
+                        </label>
+                        <p class="account-error" id="login-verification-error" role="alert" hidden></p>
+                        <button class="account-primary" type="submit">
+                            <span data-i18n="verifyLogin">Kodu doğrula ve giriş yap</span>
+                            <span class="button-arrow" aria-hidden="true">↗</span>
+                        </button>
+                    </form>
+                    <p class="auth-switch"><button type="button" class="text-sublink" id="back-to-login" data-i18n="backToLogin">Giriş ekranına dön</button></p>
                 </div>
 
                 <!-- REGISTER PANEL -->
@@ -213,27 +236,180 @@
                     <p class="dashboard-lede" data-i18n="dashSubtitle">Trade günlüğün sadece senin hesabında şifreli olarak saklanır.</p>
                 </div>
                 <div class="dashboard-header-actions">
-                    <button class="account-secondary" id="export-all-csv" type="button" data-i18n="btnExportCsv">Tümünü CSV İndir</button>
-                    <button class="account-secondary" id="export-all-json" type="button" data-i18n="btnExportJson">JSON Yedeği</button>
-                    <button class="logout-button" id="logout-button" type="button" aria-label="Oturumu kapat" title="Oturumu kapat" data-i18n="btnLogout">Çıkış Yap ↗</button>
+                    <button class="account-primary dashboard-add-trade" id="add-trade-button" type="button" data-i18n="dashboardAddTrade">+ Yeni trade</button>
+                    <details class="export-menu">
+                        <summary class="account-secondary"><span data-i18n="exportTrades">Dışarı aktar</span><span aria-hidden="true">⌄</span></summary>
+                        <div class="export-menu-options">
+                            <button type="button" data-export-format="csv" data-i18n="exportCsvAll">Tümünü CSV olarak indir</button>
+                            <button type="button" data-export-format="json" data-i18n="exportJsonAll">Tümünü JSON olarak indir</button>
+                        </div>
+                    </details>
+                    <button class="logout-button" id="logout-button" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3m9-8h6a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/></svg><span data-i18n="btnLogout">Çıkış yap</span></button>
                 </div>
             </header>
 
-            <div class="private-notice">
-                <span class="privacy-icon" aria-hidden="true">🛡️</span>
-                <p>
-                    <strong data-i18n="vaultTitle">Şifreli Kişisel Kasa</strong><br>
-                    <span data-i18n="vaultDesc">Profilin, işlemlerin ve grafiklerin AES-256-GCM ile diskte şifreli tutulur; parolan scrypt özeti olarak saklanır. Şifreleme anahtarı uygulama sunucusunda bulunduğundan bu uçtan uca şifreleme değildir. Dışa aktarımlar şifresizdir.</span>
-                </p>
+            <div class="dashboard-layout">
+                <nav class="dashboard-nav" aria-label="Günlük sayfaları">
+                    <button type="button" class="dashboard-nav-item is-active" data-dashboard-view="overview" aria-current="page"><span aria-hidden="true">⌂</span><span data-i18n="dashboardOverview">Genel bakış</span></button>
+                    <button type="button" class="dashboard-nav-item" data-dashboard-view="trades"><span aria-hidden="true">▤</span><span data-i18n="archiveHeading">Trade Geçmişin</span><span class="nav-count" id="trade-count">0</span></button>
+                    <button type="button" class="dashboard-nav-item" data-dashboard-view="settings"><span aria-hidden="true">⚙</span><span data-i18n="accountSettings">Hesap bilgileri</span></button>
+                </nav>
+                <div class="dashboard-main">
+                    <section class="dashboard-panel overview-panel" id="overview-panel" data-dashboard-panel="overview" aria-labelledby="overview-heading">
+                        <div class="overview-heading">
+                            <div>
+                                <p class="account-eyebrow" data-i18n="dashboardOverview">GENEL BAKIŞ</p>
+                                <h2 id="overview-heading"><span data-i18n="dashGreeting">Merhaba</span>, <span id="overview-user-name"></span> <span class="heading-spark" aria-hidden="true">✳</span></h2>
+                                <p class="dashboard-lede" data-i18n="overviewDescription">İşlem performansın ve son kayıtların.</p>
+                            </div>
+                            <span class="overview-period" id="overview-period" data-i18n="dashboardLifetime">Tüm dönem</span>
+                        </div>
+                        <div class="overview-stats">
+                            <article class="overview-stat"><span data-i18n="statNet">Net K/Z</span><strong id="stat-net-value">—</strong><small id="stat-net-note">—</small></article>
+                            <article class="overview-stat"><span data-i18n="statWinRate">Kazanma oranı</span><strong id="stat-win-rate">—</strong><small id="stat-closed-count">—</small></article>
+                            <article class="overview-stat"><span data-i18n="dashboardTotalTrades">Toplam trade</span><strong id="stat-trade-count">0</strong><small id="stat-open-count">—</small></article>
+                        </div>
+                        <section class="review" id="review"></section>
+                        <section class="performance-panel" aria-labelledby="performance-heading">
+                            <div class="panel-heading">
+                                <div><h3 id="performance-heading" data-i18n="chartTitle">Performans</h3><p data-i18n="dashboardChartNote">Kaydedilen işlemlerin kümülatif sonucu</p></div>
+                                <span class="chart-currency-note" data-i18n="dashboardNoBalance">Hesap bakiyesi yerine kayıtlı K/Z</span>
+                            </div>
+                            <div class="performance-chart" id="account-performance-chart" role="img" aria-label="Trade performans grafiği"></div>
+                        </section>
+                        <section class="recent-trades-panel" aria-labelledby="recent-trades-heading">
+                            <div class="panel-heading recent-heading">
+                                <h3 id="recent-trades-heading" data-i18n="recentTitle">Son işlemler</h3>
+                                <button class="text-sublink" type="button" data-open-dashboard-view="trades" data-i18n="viewAll">Tümünü gör ↗</button>
+                            </div>
+                            <div class="overview-trade-list" id="overview-trade-list"></div>
+                            <p class="trade-empty" id="overview-trade-empty" hidden data-i18n="emptyTrades">Henüz trade kaydetmedin.</p>
+                        </section>
+                    </section>
+
+                    <section class="dashboard-panel trades-panel trades-section" id="trades-panel" data-dashboard-panel="trades" aria-labelledby="trades-heading" hidden>
+                        <div class="section-heading">
+                            <div>
+                                <p class="account-eyebrow" data-i18n="archiveEyebrow">KİŞİSEL ARŞİV</p>
+                                <h2 id="trades-heading" data-i18n="archiveHeading">Trade Geçmişin</h2>
+                            </div>
+                            <button class="account-primary" type="button" data-open-trade-dialog data-i18n="dashboardAddTrade">+ Yeni trade</button>
+                        </div>
+                        <div class="trade-tools">
+                            <label class="search-field">
+                                <span class="sr-only" data-i18n="searchPlaceholder">Trade ara</span>
+                                <input id="trade-search" type="search" placeholder="Sembol / strateji ara">
+                            </label>
+                            <select id="market-filter" aria-label="Piyasa filtresi">
+                                <option value="" data-i18n="filterAllMarkets">Tüm piyasalar</option>
+                                <option value="forex">Forex</option>
+                                <option value="crypto_spot">Kripto spot</option>
+                                <option value="crypto_futures">Kripto vadeli</option>
+                                <option value="bist">BIST</option>
+                                <option value="viop">VİOP</option>
+                                <option value="us_stocks">ABD hisseleri</option>
+                                <option value="commodities">Emtia</option>
+                                <option value="indices">Endeks</option>
+                                <option value="options">Opsiyon</option>
+                                <option value="other">Diğer</option>
+                            </select>
+                            <details class="export-menu selected-export-menu">
+                                <summary class="account-secondary"><span data-i18n="exportTrades">Dışarı aktar</span><span aria-hidden="true">⌄</span></summary>
+                                <div class="export-menu-options">
+                                    <button type="button" data-export-format="csv" data-export-selected data-i18n="exportCsvSelected">Seçilenleri CSV olarak indir</button>
+                                    <button type="button" data-export-format="json" data-export-selected data-i18n="exportJsonSelected">Seçilenleri JSON olarak indir</button>
+                                </div>
+                            </details>
+                        </div>
+                        <div id="trade-list" class="trade-list" aria-live="polite"></div>
+                        <p id="trade-empty" class="trade-empty" hidden data-i18n="emptyTrades">Henüz trade kaydetmedin.</p>
+                        <p class="form-message trade-page-message" id="trade-page-message" role="status" aria-live="polite"></p>
+                    </section>
+
+                    <section class="dashboard-panel settings-panel" id="settings-panel" data-dashboard-panel="settings" aria-labelledby="settings-heading" hidden>
+                        <div class="section-heading">
+                            <div>
+                                <p class="account-eyebrow" data-i18n="accountSettings">HESAP</p>
+                                <h2 id="settings-heading" data-i18n="accountSettings">Hesap bilgileri</h2>
+                            </div>
+                        </div>
+                        <form class="profile-form" id="profile-form">
+                            <label for="profile-name" data-i18n="labelFullName">Ad soyad</label>
+                            <input id="profile-name" name="name" autocomplete="name" maxlength="100" required>
+                            <label for="profile-phone" data-i18n="labelPhone">Telefon</label>
+                            <input id="profile-phone" name="phone" type="tel" autocomplete="tel" maxlength="32" required placeholder="+90 5XX XXX XX XX">
+                            <label for="profile-email" data-i18n="labelEmail">E-posta</label>
+                            <input id="profile-email" name="email" type="email" readonly>
+                            <p class="profile-help" data-i18n="profileEmailHelp">E-posta adresi güvenlik nedeniyle bu ekrandan değiştirilemez.</p>
+                            <fieldset class="market-fieldset profile-market-fieldset">
+                                <legend data-i18n="legendMarkets">İşlem yaptığın piyasalar (Hızlı Seçim)</legend>
+                                <div class="market-chips-grid">
+                                    <label class="market-chip"><input type="checkbox" name="profileMarkets" value="forex"><span>💱 Forex</span></label>
+                                    <label class="market-chip"><input type="checkbox" name="profileMarkets" value="crypto_spot"><span>⚡ Kripto Spot</span></label>
+                                    <label class="market-chip"><input type="checkbox" name="profileMarkets" value="crypto_futures"><span>📈 Kripto Vadeli</span></label>
+                                    <label class="market-chip"><input type="checkbox" name="profileMarkets" value="bist"><span>🏛️ BIST</span></label>
+                                    <label class="market-chip"><input type="checkbox" name="profileMarkets" value="viop"><span>📑 VİOP</span></label>
+                                    <label class="market-chip"><input type="checkbox" name="profileMarkets" value="us_stocks"><span>🇺🇸 ABD Hisseleri</span></label>
+                                    <label class="market-chip"><input type="checkbox" name="profileMarkets" value="commodities"><span>🥇 Emtia / Altın</span></label>
+                                    <label class="market-chip"><input type="checkbox" name="profileMarkets" value="indices"><span>📊 Endeksler</span></label>
+                                    <label class="market-chip"><input type="checkbox" name="profileMarkets" value="options"><span>🎯 Opsiyon</span></label>
+                                    <label class="market-chip"><input type="checkbox" name="profileMarkets" value="other"><span>🌐 Diğer</span></label>
+                                </div>
+                            </fieldset>
+                            <div class="form-row-2 profile-preferences-row">
+                                <div>
+                                    <label for="profile-intensity" data-i18n="labelIntensity">İşlem yoğunluğun</label>
+                                    <select id="profile-intensity" name="intensity">
+                                        <option value="occasional" data-i18n="intensityOccasional">Ara sıra</option>
+                                        <option value="weekly" data-i18n="intensityWeekly">Haftada birkaç</option>
+                                        <option value="daily" data-i18n="intensityDaily">Günde birkaç</option>
+                                        <option value="multiple_daily" data-i18n="intensityActive">Günde çok sayıda (Scalp)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="profile-currency" data-i18n="labelCurrency">Rapor para birimi</label>
+                                    <select id="profile-currency" name="currency">
+                                        <option value="TRY">₺ TRY — Türk Lirası</option>
+                                        <option value="USD">$ USD — US Dollar</option>
+                                        <option value="EUR">€ EUR — Euro</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <label for="profile-symbols">
+                                <span data-i18n="labelSymbols">Takip ettiğin pariteler / semboller</span>
+                                <span class="label-hint" data-i18n="labelSymbolsHint">(Virgülle ayırabilirsin)</span>
+                            </label>
+                            <input id="profile-symbols" name="symbols" placeholder="BTCUSDT, EURUSD, THYAO, XAUUSD">
+                            <label for="profile-language" data-i18n="profileLanguage">Arayüz dili</label>
+                            <select id="profile-language" name="language">
+                                <option value="tr">Türkçe</option>
+                                <option value="en">English</option>
+                                <option value="fr">Français</option>
+                                <option value="es">Español</option>
+                                <option value="de">Deutsch</option>
+                            </select>
+                            <p class="form-message" id="profile-message" role="status" aria-live="polite"></p>
+                            <button class="account-primary" type="submit" data-i18n="profileSave">Bilgileri kaydet</button>
+                        </form>
+                        <div class="private-notice">
+                            <span class="privacy-icon" aria-hidden="true">🛡️</span>
+                            <p><strong data-i18n="vaultTitle">Şifreli Kişisel Kasa</strong><br><span data-i18n="vaultDesc">Profilin, işlemlerin ve grafiklerin AES-256-GCM ile diskte şifreli tutulur; parolan scrypt özeti olarak saklanır. Şifreleme anahtarı uygulama sunucusunda bulunduğundan bu uçtan uca şifreleme değildir. Dışa aktarımlar şifresizdir.</span></p>
+                        </div>
+                    </section>
+                </div>
             </div>
 
+            <dialog class="trade-dialog" id="trade-dialog" aria-labelledby="journal-heading">
             <section class="journal-section" aria-labelledby="journal-heading">
                 <div class="section-heading">
                     <div>
                         <p class="account-eyebrow" data-i18n="journalEyebrow">YENİ KAYIT</p>
                         <h2 id="journal-heading" data-i18n="journalHeading">Trade Günlüğüne Ekle</h2>
                     </div>
-                    <span class="form-step" data-i18n="journalStep">01 / KAYIT</span>
+                    <div class="dialog-heading-actions">
+                        <span class="form-step" data-i18n="journalStep">01 / KAYIT</span>
+                        <button class="dialog-close" id="close-trade-dialog" type="button" aria-label="Kapat">×</button>
+                    </div>
                 </div>
 
                 <form id="trade-form" class="trade-form">
@@ -337,8 +513,17 @@
                                 </select>
                             </label>
                             <label>
-                                <span data-i18n="tradeQuantity">Miktar / Kontrat</span>
+                                <span data-i18n="tradeQuantity" data-quantity-label>Miktar / Kontrat</span>
                                 <input name="quantity" type="number" min="0.00000001" step="any" required placeholder="1.0">
+                            </label>
+                            <label data-forex-contract-field hidden>
+                                <span data-i18n="tradeContractSize">1 lot = birim (1:X)</span>
+                                <input name="contractSize" type="number" min="1" step="1" value="1">
+                                <div class="leverage-presets" data-contract-size-presets role="group" aria-label="Forex lot büyüklüğü">
+                                    <button type="button" data-contract-size-preset="1000" data-i18n="tradeMicroLot">Mikro 1.000</button>
+                                    <button type="button" data-contract-size-preset="10000" data-i18n="tradeMiniLot">Mini 10.000</button>
+                                    <button type="button" data-contract-size-preset="100000" data-i18n="tradeStandardLot">Standart 100.000</button>
+                                </div>
                             </label>
                         </div>
                     </section>
@@ -347,8 +532,20 @@
                         <summary data-i18n="tradeRiskDetails">Pozisyon ve risk detayları</summary>
                         <div class="trade-details-grid">
                             <label>
+                                <span data-i18n="tradeMarginAmount">Kullanılan teminat</span>
+                                <input name="marginAmount" type="number" min="0.00000001" step="any" placeholder="100">
+                            </label>
+                            <label>
                                 <span data-i18n="tradeLeverage">Kaldıraç</span>
                                 <input name="leverage" type="number" min="1" max="1000" step="any" placeholder="Kaldıraçsızsa boş bırak">
+                                <div class="leverage-presets" data-leverage-presets role="group" aria-label="Kaldıraç önayarları">
+                                    <button type="button" data-leverage-preset="3" aria-pressed="false">3x</button>
+                                    <button type="button" data-leverage-preset="5" aria-pressed="false">5x</button>
+                                    <button type="button" data-leverage-preset="10" aria-pressed="false">10x</button>
+                                    <button type="button" data-leverage-preset="30" aria-pressed="false">30x</button>
+                                    <button type="button" data-leverage-preset="50" aria-pressed="false">50x</button>
+                                    <button type="button" data-leverage-preset="100" aria-pressed="false">100x</button>
+                                </div>
                             </label>
                             <label>
                                 <span data-i18n="tradeStopLoss">Stop Loss</span>
@@ -378,14 +575,42 @@
                                 <span data-i18n="tradeFunding">Fonlama / Swap</span>
                                 <input name="funding" type="number" step="any" value="0">
                             </label>
-                            <label>
-                                <span data-i18n="tradeStrategy">Strateji / Kurallar (5N1K)</span>
-                                <input name="strategy" maxlength="120" placeholder="Breakout, Pullback, SMC, FVG...">
-                            </label>
-                            <label>
-                                <span data-i18n="tradeSetupType">Kurulum / Setup</span>
-                                <input name="setupType" maxlength="120" placeholder="Breakout, retest, trend dönüşü...">
-                            </label>
+                            <div class="trade-preset-field">
+                                <span class="trade-preset-label" data-i18n="tradeStrategy">Strateji / Kurallar (5N1K)</span>
+                                <input name="strategy" type="hidden">
+                                <div class="trade-option-list" data-trade-option-list="strategy" role="group" aria-label="Strategy">
+                                    <button type="button" data-option-value="Breakout" aria-pressed="false">Breakout</button>
+                                    <button type="button" data-option-value="Pullback" aria-pressed="false">Pullback</button>
+                                    <button type="button" data-option-value="Trend following" aria-pressed="false">Trend</button>
+                                    <button type="button" data-option-value="Reversal" aria-pressed="false">Reversal</button>
+                                    <button type="button" data-option-value="Range trading" aria-pressed="false">Range</button>
+                                    <button type="button" data-option-value="Momentum" aria-pressed="false">Momentum</button>
+                                    <button type="button" data-option-value="Support/resistance" aria-pressed="false">S/R</button>
+                                    <button type="button" data-option-value="SMC/ICT" aria-pressed="false">SMC/ICT</button>
+                                    <button type="button" data-option-value="Scalping" aria-pressed="false">Scalping</button>
+                                    <button type="button" data-option-value="custom" aria-pressed="false" data-i18n="tradeOptionCustom">Diğer (kendim yazacağım)</button>
+                                </div>
+                                <label class="sr-only" for="strategy-custom" data-i18n="tradeOptionCustom">Diğer (kendim yazacağım)</label>
+                                <input id="strategy-custom" name="strategyCustom" maxlength="120">
+                            </div>
+                            <div class="trade-preset-field">
+                                <span class="trade-preset-label" data-i18n="tradeSetupType">Kurulum / Setup</span>
+                                <input name="setupType" type="hidden">
+                                <div class="trade-option-list" data-trade-option-list="setupType" role="group" aria-label="Trade setup">
+                                    <button type="button" data-option-value="Breakout retest" aria-pressed="false">Breakout retest</button>
+                                    <button type="button" data-option-value="Trend continuation" aria-pressed="false">Trend continuation</button>
+                                    <button type="button" data-option-value="Support bounce" aria-pressed="false">Support bounce</button>
+                                    <button type="button" data-option-value="Resistance rejection" aria-pressed="false">Resistance rejection</button>
+                                    <button type="button" data-option-value="Liquidity sweep" aria-pressed="false">Liquidity sweep</button>
+                                    <button type="button" data-option-value="FVG" aria-pressed="false">FVG</button>
+                                    <button type="button" data-option-value="Order block" aria-pressed="false">Order block</button>
+                                    <button type="button" data-option-value="Range breakout" aria-pressed="false">Range breakout</button>
+                                    <button type="button" data-option-value="Mean reversion" aria-pressed="false">Mean reversion</button>
+                                    <button type="button" data-option-value="custom" aria-pressed="false" data-i18n="tradeOptionCustom">Diğer (kendim yazacağım)</button>
+                                </div>
+                                <label class="sr-only" for="setup-custom" data-i18n="tradeOptionCustom">Diğer (kendim yazacağım)</label>
+                                <input id="setup-custom" name="setupTypeCustom" maxlength="120">
+                            </div>
                             <label>
                                 <span data-i18n="tradeSession">Seans</span>
                                 <select name="session">
@@ -410,6 +635,7 @@
                                     <option value="TRY">TRY</option>
                                     <option value="USD">USD</option>
                                     <option value="EUR">EUR</option>
+                                    <option value="CAD">CAD</option>
                                 </select>
                             </label>
                             <label class="check-field field-wide">
@@ -457,6 +683,9 @@
                         </div>
                     </details>
 
+                    <div class="trade-calculation-preview" id="trade-calculation-preview" aria-live="polite"></div>
+                    <p class="trade-calculation-hint" data-i18n="tradeCalculationHint">Teminat girersen kaldıraç pozisyon büyüklüğünden otomatik hesaplanır. Kaldıraç P&L'i değil, teminat getirisini değiştirir.</p>
+
                     <div class="trade-form-actions">
                         <p class="form-message" id="trade-message" role="status" aria-live="polite"></p>
                         <button class="account-primary" type="submit">
@@ -468,42 +697,11 @@
                 </form>
             </section>
 
-            <section class="trades-section" aria-labelledby="trades-heading">
-                <div class="section-heading">
-                    <div>
-                        <p class="account-eyebrow" data-i18n="archiveEyebrow">KİŞİSEL ARŞİV</p>
-                        <h2 id="trades-heading" data-i18n="archiveHeading">Trade Geçmişin</h2>
-                    </div>
-                    <div class="trade-tools">
-                        <label class="search-field">
-                            <span class="sr-only" data-i18n="searchPlaceholder">Trade ara</span>
-                            <input id="trade-search" type="search" placeholder="Sembol / strateji ara">
-                        </label>
-                        <select id="market-filter" aria-label="Piyasa filtresi">
-                            <option value="" data-i18n="filterAllMarkets">Tüm piyasalar</option>
-                            <option value="forex">Forex</option>
-                            <option value="crypto_spot">Kripto spot</option>
-                            <option value="crypto_futures">Kripto vadeli</option>
-                            <option value="bist">BIST</option>
-                            <option value="viop">VİOP</option>
-                            <option value="us_stocks">ABD hisseleri</option>
-                            <option value="commodities">Emtia</option>
-                            <option value="indices">Endeks</option>
-                            <option value="options">Opsiyon</option>
-                            <option value="other">Diğer</option>
-                        </select>
-                        <button class="account-secondary" id="export-selected-csv" type="button" data-i18n="btnExportSelectedCsv">Seçileni CSV İndir</button>
-                        <button class="account-secondary" id="export-selected-json" type="button" data-i18n="btnExportSelectedJson">Seçileni JSON İndir</button>
-                    </div>
-                </div>
-
-                <div id="trade-list" class="trade-list" aria-live="polite"></div>
-                <p id="trade-empty" class="trade-empty" hidden data-i18n="emptyTrades">Henüz trade kaydetmedin.</p>
-            </section>
+            </dialog>
         </section>
 
         <footer class="account-footer">
-            <span>Ledgerly / <span data-i18n="footerTagline">Kişisel trading günlüğü</span></span>
+            <span>Tradeolog / <span data-i18n="footerTagline">Kişisel trading günlüğü</span></span>
             <a href="legal.html#privacy" data-i18n="footerPrivacy">Gizlilik ve kullanım</a>
         </footer>
     </main>
