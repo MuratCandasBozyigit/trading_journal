@@ -26,15 +26,16 @@ jobs:
           node --check backend/server.mjs
           if compgen -G 'test/*.js' > /dev/null; then node --test test/*.js; fi
       - name: Check deployment switch
-        run: echo "Production transfer requires TRADEOLOG_ENABLED=true and a healthy backend"
+        run: echo "Static publishing uses TRADEOLOG_STATIC. Full publishing requires TRADEOLOG_ENABLED and a healthy backend."
       - name: Verify active Tradeolog backend before uploading
         if: vars.TRADEOLOG_ENABLED == 'true'
         run: |
           curl -fsS --max-time 15 --retry 2 https://tradeolog.com.tr/api/health -o "$RUNNER_TEMP/health.json"
           jq -e '.status == "ok" and .storage == "sqlserver"' "$RUNNER_TEMP/health.json"
       - name: Publish over explicit FTPS
-        if: vars.TRADEOLOG_ENABLED == 'true'
+        if: vars.TRADEOLOG_ENABLED == 'true' || vars.TRADEOLOG_STATIC == 'true'
         env:
+          FULL: ${{ vars.TRADEOLOG_ENABLED }}
           HOST: ${{ secrets.FTP_SERVER }}
           USERNAME_FTP: ${{ secrets.FTP_USERNAME }}
           PASSWORD_FTP: ${{ secrets.FTP_PASSWORD }}
@@ -63,6 +64,12 @@ jobs:
           files += [p for p in Path('backend').glob('*.mjs') if p not in files]
           for folder in ['assets','pages']:
               files += [p for p in Path(folder).rglob('*') if p.is_file() and not any(x.startswith('.') for x in p.parts)]
+          full = env.get('FULL') == 'true'
+          if not full:
+              files = [Path(p) for p in ('index.html','pages/demo.html','robots.txt','sitemap.xml','llms.txt',
+                  'assets/css/styles.css','assets/css/review.css','assets/js/script.js','assets/js/demo-review.js',
+                  'assets/js/review.js','assets/images/ledgerly-mark.svg','assets/fonts/DM-Sans-Variable.ttf',
+                  'assets/fonts/Manrope-Variable.ttf')]
           for p in files:
               if not p.is_file() or p.resolve()!=p.absolute() or any(c in str(p) for c in '\r\n'):
                   raise ValueError(str(p))
@@ -85,17 +92,36 @@ jobs:
                           ftp.mkd(part)
                           ftp.cwd(part)
               for p in sorted(files,key=lambda x: (x.name=='server.mjs',x.name=='index.html',str(x))):
-                  folder(p.parent)
+                  if not full and p.parts[0]=='assets':
+                      folder(Path('assets') / 'journal-public' / p.parent.relative_to('assets'))
+                  else:
+                      folder(p.parent)
+                  if not full and p.suffix=='.html':
+                      page = p.read_text().replace('assets/', 'assets/journal-public/').replace('?v=', '?build='+revision+'&v=')
+                      page = page.replace('review.css"', 'review.css?build='+revision+'"').replace('demo-review.js"', 'demo-review.js?build='+revision+'"')
+                      ftp.storbinary('STOR '+p.name, io.BytesIO(page.encode()))
+                      continue
                   if p == Path('backend/server.mjs'):
                       ftp.storbinary('STOR server.mjs',io.BytesIO(release))
                       continue
                   with p.open('rb') as f:
                       ftp.storbinary('STOR '+p.name,f)
-              if env.get('RESTART')=='true':
+              if full and env.get('RESTART')=='true':
                   folder(Path('tmp'))
                   ftp.storbinary('STOR restart.txt',io.BytesIO(env['GITHUB_SHA'].encode()))
               print('Uploaded',len(files),'files')
 
+      - name: Verify public pages after static publish
+        if: vars.TRADEOLOG_ENABLED != 'true' && vars.TRADEOLOG_STATIC == 'true'
+        run: |
+          for page in '' pages/demo.html; do
+            curl -fsS --max-time 25 --retry 3 "https://tradeolog.com.tr/$page?release=$GITHUB_SHA" -o "$RUNNER_TEMP/page"
+            grep -Fq "build=${GITHUB_SHA:0:12}" "$RUNNER_TEMP/page"
+          done
+          for file in robots.txt llms.txt sitemap.xml; do
+            curl -fsS --max-time 25 --retry 3 "https://tradeolog.com.tr/$file" -o "$RUNNER_TEMP/current"
+            cmp "$file" "$RUNNER_TEMP/current"
+          done
       - name: Check public site and API
         if: vars.TRADEOLOG_ENABLED == 'true'
         run: |
