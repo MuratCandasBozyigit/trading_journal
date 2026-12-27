@@ -1389,9 +1389,11 @@ function renderDashboard() {
             return items;
         }, []);
     renderPerformanceChart(series, currency);
-    review(document.querySelector("#review"), closedTrades.map(({trade,pnl})=>({
-        pnl, currency:trade.currency||"TRY", date:trade.closedAt||trade.openedAt,
-        symbol:trade.symbol, setup:trade.setupType||trade.strategy
+    review(document.querySelector("#review"), trades.map(trade=>({
+        id:trade.id, pnl:isClosedTrade(trade)?calculatePnl(trade):null, currency:trade.currency||"TRY",
+        date:trade.openedAt||trade.closedAt, symbol:trade.symbol, setup:trade.setupType||trade.strategy,
+        side:trade.side,entryReason:trade.entryReason,exitNotes:trade.exitNotes,notes:trade.notes,
+        attachments:trade.attachments,edit:()=>beginEdit(trade)
     })), currency, curLang);
 
     const recentContainer = document.querySelector("#overview-trade-list");
@@ -1918,7 +1920,11 @@ tradeForm.addEventListener("submit", async (event) => {
         data.closedAt = localDateTimeInputValue();
     }
     try {
-        data.attachments = await Promise.all([...document.querySelector("#trade-attachments").files].map(readAttachment));
+        const files = ["entry", "exit"].flatMap(phase => [...document.querySelector("#trade-"+phase+"-image").files].map(file=>({file,phase})));
+        files.push(...[...document.querySelector("#trade-attachments").files].map(file=>({file,phase:"extra"})));
+        if (files.length + editingAttachments.length > 4 || files.some(({file})=>file.size>2097152) || files.reduce((n,{file})=>n+file.size,0)>5242880)
+            throw Error("En fazla 4 görsel, her biri 2 MB ve toplam 5 MB.");
+        data.attachments = await Promise.all(files.map(async ({file,phase})=>({...await readAttachment(file),name:phase+"-"+file.name})));
         data.keepAttachments = editingAttachments.map((attachment) => attachment.id);
         await apiRequest(currentEditId ? `/api/trades/${encodeURIComponent(currentEditId)}` : "/api/trades", { method: currentEditId ? "PUT" : "POST", body: JSON.stringify(data) });
         resetTradeForm();

@@ -201,7 +201,7 @@ Object.assign(translations.tr, {
     dashboardTitle: 'Günaydın, Murat <span aria-hidden="true">✳</span>',
     demoBadge: "ETKİLEŞİMLİ DEMO",
     demoTitle: "Günlüğünün içine göz at.",
-    demoDescription: "Genel bakışı, performans grafiğini ve son işlemleri ayrı demo alanında keşfet."
+    demoDescription: "Takvimden bir gün seç. Giriş ve çıkış notlarını grafiklerinle birlikte sakla."
 });
 Object.assign(translations.en, {
     demoPageTitle: "Tradeolog — Interactive Demo",
@@ -210,7 +210,7 @@ Object.assign(translations.en, {
     dashboardTitle: 'Good morning, Alex <span aria-hidden="true">✳</span>',
     demoBadge: "INTERACTIVE DEMO",
     demoTitle: "Take a look inside your journal.",
-    demoDescription: "Explore the overview, performance chart, and recent trades in a separate demo workspace."
+    demoDescription: "Pick a day to review your trades, entry and exit notes, and chart screenshots."
 });
 Object.assign(translations.fr, {
     demoPageTitle: "Tradeolog — Démo interactive",

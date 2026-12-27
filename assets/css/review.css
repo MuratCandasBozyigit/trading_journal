@@ -9,3 +9,29 @@
 .review .up{color:#23b787}.review .down{color:#ed647b}.rv-cal button:is(.up,.down){background:color-mix(in srgb,currentColor 12%,transparent);border-color:color-mix(in srgb,currentColor 24%,transparent)}
 .rv-side svg{display:block;width:100%;margin:14px 0}.rv-list{max-height:210px;overflow:auto}.rv-line{justify-content:space-between;border-top:1px solid var(--line);padding:10px 0}.rv-form{margin-top:18px}.rv-form input{flex:1 1 110px}.rv-form button{background:var(--lime);color:#13271c;font-weight:bold}
 @container(max-width:760px){.rv-grid{grid-template-columns:1fr}.rv-metrics{grid-template-columns:1fr 1fr}.rv-head h2{width:100%}.rv-cal button{padding:4px}.rv-cal{gap:3px}.rv-cal b{font-size:clamp(8px,2.6cqw,12px)}.rv-form small{width:100%}}
+.rv-tools,.rv-split,.rv-actions,.rv-day{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rv-tools{margin-bottom:22px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.rv-tools small{flex:1 1 200px}.review button.rv-primary{background:var(--lime);color:#13271c;font-weight:700;padding:12px 18px}
+.rv-tools button[aria-pressed=true],.rv-head button[aria-pressed=true]{outline:0;background:var(--ink);color:var(--paper)}
+.rv-cal button small{font-size:10px;text-align:left;padding:0;color:inherit}.rv-cal button{justify-content:space-evenly}
+.rv-split{margin-top:22px;justify-content:space-around;text-align:center}.rv-split strong{font-size:22px}
+.rv-panel{margin-top:24px;scroll-margin-top:100px;border-top:1px solid var(--line);padding-top:22px}
+.rv-panel .rv-head input{width:240px}.rv-day{margin-top:22px;background:var(--paper);border-radius:12px;padding:6px 14px}.rv-day strong{margin-left:auto}
+.rv-day button{border:0;font-weight:bold;padding-left:0}.rv-entry{border-bottom:1px solid var(--line);padding:0 10px;overflow-wrap:anywhere}
+.rv-entry summary{display:grid;grid-template-columns:52px 1fr 60px 2fr auto 15px;align-items:center;gap:12px;cursor:pointer;padding:18px 0}
+.rv-entry summary::-webkit-details-marker{display:none}.rv-entry summary:after{content:'⌄';color:var(--muted)}.rv-entry[open] summary:after{transform:rotate(180deg)}
+.rv-entry summary strong:last-child{justify-self:end}.rv-entry summary span{font-size:12px}.rv-tag{color:var(--muted)}
+.rv-pair,.rv-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.rv-pair section{background:var(--paper);border:1px solid var(--line);border-radius:15px;padding:16px;min-width:0}
+.rv-pair h3{font-size:14px}.rv-entry p{white-space:pre-wrap;line-height:1.6;margin:8px 0;color:var(--muted)}
+.rv-actions{justify-content:flex-end;padding:14px 0}.rv-actions small{margin-right:auto}
+.review dialog{position:fixed;inset:0;margin:auto;box-sizing:border-box;border:1px solid var(--line);border-radius:22px;background:var(--white);color:var(--ink);width:min(760px,95vw);max-height:93dvh;padding:clamp(14px,3vw,30px);overflow:auto}
+.review dialog::backdrop{background:#051510aa;backdrop-filter:blur(5px)}
+.rv-modal label{display:grid;gap:7px;min-width:0;font-size:13px;font-weight:600}
+.rv-modal :is(input,textarea,select){width:100%;font:14px 'DM Sans',sans-serif;box-sizing:border-box}
+.rv-modal textarea{background:var(--white);border:1px solid var(--line);border-radius:10px;resize:vertical;padding:10px;color:inherit}
+.rv-modal .rv-pair label+label{margin-top:12px}.rv-fields{margin:18px 0}.rv-fields label:first-child{grid-column:1/-1}
+.review .rv-thumb{padding:0;overflow:hidden;margin-top:8px;cursor:zoom-in}.rv-thumb img,.rv-modal img:not([hidden]){max-width:100%;max-height:210px;object-fit:contain;display:block}
+.review .rv-zoom{width:fit-content;max-width:96vw;padding:10px}.rv-zoom img{display:block;max-width:90vw;max-height:78dvh;margin:8px auto}
+@container(max-width:620px){.rv-pair{grid-template-columns:1fr}.rv-entry summary{grid-template-columns:36px 1fr 38px auto 10px;gap:6px;font-size:12px}.rv-tag{display:none}.rv-panel .rv-head input{width:100%}.rv-entry{padding:0}.rv-cal button small{font-size:8px}.rv-day{padding:6px;gap:4px;font-size:12px}.rv-tools small{order:3}.rv-tools button{font-size:12px}.rv-tools{gap:6px}.rv-cal button{height:64px}}
+@media(max-width:560px){.rv-modal .rv-pair{grid-template-columns:1fr}.rv-modal .rv-actions .rv-primary{width:100%}}
