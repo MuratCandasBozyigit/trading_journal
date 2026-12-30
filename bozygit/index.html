@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head><meta name="robots" content="noindex,nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f7f7f2">
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="icon" href="../assets/images/ledgerly-mark.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="../assets/images/ledgerly-mark.svg">
+    <title>Tradeolog — Admin</title>
+    <script>try { const cookieTheme = document.cookie.split("; ").find((item) => item.startsWith("ledgerly-theme="))?.split("=")[1]; document.documentElement.dataset.theme = cookieTheme || localStorage.getItem("ledgerly-theme") || "dark"; } catch { document.documentElement.dataset.theme = "dark"; }</script>
+    <link rel="stylesheet" href="../assets/css/admin.css">
+    <script src="../assets/js/admin.js?v=2" defer></script>
+</head>
+<body>
+    <main class="admin-shell">
+        <header class="admin-header">
+            <a class="admin-brand" href="../index.html"><img class="brand-mark" src="../assets/images/ledgerly-mark.svg" alt="" width="29" height="29"><span>tradeolog<span class="brand-period">.</span></span></a>
+            <div class="admin-header-actions"><a href="../pages/pricing.html">Fiyatlandırma ↗</a><a href="../index.html">Siteye dön ↗</a></div>
+        </header>
+
+        <section class="admin-main" id="login-view" aria-labelledby="login-title">
+            <div class="admin-heading"><p class="admin-eyebrow"><span></span> YÖNETİM ALANI</p><h1 id="login-title">Admin girişi</h1><p class="admin-description">Paketlerini ve fiyatlandırma sayfasındaki özellikleri yönet.</p></div>
+            <p class="security-notice"><strong>Sunucu oturumu:</strong> Giriş ve paket değişiklikleri backend tarafından doğrulanır. Yayına çıkmadan önce güçlü bir yönetici parolası belirle ve HTTPS kullan.</p>
+            <form id="login-form" class="admin-form">
+                <label for="username">Kullanıcı adı</label><input id="username" name="username" autocomplete="username" required>
+                <label for="password">Şifre</label><input id="password" name="password" type="password" autocomplete="current-password" required>
+                <p class="form-error" id="login-error" role="alert" hidden></p>
+                <button class="primary-button" type="submit">Panele giriş <span aria-hidden="true">↗</span></button>
+            </form>
+            <p class="demo-hint">Giriş bilgileri proje kökündeki gizli <code>.env</code> dosyasından okunur.</p>
+        </section>
+
+        <section class="admin-main package-management" id="panel-view" aria-labelledby="panel-title" hidden>
+            <div class="panel-title-row"><div class="admin-heading"><p class="admin-eyebrow"><span></span> YÖNETİM ALANI</p><h1 id="panel-title">Site içerik yönetimi</h1><p class="admin-description">Paketlerini ve fiyatlandırma sayfasındaki yakında gelecek özellikleri yönet.</p></div><button class="secondary-button" id="logout-button" type="button">Oturumu kapat</button></div>
+            <p class="storage-notice">Paketler ve özellik kartları sunucu tarafında saklanır ve site ziyaretçileriyle paylaşılır.</p>
+            <div class="admin-layout">
+                <form id="package-form" class="admin-form package-form">
+                    <input type="hidden" name="packageId">
+                    <div class="form-section-title"><span>01</span><h2>Paket bilgileri</h2></div>
+                    <label for="package-name">Paket adı</label><input id="package-name" name="name" maxlength="50" required>
+                    <div class="form-columns"><div><label for="package-price">Fiyat</label><input id="package-price" name="price" type="number" min="0" step="0.01" required></div><div><label for="package-period">Dönem</label><input id="package-period" name="period" maxlength="24" placeholder="/ ay"></div></div>
+                    <label for="package-description">Kısa açıklama</label><input id="package-description" name="description" maxlength="140" required>
+                    <label for="package-features">Paket özellikleri <span>Her satıra bir özellik</span></label><textarea id="package-features" name="features" rows="6" required></textarea>
+                    <label class="featured-toggle"><input name="featured" type="checkbox"><span>Bu paketi öne çıkar</span></label>
+                    <div class="form-buttons"><button class="primary-button" type="submit">Paketi kaydet <span aria-hidden="true">↗</span></button><button class="secondary-button" id="new-package" type="button">Yeni paket</button></div>
+                    <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+                </form>
+                <section class="saved-plans" aria-labelledby="saved-plans-title"><div class="form-section-title"><span>02</span><h2 id="saved-plans-title">Kayıtlı paketler</h2></div><div id="package-list" class="package-list" aria-live="polite"></div></section>
+            </div>
+            <section class="upcoming-feature-management" aria-labelledby="upcoming-feature-management-title">
+                <div class="form-section-title"><span>03</span><h2 id="upcoming-feature-management-title">Çok yakında özellik kartları</h2></div>
+                <p class="admin-description">Fiyatlandırma sayfasındaki her özellik ayrı bir kartta görünür. Kartın üzerine 1,2 saniye gelindiğinde eklediğin görsel veya video açılır.</p>
+                <div class="admin-layout upcoming-feature-admin-layout">
+                    <form id="upcoming-feature-form" class="admin-form package-form">
+                        <input type="hidden" name="featureId">
+                        <input type="hidden" name="mediaUrl">
+                        <div class="form-section-title"><span>+</span><h2>Yeni özellik kartı</h2></div>
+                        <label for="upcoming-feature-title">Başlık</label><input id="upcoming-feature-title" name="title" maxlength="80" required>
+                        <label for="upcoming-feature-description">Kısa açıklama <span>İsteğe bağlı</span></label><textarea id="upcoming-feature-description" name="description" rows="3" maxlength="240"></textarea>
+                        <label for="upcoming-feature-symbol">Kart simgesi <span>İsteğe bağlı, ör. ↗ veya ✳</span></label><input id="upcoming-feature-symbol" name="symbol" maxlength="4" value="↗">
+                        <label for="upcoming-feature-media">Görsel veya video <span>JPEG, PNG, GIF, WebP, MP4 veya WebM · en fazla 8 MB</span></label>
+                        <input id="upcoming-feature-media" name="media" type="file" accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm">
+                        <label class="featured-toggle"><input name="removeMedia" type="checkbox"><span>Mevcut medyayı kaldır</span></label>
+                        <p class="feature-media-current" id="feature-media-current" hidden></p>
+                        <div class="form-buttons"><button class="primary-button" type="submit">Özelliği kaydet <span aria-hidden="true">↗</span></button><button class="secondary-button" id="new-upcoming-feature" type="button">Yeni özellik</button></div>
+                        <p class="form-status" id="upcoming-feature-form-status" role="status" aria-live="polite"></p>
+                    </form>
+                    <section class="saved-plans" aria-labelledby="saved-upcoming-features-title"><div class="form-section-title"><span>04</span><h2 id="saved-upcoming-features-title">Kayıtlı özellikler</h2></div><div id="upcoming-feature-list" class="package-list" aria-live="polite"></div></section>
+                </div>
+            </section>
+        </section>
+
+        <footer class="admin-footer"><span>Tradeolog / Local admin</span><span>Trade hesaplarına özel saklanır.</span></footer>
+    </main>
+</body>
+</html>

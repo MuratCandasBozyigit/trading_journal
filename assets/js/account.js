@@ -1,4 +1,5 @@
-import { review } from "./review.js";
+import {checklist} from './checklist.js?v=1';
+import { review } from "./review.js?v=journal3";
 import { calculatePnl, calculateTradeMetrics, classifyTradeOutcome, isClosedTrade, sumClosedTradePnlByCurrency } from "./trade-calculations.js";
 import { createStoredZip } from "./trade-export.js";
 
@@ -26,6 +27,14 @@ const profileForm = document.querySelector("#profile-form");
 let csrfToken = "";
 let pendingLoginChallenge = "";
 let profile = null;
+let tradeChecks;
+function mountChecks(saved){
+    const host=document.querySelector('#strategy-checks');
+    host.replaceChildren();
+    const field=tradeForm.elements.strategy;
+    tradeChecks=checklist(host,field,profile.id,currentAccountLanguage()==='en',saved,trades.map(t=>t.strategy));
+    document.querySelector('#strategy-custom').setAttribute('list',field.getAttribute('list'));
+}
 let trades = [];
 let selectedTradeIds = new Set();
 let currentEditId = "";
@@ -1185,6 +1194,7 @@ function showMessage(id, message) {
 
 function showUserDashboard(user) {
     profile = user;
+    mountChecks();
     authView.hidden = true;
     dashboardView.hidden = false;
     document.querySelector("#user-name").textContent = user.name;
@@ -1392,7 +1402,7 @@ function renderDashboard() {
     review(document.querySelector("#review"), trades.map(trade=>({
         id:trade.id, pnl:isClosedTrade(trade)?calculatePnl(trade):null, currency:trade.currency||"TRY",
         date:trade.openedAt||trade.closedAt, symbol:trade.symbol, setup:trade.setupType||trade.strategy,
-        side:trade.side,entryReason:trade.entryReason,exitNotes:trade.exitNotes,notes:trade.notes,
+        checks:trade.checks,side:trade.side,entryReason:trade.entryReason,exitNotes:trade.exitNotes,notes:trade.notes,
         attachments:trade.attachments,edit:()=>beginEdit(trade)
     })), currency, curLang);
 
@@ -1593,6 +1603,7 @@ function beginEdit(trade) {
     tradeForm.elements.contractSize.value = String(trade.contractSize ?? 1);
     updateForexContractControls();
     syncTradeOption("strategy", trade.strategy || "");
+    mountChecks(trade.checks);
     syncTradeOption("setupType", trade.setupType || "");
     editingAttachments = trade.attachments || [];
     updateTradeResultFields();
@@ -1621,6 +1632,7 @@ function resetTradeForm() {
     if (tradeSaveInProgress) return;
     tradeForm.reset();
     syncTradeOption("strategy", "");
+    if(profile) mountChecks();
     syncTradeOption("setupType", "");
     document.querySelectorAll(".trade-form-details").forEach((section) => { section.open = false; });
     editingAttachments = [];
@@ -1817,17 +1829,30 @@ profileForm.addEventListener("submit", async (event) => {
 loginForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     showError("#login-error", "");
+    const form=event.currentTarget;
+    const submit=form.querySelector('button[type=submit]');
+    if(submit.disabled)return;
+    submit.disabled=true;
+    form.setAttribute('aria-busy','true');
     try {
         const result = await apiRequest("/api/auth/login", { method: "POST", body: JSON.stringify(Object.fromEntries(new FormData(loginForm))) });
         await finishAuthentication(result);
     } catch (error) {
         showError("#login-error", error.message);
+    } finally {
+        submit.disabled=false;
+        form.removeAttribute('aria-busy');
     }
 });
 
 loginVerificationForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     showError("#login-verification-error", "");
+    const form=event.currentTarget;
+    const submit=form.querySelector('button[type=submit]');
+    if(submit.disabled)return;
+    submit.disabled=true;
+    form.setAttribute('aria-busy','true');
     try {
         const formData = new FormData(loginVerificationForm);
         const result = await apiRequest("/api/auth/verify-login", {
@@ -1842,6 +1867,9 @@ loginVerificationForm.addEventListener("submit", async (event) => {
         await finishAuthentication(result);
     } catch (error) {
         showError("#login-verification-error", error.message);
+    } finally {
+        submit.disabled=false;
+        form.removeAttribute('aria-busy');
     }
 });
 
@@ -1863,11 +1891,19 @@ registerForm.addEventListener("submit", async (event) => {
         showError("#register-error", "Hesap tercihlerin için en az bir işlem piyasası seç.");
         return;
     }
+    const form=event.currentTarget;
+    const submit=form.querySelector('button[type=submit]');
+    if(submit.disabled)return;
+    submit.disabled=true;
+    form.setAttribute('aria-busy','true');
     try {
         const result = await apiRequest("/api/auth/register", { method: "POST", body: JSON.stringify(data) });
         await finishAuthentication(result);
     } catch (error) {
         showError("#register-error", error.message);
+    } finally {
+        submit.disabled=false;
+        form.removeAttribute('aria-busy');
     }
 });
 
@@ -1912,6 +1948,7 @@ tradeForm.addEventListener("submit", async (event) => {
     tradeMessage.classList.remove("is-error");
     const data = Object.fromEntries(new FormData(tradeForm));
     data.openedAt = data.openedAt || localDateTimeInputValue();
+    data.checks = tradeChecks.value();
     data.followedPlan = tradeForm.elements.followedPlan.checked;
     const classification = classifyTradeOutcome(data);
     if (classification) Object.assign(data, classification);
@@ -2015,6 +2052,7 @@ document.querySelectorAll("[data-trade-option-list] [data-option-value]").forEac
             hiddenInput.value = button.dataset.optionValue;
             customInput.value = "";
         }
+        if(name==="strategy") tradeChecks.load();
     });
 });
 document.querySelectorAll("[data-trade-option-list]").forEach((optionList) => {
@@ -2023,6 +2061,7 @@ document.querySelectorAll("[data-trade-option-list]").forEach((optionList) => {
     const customInput = tradeForm.elements.namedItem(`${name}Custom`);
     customInput.addEventListener("input", () => {
         hiddenInput.value = customInput.value.trim();
+        if(name==="strategy") tradeChecks.load();
         for (const option of optionList.querySelectorAll("[data-option-value]")) {
             option.setAttribute("aria-pressed", String(option.dataset.optionValue === "custom"));
         }
@@ -2103,6 +2142,16 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
     }
 
+    document.querySelector('#login-code').addEventListener('paste',e=>{
+        const digits=e.clipboardData.getData('text').replace(/\D/g,'');
+        if(digits.length===6){e.preventDefault();e.target.value=digits;}
+    });
+    apiRequest('/api/health').then(status=>{
+        if(!status.accountEncryptionConfigured || !status.passwordResetEmailConfigured)throw Error();
+    }).catch(()=>{
+        document.querySelector('#offline-auth').hidden=false;
+        document.querySelectorAll('.auth-panel button[type=submit]').forEach(b=>b.disabled=true);
+    });
     apiRequest("/api/auth/me").then(async (result) => {
         csrfToken = result.csrfToken;
         showUserDashboard(result.profile);

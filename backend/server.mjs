@@ -805,6 +805,11 @@ function validateTrade(input, id, existing = {}) {
     const text = ["openedAt", "closedAt", "orderType", "timeframe", "strategy", "setupType", "entryReason", "confluences", "marketContext", "exitReason", "exitNotes", "session", "moodBefore", "moodAfter", "notes", "currency"];
     const textLimits = { entryReason: 3000, confluences: 2000, marketContext: 2000, exitNotes: 2000, notes: 4000 };
     text.forEach((key) => { result[key] = stringField(key, textLimits[key] || 120, existing[key] || ""); });
+    if (input.checks !== undefined) {
+        if (!Array.isArray(input.checks) || input.checks.length > 30 ||
+            input.checks.some(i => typeof i?.label !== "string" || !i.label.trim() || i.label.length > 48 || typeof i.checked !== "boolean")) return null;
+        result.checks = input.checks.map(i => ({label:i.label.trim(), checked:i.checked}));
+    }
     result.followedPlan = Boolean(input.followedPlan);
     result.breakEvenMoved = Boolean(input.breakEvenMoved);
     result.outcome = new Set(["open", "win", "loss", "breakeven", "partial"]).has(input.outcome) ? input.outcome : "open";
@@ -1041,7 +1046,7 @@ function secureCookieAttribute(request) {
 
 async function serveStatic(pathname, response) {
     const decodedPath = decodeURIComponent(pathname);
-    const relativePath = decodedPath === "/" ? "index.html" : decodedPath.replace(/^\/+/, "");
+    const relativePath = ["/bozygit","/bozygit/"].includes(decodedPath) ? "bozygit/index.html" : decodedPath === "/" ? "index.html" : decodedPath.replace(/^\/+/, "");
     const normalizedPath = normalize(relativePath);
     const filePath = resolve(projectRoot, normalizedPath);
     if (filePath !== projectRoot && !filePath.startsWith(`${projectRoot}${sep}`)) {
@@ -1051,7 +1056,7 @@ async function serveStatic(pathname, response) {
     }
     const relativeToRoot = filePath.slice(projectRoot.length + 1);
     const parts = relativeToRoot.split(sep);
-    const allowed = ["index.html", "robots.txt", "sitemap.xml", "llms.txt"].includes(relativeToRoot)
+    const allowed = relativeToRoot === join("bozygit", "index.html") || ["index.html", "robots.txt", "sitemap.xml", "llms.txt"].includes(relativeToRoot)
         || (parts[0] === "pages" && parts.length === 2 && extname(filePath) === ".html")
         || (parts[0] === "assets" && Object.hasOwn(mimeTypes, extname(filePath)));
     if (!allowed || parts.some(part => part.startsWith(".") || part.includes(":"))) {
@@ -1307,6 +1312,7 @@ async function handler(request, response) {
     if (request.method === "POST" && url.pathname === "/api/auth/register") {
         if (!hasExpectedOrigin(request, response, baseUrl)) return;
         const address = getRemoteAddress(request);
+        if (!passwordResetMailConfigured()) return sendJson(response, 503, {error:"E-posta doğrulaması şu anda kullanılamıyor."});
         const attemptKey = `register:${address}`;
         const attempts = authAttempts.get(attemptKey) || { count: 0, resetAt: Date.now() + 60 * 60_000 };
         if (attempts.resetAt <= Date.now()) { attempts.count = 0; attempts.resetAt = Date.now() + 60 * 60_000; }
@@ -1373,7 +1379,7 @@ async function handler(request, response) {
         }
         if (!challenge) return sendJson(response, 429, { error: "Çok fazla doğrulama kodu istendi. Bir süre sonra tekrar dene." });
         sendJson(response, 201, { requiresVerification: true, ...challenge });
-        void sendAccountNotification(normalizedEmail, "welcome", language, { name });
+
         return;
     }
 

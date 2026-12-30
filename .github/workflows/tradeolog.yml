@@ -62,11 +62,13 @@ jobs:
           files = [Path(p) for p in ['package.json','package-lock.json','index.html','backend/server.mjs']]
           files += [Path(p) for p in ['robots.txt','sitemap.xml','llms.txt'] if Path(p).is_file()]
           files += [p for p in Path('backend').glob('*.mjs') if p not in files]
-          for folder in ['assets','pages']:
+          for folder in ['assets','pages','bozygit']:
               files += [p for p in Path(folder).rglob('*') if p.is_file() and not any(x.startswith('.') for x in p.parts)]
           full = env.get('FULL') == 'true'
           if not full:
-              files = [Path(p) for p in ('index.html','pages/demo.html','robots.txt','sitemap.xml','llms.txt',
+              files = [Path(p) for p in ('index.html','pages/demo.html','pages/pricing.html','pages/legal.html','pages/account.html',
+                  'bozygit/index.html','pages/admin.html','assets/css/account.css','assets/css/admin.css',
+                  'assets/js/account.js','assets/js/admin.js','assets/js/checklist.js','assets/js/trade-calculations.js','assets/js/trade-export.js','robots.txt','sitemap.xml','llms.txt',
                   'assets/css/styles.css','assets/css/review.css','assets/js/script.js','assets/js/demo-review.js',
                   'assets/js/review.js','assets/images/ledgerly-mark.svg','assets/fonts/DM-Sans-Variable.ttf',
                   'assets/fonts/Manrope-Variable.ttf')]
@@ -123,7 +125,7 @@ jobs:
                       except ftplib.error_perm:
                           ftp.mkd(part)
                           ftp.cwd(part)
-              for p in sorted(files,key=lambda x: (x.name=='server.mjs',x.name=='index.html',str(x))):
+              for p in sorted(files,key=lambda x: (x.name=='server.mjs',x.name=='admin.html',x.name=='index.html',str(x))):
                   if not full and p.parts[0]=='assets':
                       folder(Path('assets') / 'journal-public' / p.parent.relative_to('assets'))
                   else:
@@ -146,7 +148,7 @@ jobs:
       - name: Verify public pages after static publish
         if: vars.TRADEOLOG_ENABLED != 'true' && vars.TRADEOLOG_STATIC == 'true'
         run: |
-          for page in '' pages/demo.html; do
+          for page in '' pages/demo.html pages/account.html bozygit/; do
             curl -fsS --max-time 25 --retry 3 "https://tradeolog.com.tr/$page?release=$GITHUB_SHA" -o "$RUNNER_TEMP/page"
             grep -Fq "build=${GITHUB_SHA:0:12}" "$RUNNER_TEMP/page"
           done

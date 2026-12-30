@@ -35,3 +35,12 @@
 .review .rv-zoom{width:fit-content;max-width:96vw;padding:10px}.rv-zoom img{display:block;max-width:90vw;max-height:78dvh;margin:8px auto}
 @container(max-width:620px){.rv-pair{grid-template-columns:1fr}.rv-entry summary{grid-template-columns:36px 1fr 38px auto 10px;gap:6px;font-size:12px}.rv-tag{display:none}.rv-panel .rv-head input{width:100%}.rv-entry{padding:0}.rv-cal button small{font-size:8px}.rv-day{padding:6px;gap:4px;font-size:12px}.rv-tools small{order:3}.rv-tools button{font-size:12px}.rv-tools{gap:6px}.rv-cal button{height:64px}}
 @media(max-width:560px){.rv-modal .rv-pair{grid-template-columns:1fr}.rv-modal .rv-actions .rv-primary{width:100%}}
+
+.checks{grid-column:1/-1;padding:14px;margin:12px 0;border:1px solid #8293a538;border-radius:16px;background:#8094ad09;font-size:13px}
+.checks>div{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.checks button[type=button]{width:auto;min-height:32px;height:auto;margin:0;padding:6px 11px;border-radius:18px;background:transparent;color:inherit;border:1px solid #8094ad63;font:inherit;cursor:pointer;overflow-wrap:anywhere;max-width:100%}
+.checks button[aria-pressed=true]{background:#094e42;color:#c1ffe2;border-color:#269c76}
+.checks div input{flex:1 1 130px;width:0;min-width:90px;padding:7px 10px;font-size:13px;height:36px}
+#login-code{letter-spacing:.45em;font-size:22px;text-align:center}
+.account-form[aria-busy=true]{opacity:.65;cursor:progress}
+.auth-step{font-size:12px;font-weight:700;letter-spacing:.06em;color:#27866b}

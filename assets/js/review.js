@@ -1,3 +1,4 @@
+import {checklist} from './checklist.js?v=1';
 export function stats(rows) {
     const sum = rows.reduce((v,r)=>v+r.pnl,0);
     const gain = rows.reduce((v,r)=>v+Math.max(r.pnl,0),0);
@@ -151,6 +152,7 @@ export function review(el, input, initial='USD', lang='tr', demo=false) {
                             const img=add(view,'img','');img.loading='lazy';img.src=src;img.alt=title;
                         }
                     }
+                    if(r.checks?.length)add(item,'p',t('Giriş teyitleri','Entry checks')+' · '+r.checks.map(i=>(i.checked?'✓ ':'○ ')+i.label).join('  ·  '));
                     if(r.notes)add(item,'p',r.notes);
                     const controls=add(item,'div','','rv-actions');
                     if(!day)action(controls,t('Takvimde göster','Show on calendar'),()=>jump(r));
@@ -186,6 +188,7 @@ export function review(el, input, initial='USD', lang='tr', demo=false) {
             input('side',t('Yön','Side'),old?.side||'long','select');
             input('setup',t('Strateji','Setup'),old?.setup??setup).maxLength=50;
             const pnl=input('pnl',t('Net K/Z','Net P&L')+' · '+currency,old?.pnl,'number');pnl.step='0.01';pnl.placeholder=t('Açıksa boş bırak','Blank if open');
+            const checks=checklist(add(form,'section',''),form.elements.setup,'demo',lang==='en',old?.checks,rows.map(r=>r.setup));
             const images={};
             const pair=add(form,'div','','rv-pair');
             for(const phase of ['entry','exit']){
@@ -223,7 +226,7 @@ export function review(el, input, initial='USD', lang='tr', demo=false) {
             form.onsubmit=async e=>{
                 e.preventDefault();if(submit.disabled)return;
                 const data=Object.fromEntries(new FormData(form));
-                const row={...data,...images,id:old?.id||crypto.randomUUID(),date:new Date(data.date),symbol:data.symbol.trim().toUpperCase(),setup:data.setup.trim(),currency,pnl:data.pnl===''?null:Number(data.pnl)};
+                const row={...data,...images,checks:checks.value(),id:old?.id||crypto.randomUUID(),date:new Date(data.date),symbol:data.symbol.trim().toUpperCase(),setup:data.setup.trim(),currency,pnl:data.pnl===''?null:Number(data.pnl)};
                 if(!Number.isFinite(+row.date))return;
                 submit.disabled=true;
                 try{await demo.save(row)}catch{error.textContent=t('Kayıt yapılamadı. Tarayıcı alanını kontrol et.','Could not save. Check browser storage.');submit.disabled=false;return}

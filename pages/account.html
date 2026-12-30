@@ -47,11 +47,12 @@
             </div>
 
             <section class="auth-panel">
+                <p id="offline-auth" role="status" hidden>Hesap hizmeti şu anda kapalı. <a href="demo.html">Demoda günlüğü dene ↗</a></p>
                 <!-- LOGIN PANEL -->
                 <div id="login-panel">
                     <h2 data-i18n="loginTitle">Tekrar hoş geldin</h2>
                     <p class="auth-subtitle" data-i18n="loginSubtitle">Kişisel trade günlüğüne güvenli giriş yap.</p>
-                    <form id="login-form" class="account-form">
+                    <span class="auth-step">01 · Hesaba giriş</span><form id="login-form" class="account-form">
                         <label for="login-email" data-i18n="labelEmail">E-posta</label>
                         <input id="login-email" name="email" type="email" autocomplete="email" required placeholder="ornek@domain.com">
                         
@@ -77,7 +78,7 @@
                     <h2 data-i18n="loginVerificationTitle">E-posta kodunu doğrula</h2>
                     <p class="auth-subtitle" data-i18n="loginVerificationSubtitle">Girişini tamamlamak için e-postana gönderdiğimiz 6 haneli kodu gir.</p>
                     <p class="account-message" id="login-verification-info" role="status"></p>
-                    <form id="login-verification-form" class="account-form">
+                    <span class="auth-step">02 · E-posta doğrulaması</span><form id="login-verification-form" class="account-form">
                         <label for="login-code" data-i18n="loginCodeLabel">6 haneli kod</label>
                         <input id="login-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
                         <label class="consent-check">
@@ -97,12 +98,12 @@
                 <div id="register-panel" hidden>
                     <h2 data-i18n="registerTitle">Hesabını oluştur</h2>
                     <p class="auth-subtitle" data-i18n="registerSubtitle">Günlüğünü trading tarzına göre 1 dakikada hazırla.</p>
-                    <form id="register-form" class="account-form">
+                    <span class="auth-step">01 · Hesap bilgileri</span><form id="register-form" class="account-form">
                         <label for="register-name" data-i18n="labelFullName">Ad soyad</label>
                         <input id="register-name" name="name" autocomplete="name" maxlength="100" required placeholder="Ad Soyad">
 
                         <label for="register-email" data-i18n="labelEmail">E-posta</label>
-                        <input id="register-email" name="email" type="email" autocomplete="email" maxlength="150" required placeholder="trader@ledgerly.example">
+                        <input id="register-email" name="email" type="email" autocomplete="email" maxlength="150" required placeholder="trader@example.com">
 
                         <label for="register-password">
                             <span data-i18n="labelPassword">Şifre</span>
@@ -528,6 +529,25 @@
                         </div>
                     </section>
 
+                                                <div class="trade-preset-field">
+                                <span class="trade-preset-label" data-i18n="tradeStrategy">Strateji / Kurallar (5N1K)</span>
+                                <input name="strategy" type="hidden">
+                                <div class="trade-option-list" data-trade-option-list="strategy" role="group" aria-label="Strategy">
+                                    <button type="button" data-option-value="Breakout" aria-pressed="false">Breakout</button>
+                                    <button type="button" data-option-value="Pullback" aria-pressed="false">Pullback</button>
+                                    <button type="button" data-option-value="Trend following" aria-pressed="false">Trend</button>
+                                    <button type="button" data-option-value="Reversal" aria-pressed="false">Reversal</button>
+                                    <button type="button" data-option-value="Range trading" aria-pressed="false">Range</button>
+                                    <button type="button" data-option-value="Momentum" aria-pressed="false">Momentum</button>
+                                    <button type="button" data-option-value="Support/resistance" aria-pressed="false">S/R</button>
+                                    <button type="button" data-option-value="SMC/ICT" aria-pressed="false">SMC/ICT</button>
+                                    <button type="button" data-option-value="Scalping" aria-pressed="false">Scalping</button>
+                                    <button type="button" data-option-value="custom" aria-pressed="false" data-i18n="tradeOptionCustom">Diğer (kendim yazacağım)</button>
+                                </div>
+                                <label class="sr-only" for="strategy-custom" data-i18n="tradeOptionCustom">Diğer (kendim yazacağım)</label>
+                                <input id="strategy-custom" name="strategyCustom" maxlength="120">
+                            </div>
+<section id="strategy-checks"></section>
                     <details class="trade-form-details">
                         <summary data-i18n="tradeRiskDetails">Pozisyon ve risk detayları</summary>
                         <div class="trade-details-grid">
@@ -575,24 +595,6 @@
                                 <span data-i18n="tradeFunding">Fonlama / Swap</span>
                                 <input name="funding" type="number" step="any" value="0">
                             </label>
-                            <div class="trade-preset-field">
-                                <span class="trade-preset-label" data-i18n="tradeStrategy">Strateji / Kurallar (5N1K)</span>
-                                <input name="strategy" type="hidden">
-                                <div class="trade-option-list" data-trade-option-list="strategy" role="group" aria-label="Strategy">
-                                    <button type="button" data-option-value="Breakout" aria-pressed="false">Breakout</button>
-                                    <button type="button" data-option-value="Pullback" aria-pressed="false">Pullback</button>
-                                    <button type="button" data-option-value="Trend following" aria-pressed="false">Trend</button>
-                                    <button type="button" data-option-value="Reversal" aria-pressed="false">Reversal</button>
-                                    <button type="button" data-option-value="Range trading" aria-pressed="false">Range</button>
-                                    <button type="button" data-option-value="Momentum" aria-pressed="false">Momentum</button>
-                                    <button type="button" data-option-value="Support/resistance" aria-pressed="false">S/R</button>
-                                    <button type="button" data-option-value="SMC/ICT" aria-pressed="false">SMC/ICT</button>
-                                    <button type="button" data-option-value="Scalping" aria-pressed="false">Scalping</button>
-                                    <button type="button" data-option-value="custom" aria-pressed="false" data-i18n="tradeOptionCustom">Diğer (kendim yazacağım)</button>
-                                </div>
-                                <label class="sr-only" for="strategy-custom" data-i18n="tradeOptionCustom">Diğer (kendim yazacağım)</label>
-                                <input id="strategy-custom" name="strategyCustom" maxlength="120">
-                            </div>
                             <div class="trade-preset-field">
                                 <span class="trade-preset-label" data-i18n="tradeSetupType">Kurulum / Setup</span>
                                 <input name="setupType" type="hidden">

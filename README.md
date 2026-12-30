@@ -4,7 +4,7 @@
 
 - `index.html`: public home page
 - `pages/pricing.html`: plans, market roadmap, and coffee support
-- `pages/admin.html`: server-authenticated plan and upcoming-feature administration
+- `bozygit/index.html`: server-authenticated plan and upcoming-feature administration
 - `pages/legal.html`: privacy, terms, and payment notes (review before launch)
 - `assets/css/`: public and admin styles
 - `assets/js/`: public and admin browser code
@@ -55,7 +55,7 @@ Start the app:
 npm start
 ```
 
-Open the address printed by the server (the default is `http://localhost:3000`), then visit `/pages/account.html` or `/pages/admin.html`. Do not open the HTML files directly with `file://` or use a static-only preview: the account and admin screens need the running Node API. Keep your existing `.env`; do not replace it with `.env.example`. The server reads `ADMIN_USERNAME` and `ADMIN_PASSWORD` from `.env` at startup; these credentials control the admin panel and are intentionally separate from customer account logins. Do not promote a customer or disable authentication to access the panel. PayTR checkout stays unavailable until its merchant credentials are set.
+Open the address printed by the server (the default is `http://localhost:3000`), then visit `/pages/account.html` or `/bozygit`. Do not open the HTML files directly with `file://` or use a static-only preview: the account and admin screens need the running Node API. Keep your existing `.env`; do not replace it with `.env.example`. The server reads `ADMIN_USERNAME` and `ADMIN_PASSWORD` from `.env` at startup; these credentials control the admin panel and are intentionally separate from customer account logins. Do not promote a customer or disable authentication to access the panel. PayTR checkout stays unavailable until its merchant credentials are set.
 
 Generate the private-data encryption key with `openssl rand -base64 32` and put it in `APP_ENCRYPTION_KEY`. Back this key up separately and securely. Losing it makes encrypted private user records unreadable; when moving existing users, keep the same key that encrypted their data. User passwords are stored as scrypt hashes; profiles, trade entries, and uploaded chart screenshots are encrypted with per-user AES-256-GCM data keys, themselves wrapped by the app key. User profiles, trades, and encrypted screenshots are stored in the hosted SQL Server database. If the old local SQLite database is present when the app first connects to SQL Server, its existing accounts, trades, and attachments are copied once; the local database and any JSON backup are preserved. The trade journal records entry/exit prices, SL/TP, break-even moves, outcome, entry thesis, confirmations, market context, exit notes, and screenshots. User sessions are server-side and use HttpOnly/SameSite cookies plus CSRF tokens for mutations.
 

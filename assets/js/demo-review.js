@@ -1,4 +1,4 @@
-import {review} from './review.js?v=journal2';
+import {review} from './review.js?v=journal3';
 
 // The public demo never sends journal data to a server.
 function openStore(){
