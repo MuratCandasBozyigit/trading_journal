@@ -34,7 +34,16 @@ async function check() {
         stage='SMTP';
         const transport=nodemailer.createTransport({host:env.SMTP_HOST,port:465,secure:true,
             auth:{user:env.SMTP_USER,pass:env.SMTP_PASSWORD},connectionTimeout:10000,socketTimeout:15000});
-        try { await transport.verify(); console.log('SMTP verified'); }
+        try {
+            await transport.verify();
+            console.log('SMTP verified');
+            if (process.argv.includes('--mail-test')) {
+                const result = await transport.sendMail({from:env.SMTP_USER,to:env.SMTP_USER,
+                    subject:'Tradeolog posta testi',text:'Tradeolog SMTP bağlantı testi. Herhangi bir işlem gerekmiyor.'});
+                if(!result.accepted?.length) throw Error('Delivery rejected');
+                console.log('Test message accepted');
+            }
+        }
         catch(error) {
             console.error('SMTP failed',error.code,reason(error));
             process.exitCode=1;
@@ -58,7 +67,7 @@ async function check() {
             console.log(process.exitCode ? 'SQL ready' : 'Preflight complete');
         } finally { await pool.close(); }
     } catch(error) {
-        console.error('Preflight stopped:',stage,reason(error),String(error.code||'CHECK_CONFIGURATION').replace(/[^A-Z_0-9]/g,'').slice(0,40));
+        console.error('Preflight stopped:',stage,reason(error),error.message === "Original key required" ? "Original key required" : "",String(error.code||'CHECK_CONFIGURATION').replace(/[^A-Z_0-9]/g,'').slice(0,40));
         process.exitCode=1;
     }
 }

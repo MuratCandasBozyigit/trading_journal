@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "mssql": "^12.7.16",
-    "nodemailer": "^10.6.0"
+    "nodemailer": "^10.6.0",
+    "tedious": "19.2.2"
   }
 }

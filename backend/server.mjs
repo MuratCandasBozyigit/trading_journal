@@ -1048,7 +1048,7 @@ function requestOrigin(request) {
 }
 
 function secureCookieAttribute(request) {
-    return requestProtocol(request) === "https:" ? "; Secure" : "";
+    return baseUrl.startsWith("https://") || requestProtocol(request) === "https:" ? "; Secure" : "";
 }
 
 async function serveStatic(pathname, response) {
