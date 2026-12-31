@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "plesk:check": "node backend/plesk.mjs",
     "start": "node --env-file-if-exists=.env backend/server.mjs",
     "email:check": "node --env-file-if-exists=.env backend/check-email.mjs"
   },

@@ -1,0 +1,57 @@
+import { resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { readFileSync, existsSync, writeFileSync } from 'node:fs';
+import { randomBytes } from 'node:crypto';
+import sql from 'mssql';
+import nodemailer from 'nodemailer';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
+const config = resolve(root, '../tradeolog-private.env');
+const key = resolve(root, '../tradeolog-private.key');
+function configure() {
+    process.loadEnvFile(config);
+    const env = process.env;
+    for (const name of ['MSSQL_DATABASE','MSSQL_USER','MSSQL_PASSWORD','SMTP_USER','SMTP_PASSWORD','SMTP_HOST']) {
+        if (!env[name]?.trim()) throw new Error('Missing settings');
+    }
+    if (!env.APP_ENCRYPTION_KEY && existsSync(key)) env.APP_ENCRYPTION_KEY = readFileSync(key,'utf8').trim();
+    return env;
+}
+export async function start() {
+    const env = configure();
+    if (Buffer.from(env.APP_ENCRYPTION_KEY || '', 'base64').length !== 32) throw Error('Key required');
+    env.TRADEOLOG_PUBLIC_ROOT = root;
+    await import('./server.mjs');
+}
+async function check() {
+    let stage='settings';
+    try {
+        const env=configure();
+        stage='SMTP';
+        const transport=nodemailer.createTransport({host:env.SMTP_HOST,port:465,secure:true,
+            auth:{user:env.SMTP_USER,pass:env.SMTP_PASSWORD},connectionTimeout:10000,socketTimeout:15000});
+        try { await transport.verify(); console.log('SMTP verified'); } finally { transport.close(); }
+        stage='SQL';
+        const pool=await new sql.ConnectionPool({
+            server:env.MSSQL_SERVER, database:env.MSSQL_DATABASE,user:env.MSSQL_USER,password:env.MSSQL_PASSWORD,
+            options:{instanceName:env.MSSQL_INSTANCE,encrypt:true,trustServerCertificate:env.MSSQL_TRUST_SERVER_CERTIFICATE==='true'}
+        }).connect();
+        try {
+            const tables=await pool.request().query("SELECT COUNT(*) AS n FROM sys.tables WHERE is_ms_shipped=0");
+            console.log('SQL connected');
+            stage='encryption key';
+            if(!env.APP_ENCRYPTION_KEY){
+                if(tables.recordset[0].n!==0 || ['ledgerly.sqlite','private-users.enc.json'].some(f=>existsSync(resolve(root,'backend/data',f)))) {
+                    throw Error('Original key required');
+                }
+                writeFileSync(key,randomBytes(32).toString('base64'),{flag:'wx',mode:0o600});
+                console.log('New key created outside web root. Back up privately.');
+            } else if(Buffer.from(env.APP_ENCRYPTION_KEY,'base64').length!==32) throw Error('Invalid key');
+            console.log('Preflight complete');
+        } finally { await pool.close(); }
+    } catch(error) {
+        console.error('Preflight stopped:',stage,String(error.code||'CHECK_CONFIGURATION').replace(/[^A-Z_0-9]/g,'').slice(0,40));
+        process.exitCode=1;
+    }
+}
+if(process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url)) await check();

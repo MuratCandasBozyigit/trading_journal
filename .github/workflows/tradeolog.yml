@@ -125,6 +125,13 @@ jobs:
                       except ftplib.error_perm:
                           ftp.mkd(part)
                           ftp.cwd(part)
+              # Stage isolated runtime without starting IIS or overwriting server data.
+              runtime = Path('App_Data/tradeolog')
+              for name in ['package.json','package-lock.json','backend/login-security.mjs',
+                           'backend/plesk.mjs','assets/js/trade-calculations.js','backend/server.mjs','plesk.cjs']:
+                  src = Path(name)
+                  folder(src.parent if name=='plesk.cjs' else runtime / src.parent)
+                  ftp.storbinary('STOR '+src.name,io.BytesIO(release if name=='backend/server.mjs' else src.read_bytes()))
               for p in sorted(files,key=lambda x: (x.name=='server.mjs',x.name=='admin.html',x.name=='index.html',str(x))):
                   if not full and p.parts[0]=='assets':
                       folder(Path('assets') / 'journal-public' / p.parent.relative_to('assets'))

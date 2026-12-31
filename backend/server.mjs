@@ -11,7 +11,7 @@ import sql from "mssql";
 import nodemailer from "nodemailer";
 
 const backendDirectory = fileURLToPath(new URL(".", import.meta.url));
-const projectRoot = resolve(backendDirectory, "..");
+const projectRoot = process.env.TRADEOLOG_PUBLIC_ROOT || resolve(backendDirectory, "..");
 const dataDirectory = join(backendDirectory, "data");
 const packagesPath = join(dataDirectory, "packages.json");
 const upcomingFeaturesPath = join(dataDirectory, "upcoming-features.json");
