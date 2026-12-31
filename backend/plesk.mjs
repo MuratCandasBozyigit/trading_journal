@@ -23,6 +23,10 @@ export async function start() {
     env.TRADEOLOG_PUBLIC_ROOT = root;
     await import('./server.mjs');
 }
+function reason(error) {
+    const message = [error.message,error.originalError?.message,error.cause?.message].join(' ');
+    return message.match(/self.signed|certificate has expired|unable to verify|unable to get local issuer|does not match|not in the cert|ECONNREFUSED|ETIMEDOUT|ENOTFOUND|ESERVFAIL|EAI_AGAIN|instance lookup|wrong version number|login failed|socket hang up|is not a function|connection lost|timed out/i)?.[0] || 'unspecified';
+}
 async function check() {
     let stage='settings';
     try {
@@ -30,7 +34,11 @@ async function check() {
         stage='SMTP';
         const transport=nodemailer.createTransport({host:env.SMTP_HOST,port:465,secure:true,
             auth:{user:env.SMTP_USER,pass:env.SMTP_PASSWORD},connectionTimeout:10000,socketTimeout:15000});
-        try { await transport.verify(); console.log('SMTP verified'); } finally { transport.close(); }
+        try { await transport.verify(); console.log('SMTP verified'); }
+        catch(error) {
+            console.error('SMTP failed',error.code,reason(error));
+            process.exitCode=1;
+        } finally { transport.close(); }
         stage='SQL';
         const pool=await new sql.ConnectionPool({
             server:env.MSSQL_SERVER, database:env.MSSQL_DATABASE,user:env.MSSQL_USER,password:env.MSSQL_PASSWORD,
@@ -47,10 +55,10 @@ async function check() {
                 writeFileSync(key,randomBytes(32).toString('base64'),{flag:'wx',mode:0o600});
                 console.log('New key created outside web root. Back up privately.');
             } else if(Buffer.from(env.APP_ENCRYPTION_KEY,'base64').length!==32) throw Error('Invalid key');
-            console.log('Preflight complete');
+            console.log(process.exitCode ? 'SQL ready' : 'Preflight complete');
         } finally { await pool.close(); }
     } catch(error) {
-        console.error('Preflight stopped:',stage,String(error.code||'CHECK_CONFIGURATION').replace(/[^A-Z_0-9]/g,'').slice(0,40));
+        console.error('Preflight stopped:',stage,reason(error),String(error.code||'CHECK_CONFIGURATION').replace(/[^A-Z_0-9]/g,'').slice(0,40));
         process.exitCode=1;
     }
 }
