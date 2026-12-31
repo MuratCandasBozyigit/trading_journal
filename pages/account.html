@@ -11,7 +11,7 @@
     <title>Tradeolog — Hesabım</title>
     <script>try { const cookieTheme = document.cookie.split("; ").find((item) => item.startsWith("ledgerly-theme="))?.split("=")[1]; document.documentElement.dataset.theme = cookieTheme || localStorage.getItem("ledgerly-theme") || "light"; } catch { document.documentElement.dataset.theme = "light"; }</script>
     <link rel="stylesheet" href="../assets/css/account.css?v=20261123-trade-calculation-export">
-    <script type="module" src="../assets/js/account.js?v=20261223-review" defer></script>
+    <script type="module" src="../assets/js/account.js?v=20261231-auth" defer></script>
 <link rel="stylesheet" href="../assets/css/review.css">
 </head>
 <body>
@@ -47,7 +47,11 @@
             </div>
 
             <section class="auth-panel">
-                <p id="offline-auth" role="status" hidden>Hesap hizmeti şu anda kapalı. <a href="demo.html">Demoda günlüğü dene ↗</a></p>
+                <div id="offline-auth" role="status" hidden>
+                    <span></span>
+                    <button type="button" class="text-sublink" id="retry-auth">Tekrar dene</button>
+                    <a href="demo.html">Demoyu aç ↗</a>
+                </div>
                 <!-- LOGIN PANEL -->
                 <div id="login-panel">
                     <h2 data-i18n="loginTitle">Tekrar hoş geldin</h2>
@@ -85,6 +89,7 @@
                             <input name="rememberDevice" type="checkbox">
                             <span data-i18n="rememberThisDevice">Bu cihazı 30 gün hatırla</span>
                         </label>
+                        <button type="button" id="resend-login" class="text-sublink">Yeni kod gönder</button>
                         <p class="account-error" id="login-verification-error" role="alert" hidden></p>
                         <button class="account-primary" type="submit">
                             <span data-i18n="verifyLogin">Kodu doğrula ve giriş yap</span>
@@ -194,7 +199,7 @@
                         <p class="account-message" id="forgot-message" role="status" hidden></p>
                         <p class="account-error" id="forgot-error" role="alert" hidden></p>
                         <button class="account-primary" type="submit">
-                            <span data-i18n="btnSendResetCode">Sıfırlama Kodu Oluştur</span>
+                            <span data-i18n="btnSendResetCode">Sıfırlama bağlantısı gönder</span>
                             <span class="button-arrow" aria-hidden="true">✉️</span>
                         </button>
                     </form>
@@ -203,15 +208,14 @@
                         <hr class="form-divider">
                         <h3 data-i18n="resetNewPwdTitle">Yeni Şifre Belirle</h3>
                         <form id="forgot-reset-form" class="account-form">
-                            <label for="reset-token" data-i18n="labelResetToken">Sıfırlama Kodu / Token</label>
-                            <input id="reset-token" name="token" required placeholder="Gelen sıfırlama kodunu yapıştır">
+                            <input type="hidden" id="reset-token" name="token">
                             
                             <label for="reset-new-password">
                                 <span data-i18n="labelNewPassword">Yeni Şifreniz</span>
                                 <span class="label-hint" data-i18n="labelPasswordHint">(En az 12 karakter)</span>
                             </label>
                             <div class="password-input-wrap">
-                                <input id="reset-new-password" name="password" type="password" minlength="12" required placeholder="••••••••••••">
+                                <input id="reset-new-password" autocomplete="new-password" name="password" type="password" minlength="12" required placeholder="••••••••••••">
                                 <button type="button" class="pwd-visibility-toggle" data-target="reset-new-password" aria-label="Şifreyi göster/gizle">👁️</button>
                             </div>
 

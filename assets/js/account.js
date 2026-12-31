@@ -43,7 +43,7 @@ let tradeSaveInProgress = false;
 
 const accountErrorMessages = {
     tr: {
-        unavailable: "Hesap servisine ulaşılamıyor. Sayfayı http://localhost:3000/pages/account.html adresinden açtığını ve sunucunun çalıştığını kontrol et. Gerekirse yeni bir sekmede http://localhost:3000/api/health adresini aç; yanıt gelmiyorsa terminalde proje klasöründe npm start komutunu çalıştır.",
+        unavailable: "Hesap servisine ulaşılamıyor.",
         timedOut: "İstek zaman aşımına uğradı. Sunucunun çalıştığını kontrol edip tekrar dene.",
         invalidResponse: "Sunucudan beklenmeyen bir yanıt geldi. Sayfayı yenileyip tekrar dene; sorun sürerse biraz sonra yeniden dene.",
         wrongCredentials: "E-posta veya şifre doğru değil. Bilgilerini kontrol et ya da “Şifremi unuttum?” bağlantısıyla güvenli sıfırlama iste.",
@@ -51,13 +51,13 @@ const accountErrorMessages = {
         invalidRegistration: "Hesap oluşturmak için tüm zorunlu alanları doldur, en az bir piyasa seç, en az 12 karakterli şifre belirle ve koşul/gizlilik onaylarını işaretle.",
         invalidReset: "Sıfırlama bağlantısı geçersiz veya süresi dolmuş. Yeni bir bağlantı iste; yeni şifren en az 12 karakter olmalı.",
         tooManyAttempts: "Çok fazla deneme yapıldı. Güvenliğin için bir süre bekleyip tekrar dene.",
-        origin: "Güvenli bağlantı doğrulanamadı. Hesap sayfasını http://localhost:3000/pages/account.html adresinden aç; Live Server veya başka bir port kullanma.",
-        serverError: "Hesap işlemi şu anda tamamlanamadı. Birkaç saniye sonra tekrar dene. Sorun sürerse http://localhost:3000/api/health adresinin yanıt verdiğini kontrol et.",
+        origin: "Güvenli bağlantı doğrulanamadı.",
+        serverError: "Hesap işlemi şu anda tamamlanamadı.",
         requestRejected: "İstek tamamlanamadı. Form bilgilerini kontrol edip tekrar dene.",
         invalidVerification: "Kod geçersiz veya süresi dolmuş. Giriş ekranından yeni bir kod iste."
     },
     en: {
-        unavailable: "The account service cannot be reached. Open http://localhost:3000/pages/account.html and make sure the server is running. You can check http://localhost:3000/api/health in a new tab; if it does not respond, run npm start from the project folder in Terminal.",
+        unavailable: "The account service cannot be reached.",
         timedOut: "The request timed out. Check that the server is running, then try again.",
         invalidResponse: "The server returned an unexpected response. Refresh the page and try again; if the issue continues, try again shortly.",
         wrongCredentials: "The email or password is incorrect. Check your details or use “Forgot password?” to request a secure reset link.",
@@ -65,13 +65,13 @@ const accountErrorMessages = {
         invalidRegistration: "To create an account, complete all required fields, select at least one market, use a password of 12 or more characters, and accept the terms and privacy notice.",
         invalidReset: "The reset link is invalid or expired. Request a new link; your new password must be at least 12 characters.",
         tooManyAttempts: "There have been too many attempts. For your security, wait a while and try again.",
-        origin: "The secure connection could not be verified. Open the account page at http://localhost:3000/pages/account.html; do not use Live Server or a different port.",
-        serverError: "The account request could not be completed right now. Try again in a few seconds. If the problem continues, check that http://localhost:3000/api/health responds.",
+        origin: "The secure connection could not be verified.",
+        serverError: "The account request could not be completed right now.",
         requestRejected: "The request could not be completed. Check the form and try again.",
         invalidVerification: "That code is invalid or expired. Return to sign-in and request a new one."
     },
     fr: {
-        unavailable: "Le service de compte est inaccessible. Ouvrez http://localhost:3000/pages/account.html et vérifiez que le serveur fonctionne. Consultez http://localhost:3000/api/health dans un nouvel onglet ; si aucune réponse n'arrive, lancez npm start dans le dossier du projet.",
+        unavailable: "Le service de compte est inaccessible.",
         timedOut: "La demande a expiré. Vérifiez que le serveur fonctionne, puis réessayez.",
         invalidResponse: "Le serveur a renvoyé une réponse inattendue. Actualisez la page et réessayez ; si le problème persiste, réessayez plus tard.",
         wrongCredentials: "L'adresse e-mail ou le mot de passe est incorrect. Vérifiez vos informations ou utilisez « Mot de passe oublié ? » pour recevoir un lien sécurisé.",
@@ -79,13 +79,13 @@ const accountErrorMessages = {
         invalidRegistration: "Pour créer un compte, remplissez tous les champs obligatoires, choisissez au moins un marché, utilisez un mot de passe d'au moins 12 caractères et acceptez les conditions et l'avis de confidentialité.",
         invalidReset: "Le lien de réinitialisation est invalide ou expiré. Demandez-en un nouveau ; le mot de passe doit comporter au moins 12 caractères.",
         tooManyAttempts: "Il y a eu trop de tentatives. Pour votre sécurité, attendez un peu avant de réessayer.",
-        origin: "La connexion sécurisée n'a pas pu être vérifiée. Ouvrez la page via http://localhost:3000/pages/account.html, sans Live Server ni autre port.",
-        serverError: "La demande n'a pas pu aboutir. Réessayez dans quelques secondes. Si le problème persiste, vérifiez que http://localhost:3000/api/health répond.",
+        origin: "La connexion sécurisée n'a pas pu être vérifiée.",
+        serverError: "La demande n'a pas pu aboutir.",
         requestRejected: "La demande n'a pas pu aboutir. Vérifiez le formulaire et réessayez.",
         invalidVerification: "Ce code est invalide ou expiré. Revenez à la connexion et demandez-en un nouveau."
     },
     es: {
-        unavailable: "No se puede acceder al servicio de cuenta. Abre http://localhost:3000/pages/account.html y comprueba que el servidor esté activo. Consulta http://localhost:3000/api/health en otra pestaña; si no responde, ejecuta npm start desde la carpeta del proyecto.",
+        unavailable: "No se puede acceder al servicio de cuenta.",
         timedOut: "La solicitud ha agotado el tiempo de espera. Comprueba que el servidor esté activo e inténtalo de nuevo.",
         invalidResponse: "El servidor ha enviado una respuesta inesperada. Actualiza la página e inténtalo de nuevo; si continúa el problema, vuelve a intentarlo más tarde.",
         wrongCredentials: "El correo o la contraseña no son correctos. Comprueba los datos o usa «¿Olvidaste tu contraseña?» para solicitar un enlace seguro.",
@@ -93,13 +93,13 @@ const accountErrorMessages = {
         invalidRegistration: "Para crear una cuenta, completa los campos obligatorios, selecciona al menos un mercado, usa una contraseña de 12 caracteres o más y acepta las condiciones y el aviso de privacidad.",
         invalidReset: "El enlace para restablecer la contraseña no es válido o ha caducado. Solicita otro; la nueva contraseña debe tener al menos 12 caracteres.",
         tooManyAttempts: "Se han realizado demasiados intentos. Por seguridad, espera un poco antes de volver a intentarlo.",
-        origin: "No se pudo verificar la conexión segura. Abre la página en http://localhost:3000/pages/account.html; no uses Live Server ni otro puerto.",
-        serverError: "No se pudo completar la solicitud. Inténtalo de nuevo en unos segundos. Si continúa, comprueba que http://localhost:3000/api/health responda.",
+        origin: "No se pudo verificar la conexión segura.",
+        serverError: "No se pudo completar la solicitud.",
         requestRejected: "No se pudo completar la solicitud. Revisa el formulario e inténtalo de nuevo.",
         invalidVerification: "El código no es válido o ha caducado. Vuelve al inicio de sesión y solicita uno nuevo."
     },
     de: {
-        unavailable: "Der Kontodienst ist nicht erreichbar. Öffne http://localhost:3000/pages/account.html und prüfe, ob der Server läuft. Rufe http://localhost:3000/api/health in einem neuen Tab auf; falls keine Antwort kommt, starte npm start im Projektordner.",
+        unavailable: "Der Kontodienst ist nicht erreichbar.",
         timedOut: "Die Anfrage hat zu lange gedauert. Prüfe, ob der Server läuft, und versuche es erneut.",
         invalidResponse: "Der Server hat eine unerwartete Antwort gesendet. Aktualisiere die Seite und versuche es erneut; falls das Problem bleibt, probiere es später noch einmal.",
         wrongCredentials: "E-Mail-Adresse oder Passwort ist falsch. Prüfe deine Angaben oder nutze „Passwort vergessen?“, um einen sicheren Link anzufordern.",
@@ -107,8 +107,8 @@ const accountErrorMessages = {
         invalidRegistration: "Fülle zum Erstellen eines Kontos alle Pflichtfelder aus, wähle mindestens einen Markt, nutze ein Passwort mit mindestens 12 Zeichen und akzeptiere die Bedingungen und Datenschutzhinweise.",
         invalidReset: "Der Link zum Zurücksetzen ist ungültig oder abgelaufen. Fordere einen neuen an; das neue Passwort muss mindestens 12 Zeichen lang sein.",
         tooManyAttempts: "Es gab zu viele Versuche. Warte zu deiner Sicherheit kurz und versuche es erneut.",
-        origin: "Die sichere Verbindung konnte nicht bestätigt werden. Öffne die Seite unter http://localhost:3000/pages/account.html, nicht über Live Server oder einen anderen Port.",
-        serverError: "Die Anfrage konnte gerade nicht abgeschlossen werden. Versuche es in einigen Sekunden erneut. Prüfe bei anhaltenden Problemen, ob http://localhost:3000/api/health antwortet.",
+        origin: "Die sichere Verbindung konnte nicht bestätigt werden.",
+        serverError: "Die Anfrage konnte gerade nicht abgeschlossen werden.",
         requestRejected: "Die Anfrage konnte nicht abgeschlossen werden. Prüfe das Formular und versuche es erneut.",
         invalidVerification: "Der Code ist ungültig oder abgelaufen. Kehre zur Anmeldung zurück und fordere einen neuen an."
     }
@@ -142,12 +142,14 @@ async function apiRequest(path, options = {}) {
         }
     }
     const requestUrl = new URL(path, location.href);
+    const auth = path.startsWith("/api/auth/") || path === "/api/health";
+    const signal = auth && AbortSignal.timeout ? AbortSignal.timeout(path === "/api/health" ? 8000 : 45000) : undefined;
     let response;
     try {
-        response = await fetch(requestUrl, { credentials: "same-origin", ...options, headers });
+        response = await fetch(requestUrl, { signal, credentials: "same-origin", ...options, headers });
     } catch (error) {
         console.error("Account API network failure", { method, path: requestUrl.pathname, name: error.name, message: error.message });
-        throw new Error(error.name === "AbortError" ? messages.timedOut : messages.unavailable);
+        throw new Error(["AbortError","TimeoutError"].includes(error.name) ? messages.timedOut : messages.unavailable);
     }
     const responseText = await response.text();
     let result = {};
@@ -163,6 +165,10 @@ async function apiRequest(path, options = {}) {
     }
     if (!response.ok) {
         console.error("Account API request rejected", { method, path: requestUrl.pathname, status: response.status, code: result.code, requestId: result.requestId, error: result.error });
+        if (auth && response.status === 404) throw new Error(messages.unavailable);
+        if (result.code === "EXPIRED") throw new Error(messages.invalidVerification);
+        if (result.code === "REGISTRATION_MAIL_FAILED") throw new Error(copy("Hesabın oluşturuldu ancak kod gönderilemedi. Giriş yaparak tekrar kod iste.", "Account created, but the code could not be sent. Sign in to retry."));
+        if (result.code === "MAIL_UNAVAILABLE") throw new Error(copy("E-posta gönderilemedi. Biraz sonra tekrar dene.", "Email could not be sent. Try again later."));
         if (response.status === 400 && requestUrl.pathname.endsWith("/profile") && typeof result.error === "string") {
             throw new Error(result.error);
         }
@@ -1143,7 +1149,45 @@ function initPasswordToggles() {
 }
 
 
+const copy = (tr,en) => currentAccountLanguage() === "tr" ? tr : en;
+const resend = document.querySelector("#resend-login");
+let resendTimer;
+function startResendTimer(){
+    clearInterval(resendTimer);
+    const end = Date.now()+60000;
+    function tick(){
+        const seconds = Math.max(0,Math.ceil((end-Date.now())/1000));
+        resend.disabled = seconds > 0;
+        resend.textContent = copy("Yeni kod gönder","Resend code") + (seconds ? " ("+seconds+"s)" : "");
+        if (!seconds) clearInterval(resendTimer);
+    }
+    tick();
+    resendTimer=setInterval(tick,1000);
+}
+resend.onclick=async()=>{
+    const previous=pendingLoginChallenge;
+    resend.disabled=true;
+    resend.textContent=copy("Gönderiliyor…","Sending…");
+    showError("#login-verification-error","");
+    const verify=loginVerificationForm.querySelector("button[type=submit]");
+    verify.disabled=true;
+    try {
+        const result=await apiRequest("/api/auth/resend-login",{method:"POST",body:JSON.stringify({challengeId:previous})});
+        if(previous===pendingLoginChallenge) showLoginVerification(result);
+    } catch(error){
+        showError("#login-verification-error",error.message);
+        resend.disabled=false;
+        resend.textContent=copy("Yeni kod gönder","Resend code");
+    } finally { verify.disabled=false; }
+};
 function showAuthTab(tab) {
+    clearInterval(resendTimer);
+    if(tab==="forgot" && !document.querySelector("#reset-token").value){
+        forgotPanel.querySelector(".auth-subtitle").hidden=false;
+        forgotRequestForm.hidden=false;
+        resetCodeSection.hidden=true;
+        document.querySelector("#forgot-email").value=loginForm.elements.email.value;
+    }
     const isLogin = tab === "login";
     const isRegister = tab === "register";
 
@@ -1165,7 +1209,11 @@ function showLoginVerification(result) {
     const language = currentAccountLanguage();
     const dict = accountTranslations[language] || accountTranslations.tr;
     document.querySelector("#login-verification-info").textContent = `${dict.loginVerificationSent} ${result.emailHint}`;
-    document.querySelector("#login-code").focus();
+    const code=document.querySelector("#login-code");
+    code.value="";
+    code.focus();
+    document.querySelector("#login-verification-info").textContent+=copy(" · Kod 5 dakika geçerli. Spam klasörünü de kontrol et."," · Valid for 5 minutes. Check spam too.");
+    startResendTimer();
 }
 
 async function finishAuthentication(result) {
@@ -1173,6 +1221,10 @@ async function finishAuthentication(result) {
         showLoginVerification(result);
         return;
     }
+    clearInterval(resendTimer);
+    loginForm.reset();
+    registerForm.reset();
+    loginVerificationForm.reset();
     csrfToken = result.csrfToken;
     showUserDashboard(result.profile);
     await loadTrades();
@@ -1183,6 +1235,7 @@ function showError(id, message) {
     if (!target) return;
     target.textContent = message;
     target.hidden = !message;
+    if(message)target.scrollIntoView({block:"nearest"});
 }
 
 function showMessage(id, message) {
@@ -1190,6 +1243,7 @@ function showMessage(id, message) {
     if (!target) return;
     target.textContent = message;
     target.hidden = !message;
+    if(message)target.scrollIntoView({block:"nearest"});
 }
 
 function showUserDashboard(user) {
@@ -1833,6 +1887,9 @@ loginForm.addEventListener("submit", async (event) => {
     const submit=form.querySelector('button[type=submit]');
     if(submit.disabled)return;
     submit.disabled=true;
+    const label=submit.querySelector("span");
+    const original=label.textContent;
+    label.textContent=copy("Giriş kontrol ediliyor…","Signing in…");
     form.setAttribute('aria-busy','true');
     try {
         const result = await apiRequest("/api/auth/login", { method: "POST", body: JSON.stringify(Object.fromEntries(new FormData(loginForm))) });
@@ -1840,6 +1897,7 @@ loginForm.addEventListener("submit", async (event) => {
     } catch (error) {
         showError("#login-error", error.message);
     } finally {
+        label.textContent=original;
         submit.disabled=false;
         form.removeAttribute('aria-busy');
     }
@@ -1852,6 +1910,9 @@ loginVerificationForm.addEventListener("submit", async (event) => {
     const submit=form.querySelector('button[type=submit]');
     if(submit.disabled)return;
     submit.disabled=true;
+    const label=submit.querySelector("span");
+    const original=label.textContent;
+    label.textContent=copy("Kod doğrulanıyor…","Checking code…");
     form.setAttribute('aria-busy','true');
     try {
         const formData = new FormData(loginVerificationForm);
@@ -1868,6 +1929,7 @@ loginVerificationForm.addEventListener("submit", async (event) => {
     } catch (error) {
         showError("#login-verification-error", error.message);
     } finally {
+        label.textContent=original;
         submit.disabled=false;
         form.removeAttribute('aria-busy');
     }
@@ -1895,6 +1957,9 @@ registerForm.addEventListener("submit", async (event) => {
     const submit=form.querySelector('button[type=submit]');
     if(submit.disabled)return;
     submit.disabled=true;
+    const label=submit.querySelector("span");
+    const original=label.textContent;
+    label.textContent=copy("Hesap oluşturuluyor…","Creating account…");
     form.setAttribute('aria-busy','true');
     try {
         const result = await apiRequest("/api/auth/register", { method: "POST", body: JSON.stringify(data) });
@@ -1902,6 +1967,7 @@ registerForm.addEventListener("submit", async (event) => {
     } catch (error) {
         showError("#register-error", error.message);
     } finally {
+        label.textContent=original;
         submit.disabled=false;
         form.removeAttribute('aria-busy');
     }
@@ -1913,11 +1979,23 @@ forgotRequestForm.addEventListener("submit", async (event) => {
     showError("#forgot-error", "");
     showMessage("#forgot-message", "");
     const email = document.querySelector("#forgot-email").value.trim();
+    const form=event.currentTarget;
+    const submit=form.querySelector('button[type=submit]');
+    if(submit.disabled)return;
+    submit.disabled=true;
+    const label=submit.querySelector("span");
+    const original=label.textContent;
+    label.textContent=copy("Bağlantı isteniyor…","Requesting link…");
+    form.setAttribute('aria-busy','true');
     try {
         const result = await apiRequest("/api/auth/forgot-password", { method: "POST", body: JSON.stringify({ email }) });
-        showMessage("#forgot-message", result.message || "E-posta adresin kayıtlıysa sıfırlama bağlantısı gönderilir.");
+        showMessage("#forgot-message", copy("Talebin alındı. Adres kayıtlıysa 30 dakika geçerli bağlantı e-postana gönderilir. Spam klasörünü de kontrol et.","Request received. If registered, check your inbox and spam for a link valid for 30 minutes."));
     } catch (error) {
         showError("#forgot-error", error.message);
+    } finally {
+        label.textContent=original;
+        submit.disabled=false;
+        form.removeAttribute('aria-busy');
     }
 });
 
@@ -1928,9 +2006,19 @@ forgotResetForm.addEventListener("submit", async (event) => {
     showMessage("#reset-success-message", "");
     const token = document.querySelector("#reset-token").value.trim();
     const password = document.querySelector("#reset-new-password").value;
+    const form=event.currentTarget;
+    const submit=form.querySelector('button[type=submit]');
+    if(submit.disabled)return;
+    submit.disabled=true;
+    const label=submit.querySelector("span");
+    const original=label.textContent;
+    label.textContent=copy("Şifre güncelleniyor…","Updating password…");
+    form.setAttribute('aria-busy','true');
     try {
         const result = await apiRequest("/api/auth/reset-password", { method: "POST", body: JSON.stringify({ token, password }) });
         showMessage("#reset-success-message", result.message || "Şifreniz güncellendi. Giriş ekranına yönlendiriliyorsunuz...");
+        forgotResetForm.reset();
+        document.querySelector("#reset-token").value="";
         setTimeout(() => {
             showAuthTab("login");
             const emailInput = document.querySelector("#login-email");
@@ -1939,6 +2027,10 @@ forgotResetForm.addEventListener("submit", async (event) => {
         }, 1500);
     } catch (error) {
         showError("#reset-error", error.message);
+    } finally {
+        label.textContent=original;
+        submit.disabled=false;
+        form.removeAttribute('aria-busy');
     }
 });
 
@@ -2133,10 +2225,36 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     applyAccountLanguage(savedLanguage);
 
+    const offline=document.querySelector("#offline-auth");
+    const retry=document.querySelector("#retry-auth");
+    async function checkService(){
+        retry.disabled=true;
+        offline.hidden=false;
+        const status=offline.querySelector("span");
+        status.textContent=copy("Hesap servisi kontrol ediliyor…","Checking account service…");
+        const buttons=document.querySelectorAll(".auth-panel button[type=submit]");
+        buttons.forEach(b=>b.disabled=true);
+        try{
+            const health=await apiRequest("/api/health");
+            if(!health.accountEncryptionConfigured)throw Error();
+            buttons.forEach(b=>b.disabled=false);
+            if(health.passwordResetEmailConfigured)offline.hidden=true;
+            else{
+                status.textContent=copy("E-posta servisi kapalı. Yeni kod veya sıfırlama bağlantısı gönderilemiyor.","Email is offline. Codes and reset links are unavailable.");
+                for(const form of [registerForm,forgotRequestForm])form.querySelector("button[type=submit]").disabled=true;
+            }
+        }catch{
+            status.textContent=copy("Hesap servisine ulaşılamıyor. Giriş ve kayıt geçici olarak kapalı. Kod veya bağlantı gönderilmedi.","Account service unavailable. Sign-in and registration are offline. No email was sent.");
+        }finally{retry.disabled=false;}
+    }
+    retry.onclick=checkService;
+    checkService();
     const resetToken = new URLSearchParams(location.hash.slice(1)).get("reset");
     if (resetToken) {
         document.querySelector("#reset-token").value = resetToken;
+        forgotRequestForm.hidden=true;
         resetCodeSection.hidden = false;
+        forgotPanel.querySelector(".auth-subtitle").hidden=true;
         showAuthTab("forgot");
         history.replaceState(null, "", `${location.pathname}${location.search}`);
         return;
@@ -2145,12 +2263,6 @@ document.addEventListener("DOMContentLoaded", () => {
     document.querySelector('#login-code').addEventListener('paste',e=>{
         const digits=e.clipboardData.getData('text').replace(/\D/g,'');
         if(digits.length===6){e.preventDefault();e.target.value=digits;}
-    });
-    apiRequest('/api/health').then(status=>{
-        if(!status.accountEncryptionConfigured || !status.passwordResetEmailConfigured)throw Error();
-    }).catch(()=>{
-        document.querySelector('#offline-auth').hidden=false;
-        document.querySelectorAll('.auth-panel button[type=submit]').forEach(b=>b.disabled=true);
     });
     apiRequest("/api/auth/me").then(async (result) => {
         csrfToken = result.csrfToken;

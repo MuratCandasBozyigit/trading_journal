@@ -1387,3 +1387,17 @@ img.overview-trade-visual { object-fit: cover; }
     .dashboard-header-actions { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 7px; }
     .dashboard-header-actions .account-secondary, .dashboard-header-actions .logout-button { padding-inline: 8px; font-size: 10px; }
 }
+
+#offline-auth {
+    display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center;
+    margin:0 0 22px; padding:16px; border-radius:14px;
+    color:inherit; background:rgba(218,157,56,.12); border:1px solid rgba(212,144,41,.4);
+    line-height:1.55; font-size:14px;
+}
+#offline-auth span {flex:1 0 100%}
+#offline-auth a, #offline-auth button, #resend-login {color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.auth-panel button:disabled {opacity:.55;cursor:not-allowed}
+.auth-panel .account-message,.auth-panel .account-error {padding:12px 14px;border-radius:12px;line-height:1.5;overflow-wrap:anywhere}
+.auth-panel .account-message {background:rgba(53,178,130,.12)}
+.auth-panel .account-error {background:rgba(226,88,88,.12)}
+#resend-login {justify-self:start;margin:6px 0}

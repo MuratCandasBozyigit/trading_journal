@@ -134,6 +134,11 @@ function encryptionConfigured() {
     return Boolean(encryptionKey && dekWrappingKey && emailIndexKey);
 }
 
+function mailUnavailable(response, registered = false) {
+    return sendJson(response, 503, { code: registered ? "REGISTRATION_MAIL_FAILED" : "MAIL_UNAVAILABLE",
+        error: "E-posta gönderilemedi. Biraz sonra tekrar dene." });
+}
+
 function passwordResetMailConfigured() {
     const user = process.env.SMTP_USER;
     const password = process.env.SMTP_PASSWORD || process.env.SMTP_PASS;
@@ -312,7 +317,8 @@ async function deliverAccountEmail(email, type, language, { name = "", resetUrl 
     const safeBrand = escapeEmailHtml(content.brand);
     const safeCode = escapeEmailHtml(code);
     const transport = nodemailer.createTransport({
-        host: process.env.SMTP_HOST,
+        host: process.env.SMTP_HOST.trim(),
+        connectionTimeout: 10000, greetingTimeout: 10000, socketTimeout: 20000,
         port,
         secure: process.env.SMTP_SECURE === "true" || (process.env.SMTP_SECURE !== "false" && port === 465),
         ...(user && password ? { auth: { user, pass: password } } : {})
@@ -328,6 +334,7 @@ async function deliverAccountEmail(email, type, language, { name = "", resetUrl 
                 : `${greeting}\n\n${title}\n\n${body}\n\n${button}: ${targetUrl}\n\n${content.safety}\n\n${content.footer}`,
             html: `<!doctype html><html lang="${language}"><body style="margin:0;background:#f4f6f5;font-family:Arial,Helvetica,sans-serif;color:#17221e"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f4f6f5;padding:32px 12px"><tr><td align="center"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;background:#fff;border:1px solid #e3e9e5;border-radius:16px;overflow:hidden"><tr><td style="padding:26px 32px;border-bottom:1px solid #e8ede9"><div style="font-size:21px;font-weight:700;letter-spacing:-.5px"><span style="display:inline-block;width:28px;height:28px;line-height:28px;text-align:center;border-radius:8px;background:#163e32;color:#fff;font-size:17px;margin-right:8px">L</span>ledgerly<span style="color:#4d9d78">.</span></div><div style="padding:8px 0 0 38px;color:#77827c;font-size:12px">${safeBrand}</div></td></tr><tr><td style="padding:32px"><p style="margin:0 0 18px;color:#55625a;font-size:14px">${safeGreeting}</p><h1 style="margin:0 0 14px;font-size:23px;line-height:1.3">${safeTitle}</h1><p style="margin:0 0 24px;color:#536159;font-size:15px;line-height:1.7">${safeBody}</p>${isLoginCode ? `<p style="margin:0 0 24px;padding:16px;border-radius:9px;background:#f4f6f5;color:#163e32;text-align:center;font-size:30px;font-weight:700;letter-spacing:8px">${safeCode}</p>` : `<p style="margin:0 0 24px"><a href="${safeUrl}" style="display:inline-block;padding:13px 20px;border-radius:9px;background:#163e32;color:#fff;text-decoration:none;font-weight:700;font-size:14px">${safeButton}</a></p>`}${isReset ? `<p style="margin:0 0 18px;color:#68756e;font-size:12px;line-height:1.6">${escapeEmailHtml(content.safety)}</p>` : ""}<p style="margin:0;color:#7b867f;font-size:12px;line-height:1.6">${escapeEmailHtml(content.footer)}</p></td></tr><tr><td style="padding:18px 32px;background:#f8faf8;color:#8a948e;font-size:11px">Ledgerly · ${safeBrand}</td></tr></table></td></tr></table></body></html>`
         });
+        if (!result.accepted?.length) throw new Error("SMTP recipient rejected");
         console.info("Account email accepted by SMTP server", { type, responseCode: result.responseCode, messageId: result.messageId });
     } finally {
         transport.close();
@@ -1312,7 +1319,7 @@ async function handler(request, response) {
     if (request.method === "POST" && url.pathname === "/api/auth/register") {
         if (!hasExpectedOrigin(request, response, baseUrl)) return;
         const address = getRemoteAddress(request);
-        if (!passwordResetMailConfigured()) return sendJson(response, 503, {error:"E-posta doğrulaması şu anda kullanılamıyor."});
+        if (!passwordResetMailConfigured()) return mailUnavailable(response);
         const attemptKey = `register:${address}`;
         const attempts = authAttempts.get(attemptKey) || { count: 0, resetAt: Date.now() + 60 * 60_000 };
         if (attempts.resetAt <= Date.now()) { attempts.count = 0; attempts.resetAt = Date.now() + 60 * 60_000; }
@@ -1375,7 +1382,7 @@ async function handler(request, response) {
             challenge = await issueLoginChallenge({ userId: id, email: normalizedEmail, name, language, address });
         } catch (error) {
             console.error("Registration verification email delivery failed", { code: error.code || "SMTP_ERROR" });
-            return sendJson(response, 503, { error: "E-posta doğrulama kodu gönderilemedi. Giriş ekranından tekrar deneyebilirsin." });
+            return mailUnavailable(response, true);
         }
         if (!challenge) return sendJson(response, 429, { error: "Çok fazla doğrulama kodu istendi. Bir süre sonra tekrar dene." });
         sendJson(response, 201, { requiresVerification: true, ...challenge });
@@ -1415,11 +1422,28 @@ async function handler(request, response) {
             challenge = await issueLoginChallenge({ userId: record.id, email, name: vault.name, language: vault.language || language, address });
         } catch (error) {
             console.error("Login verification email delivery failed", { code: error.code || "SMTP_ERROR" });
-            return sendJson(response, 503, { error: "Giriş doğrulama kodu e-postayla gönderilemedi. SMTP ayarlarını kontrol edip tekrar dene." });
+            return mailUnavailable(response);
         }
         if (!challenge) return sendJson(response, 429, { error: "Çok fazla doğrulama kodu istendi. Bir süre sonra tekrar dene." });
         sendJson(response, 200, { requiresVerification: true, ...challenge });
         return;
+    }
+
+    if (request.method === "POST" && url.pathname === "/api/auth/resend-login") {
+        if (!hasExpectedOrigin(request, response, baseUrl)) return;
+        const { challengeId } = await readRequestData(request);
+        const current = loginChallenges.get(challengeId);
+        if (!current || current.expiresAt <= Date.now()) return sendJson(response, 400, {code:"EXPIRED"});
+        if (current.sending || current.expiresAt - loginChallengeTtl + 60000 > Date.now())
+            return sendJson(response, 429, {error:"Lütfen bekle."});
+        current.sending = true;
+        try {
+            const challenge = await issueLoginChallenge({...current,address:getRemoteAddress(request)});
+            if (!challenge) return sendJson(response, 429, {error:"Kod talep sınırına ulaşıldı."});
+            return sendJson(response, 200, {requiresVerification:true,...challenge});
+        } catch {
+            return mailUnavailable(response);
+        } finally { current.sending = false; }
     }
 
     if (request.method === "POST" && url.pathname === "/api/auth/verify-login") {
@@ -1563,27 +1587,22 @@ async function handler(request, response) {
         attempts.count += 1;
         authAttempts.set(attemptKey, attempts);
 
-        const emailIdx = emailLookup(email);
-        const record = await findUserByEmailIndex(emailIdx);
+        if (!passwordResetMailConfigured()) return mailUnavailable(response);
+        const record = await findUserByEmailIndex(emailLookup(email));
         if (record) {
-            if (passwordResetMailConfigured()) {
-                const token = randomBytes(32).toString("base64url");
-                const tokenHash = createHash("sha256").update(token).digest("hex");
-                try {
-                    await storePasswordResetToken(record.id, tokenHash, new Date(Date.now() + 30 * 60_000));
-                    const { vault } = readUserVault(record);
-                    await deliverPasswordResetEmail(email, token, language, vault.name);
-                } catch (error) {
-                    await deletePasswordResetToken(tokenHash);
-                    console.error("Password reset email delivery failed", { code: error.code || "SMTP_ERROR" });
-                }
+            const token = randomBytes(32).toString("base64url");
+            const tokenHash = createHash("sha256").update(token).digest("hex");
+            try {
+                await storePasswordResetToken(record.id, tokenHash, new Date(Date.now() + 30 * 60_000));
+                const { vault } = readUserVault(record);
+                await deliverPasswordResetEmail(email, token, language, vault.name);
+            } catch (error) {
+                await deletePasswordResetToken(tokenHash);
+                console.error("Password reset delivery failed", { code: error.code || "SMTP_ERROR" });
+                return mailUnavailable(response);
             }
         }
-
-        return sendJson(response, 200, {
-            ok: true,
-            message: "E-posta adresin kayıtlıysa ve e-posta servisi etkinse sıfırlama bağlantısı gönderilecektir."
-        });
+        return sendJson(response, 200, { ok: true });
     }
 
     if (request.method === "POST" && url.pathname === "/api/auth/reset-password") {
