@@ -182,7 +182,8 @@ jobs:
           for file in events.json news.json; do
             curl -fsS --max-time 25 --retry 3 "https://tradeolog.com.tr/$file?release=$GITHUB_SHA" | jq -e '.items | length > 0'
           done
-          for file in assets/journal-public/js/events.js assets/journal-public/js/market-impact.js; do
+          curl -fsS --max-time 25 --retry 3 "https://tradeolog.com.tr/news.json?release=$GITHUB_SHA" | jq -r '["Verified news feed", (.items | length), ([.items[].source] | unique | length)] | @tsv'
+          for file in assets/journal-public/js/news.js assets/journal-public/js/events.js assets/journal-public/js/market-impact.js; do
             curl -fsS --max-time 25 --retry 3 "https://tradeolog.com.tr/$file?release=$GITHUB_SHA" -o "$RUNNER_TEMP/script"
             cmp "assets/js/${file##*/}" "$RUNNER_TEMP/script"
           done

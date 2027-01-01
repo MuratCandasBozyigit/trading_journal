@@ -12,8 +12,8 @@
     <script>try { const savedCookieTheme = document.cookie.split("; ").find((item) => item.startsWith("ledgerly-theme="))?.split("=")[1]; document.documentElement.dataset.theme = savedCookieTheme || localStorage.getItem("ledgerly-theme") || "dark"; } catch { document.documentElement.dataset.theme = "dark"; }</script>
     <link rel="stylesheet" href="assets/css/styles.css?v=20261120-demo-2">
     <script src="assets/js/script.js?v=20261121-header-demo" defer></script>
-    <link rel="stylesheet" href="assets/css/news.css?v=2">
-    <script src="assets/js/news.js?v=2" defer></script>
+    <link rel="stylesheet" href="assets/css/news.css?v=3">
+    <script src="assets/js/news.js?v=3" defer></script>
     <script type="module" src="assets/js/events.js?v=3"></script>
 </head>
 <body>
@@ -21,8 +21,8 @@
         <a class="brand" href="#home" aria-label="Tradeolog home"><img class="brand-mark" src="assets/images/ledgerly-mark.svg" alt="" width="30" height="30"><span>tradeolog<span class="brand-period">.</span></span></a>
         <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="main-nav"><span></span><span></span></button>
         <nav class="main-nav" id="main-nav" aria-label="Main navigation">
-            <a href="#product" data-i18n="navProduct">Product</a><a href="#how-it-works" data-i18n="navHow">How it works</a><a href="#journal" data-i18n="navJournal">Journal</a><a href="pages/demo.html" data-i18n="navDemo">Demo</a><a href="pages/pricing.html" data-i18n="navPricing">Pricing</a>
-        <a href="#bulletins" data-i18n="navNews">Haberler</a><a id="nav-calendar" href="#calendar">Takvim</a></nav>
+            <a href="#bulletins" data-i18n="navNews">Haberler</a><a id="nav-calendar" href="#calendar">Takvim</a><a href="#product" data-i18n="navProduct">Product</a><a href="#how-it-works" data-i18n="navHow">How it works</a><a href="#journal" data-i18n="navJournal">Journal</a><a href="pages/demo.html" data-i18n="navDemo">Demo</a><a href="pages/pricing.html" data-i18n="navPricing">Pricing</a>
+        </nav>
         <div class="header-actions">
             <label class="language-picker"><span class="sr-only" data-i18n="languageLabel">Choose language</span>
                 <select id="language-select" aria-label="Choose language"><option value="tr">🇹🇷 TR</option><option value="en" selected>🇺🇸 EN</option><option value="fr">🇫🇷 FR</option><option value="es">🇪🇸 ES</option><option value="de">🇩🇪 DE</option></select>
@@ -34,41 +34,16 @@
     </header>
 
     <main id="home">
-        <section class="hero page-shell">
-            <div class="hero-copy reveal">
-                <p class="eyebrow"><span class="eyebrow-dot"></span><span data-i18n="eyebrow">A clearer view of every trade</span></p>
-                <h1 data-i18n="heroTitle">Trade with a plan.<br><span>Learn from every move.</span></h1>
-                <p class="hero-description" data-i18n="heroDescription">A thoughtful trading journal for tracking decisions, spotting patterns, and building a more consistent process.</p>
-                <div class="hero-actions"><a class="button button-dark" href="#journal"><span data-i18n="heroCta">Explore the journal</span><span class="button-arrow" aria-hidden="true">↗</span></a><a class="button button-demo" href="pages/demo.html"><span class="play-icon" aria-hidden="true">▶</span><span data-i18n="demoCta">View demo</span></a></div>
-                <div class="hero-proof"><div class="avatar-stack" aria-hidden="true"><span>J</span><span>M</span><span>A</span><span>+</span></div><p data-i18n="heroProof">Made for the process, not the prediction.</p></div>
-            </div>
-
-            <div class="demo-portal reveal" id="product">
-                <div class="demo-portal-art" aria-hidden="true">
-                    <span class="demo-portal-orbit"></span>
-                    <span class="demo-portal-icon">↗</span>
-                    <span class="demo-portal-stat">+$2,840</span>
-                    <span class="demo-portal-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
-                </div>
-                <div class="demo-portal-copy">
-                    <p class="eyebrow"><span class="eyebrow-dot"></span><span data-i18n="demoBadge">Interactive demo</span></p>
-                    <h2 data-i18n="demoTitle">Take a look inside your journal.</h2>
-                    <p data-i18n="demoDescription">Explore the overview, performance chart, and recent trades in a separate demo workspace.</p>
-                    <a class="demo-portal-link" href="pages/demo.html"><span data-i18n="watchDemo">See how it works</span><span aria-hidden="true">↗</span></a>
-                </div>
-            </div>
-            <div class="hero-index" aria-hidden="true">01 — 05</div>
-        </section>
-
         <section class="page-shell markets home-markets" id="markets">
             <div class="bulletins" id="bulletins">
         <div class="mast">
-            <div><p class="eyebrow"><span class="eyebrow-dot"></span>Investing.com · TR</p>
+            <div><p class="eyebrow"><span class="eyebrow-dot"></span><span id="feed-count">İstanbul · UTC+3</span></p>
                 <h2 id="news-title">Piyasa haberleri</h2></div>
             <div class="news-actions"><small id="updated"></small><button id="refresh" type="button">↻ Yenile</button></div>
         </div>
         <div class="filters">
             <div id="categories" role="group" aria-labelledby="news-title"></div>
+            <select id="publisher" aria-label="Haber kaynağı"><option value="">Tüm kaynaklar</option></select>
             <input type="search" id="find-news" aria-label="Haber ara" placeholder="Altın, Fed, Nasdaq…" maxlength="80">
         </div>
         <p role="status" id="news-status"></p>
@@ -95,6 +70,32 @@
                 <a id="source-calendar" target="_blank" rel="noopener noreferrer" href="https://www.forexfactory.com/calendar">Forex Factory ↗</a>
             </section>
         </section>
+        <section class="hero page-shell">
+            <div class="hero-copy reveal">
+                <p class="eyebrow"><span class="eyebrow-dot"></span><span data-i18n="eyebrow">A clearer view of every trade</span></p>
+                <h1 data-i18n="heroTitle">Trade with a plan.<br><span>Learn from every move.</span></h1>
+                <p class="hero-description" data-i18n="heroDescription">A thoughtful trading journal for tracking decisions, spotting patterns, and building a more consistent process.</p>
+                <div class="hero-actions"><a class="button button-dark" href="#journal"><span data-i18n="heroCta">Explore the journal</span><span class="button-arrow" aria-hidden="true">↗</span></a><a class="button button-demo" href="pages/demo.html"><span class="play-icon" aria-hidden="true">▶</span><span data-i18n="demoCta">View demo</span></a></div>
+                <div class="hero-proof"><div class="avatar-stack" aria-hidden="true"><span>J</span><span>M</span><span>A</span><span>+</span></div><p data-i18n="heroProof">Made for the process, not the prediction.</p></div>
+            </div>
+
+            <div class="demo-portal reveal" id="product">
+                <div class="demo-portal-art" aria-hidden="true">
+                    <span class="demo-portal-orbit"></span>
+                    <span class="demo-portal-icon">↗</span>
+                    <span class="demo-portal-stat">+$2,840</span>
+                    <span class="demo-portal-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+                </div>
+                <div class="demo-portal-copy">
+                    <p class="eyebrow"><span class="eyebrow-dot"></span><span data-i18n="demoBadge">Interactive demo</span></p>
+                    <h2 data-i18n="demoTitle">Take a look inside your journal.</h2>
+                    <p data-i18n="demoDescription">Explore the overview, performance chart, and recent trades in a separate demo workspace.</p>
+                    <a class="demo-portal-link" href="pages/demo.html"><span data-i18n="watchDemo">See how it works</span><span aria-hidden="true">↗</span></a>
+                </div>
+            </div>
+            <div class="hero-index" aria-hidden="true">01 — 05</div>
+        </section>
+
         <section class="ticker-strip" aria-label="Product principles">
             <div class="ticker-wrap">
                 <div class="ticker-track">

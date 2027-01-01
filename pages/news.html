@@ -12,7 +12,7 @@
     <script>try { const savedCookieTheme = document.cookie.split("; ").find((item) => item.startsWith("ledgerly-theme="))?.split("=")[1]; document.documentElement.dataset.theme = savedCookieTheme || localStorage.getItem("ledgerly-theme") || "dark"; } catch { document.documentElement.dataset.theme = "dark"; }</script>
     <link rel="stylesheet" href="../assets/css/styles.css?v=20261120-demo">
     <script src="../assets/js/script.js?v=20261121-header-demo" defer></script>
-<link rel="stylesheet" href="../assets/css/news.css?v=1">
+<link rel="stylesheet" href="../assets/css/news.css?v=3">
 </head>
 <body class="news-page">
     <header class="site-header">
@@ -34,12 +34,13 @@
 
     <main class="page-shell markets">
         <div class="mast">
-            <div><p class="eyebrow"><span class="eyebrow-dot"></span>Investing.com · TR</p>
+            <div><p class="eyebrow"><span class="eyebrow-dot"></span><span id="feed-count">İstanbul · UTC+3</span></p>
                 <h1 id="news-title">Piyasa haberleri</h1></div>
             <div class="news-actions"><small id="updated"></small><button id="refresh" type="button">↻ Yenile</button></div>
         </div>
         <div class="filters">
             <div id="categories" role="group" aria-labelledby="news-title"></div>
+            <select id="publisher" aria-label="Haber kaynağı"><option value="">Tüm kaynaklar</option></select>
             <input type="search" id="find-news" aria-label="Haber ara" placeholder="Altın, Fed, Nasdaq…" maxlength="80">
         </div>
         <p role="status" id="news-status"></p>
@@ -50,6 +51,6 @@
             <a href="https://finance.yahoo.com/news/" target="_blank" rel="noopener noreferrer">Yahoo Finance ↗</a>
         </footer>
     </main>
-    <script src="../assets/js/news.js?v=2" defer></script>
+    <script src="../assets/js/news.js?v=3" defer></script>
 </body>
 </html>

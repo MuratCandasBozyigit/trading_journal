@@ -20,5 +20,14 @@ class Headlines(unittest.TestCase):
         with patch('news.fetch',return_value=[]), self.assertRaises(SystemExit):
             news.build()
 
+
+class Publishers(unittest.TestCase):
+    def test_utc_conversion_and_origin(self):
+        xml=b'<rss><channel><item><title>Test</title><link>https://www.cnbce.com/test</link><pubDate>Fri, 01 Jan 2027 22:30:00 GMT</pubDate></item></channel></rss>'
+        item,=news.parse(xml,'cnbce')
+        self.assertEqual(item['source'],'CNBC-e')
+        self.assertEqual(item['date'],'2027-01-02T01:30:00+03:00')
+        self.assertFalse(list(news.parse(xml,'fed')))
+
 if __name__=='__main__':
     unittest.main()
