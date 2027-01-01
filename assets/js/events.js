@@ -51,7 +51,7 @@ import {scenario} from './market-impact.js';
     function render(){
         const lang=document.documentElement.lang;
         const tr=lang==='tr', t=(a,b)=>tr?a:b;
-        byId('nav-calendar').textContent=({tr:'Takvim',fr:'Calendrier',de:'Kalender',es:'Calendario'})[lang]||'Calendar';
+        if(byId('nav-calendar'))byId('nav-calendar').textContent=({tr:'Takvim',fr:'Calendrier',de:'Kalender',es:'Calendario'})[lang]||'Calendar';
         const levels={High:t('Yüksek','High'),Medium:t('Orta','Medium'),Low:t('Düşük','Low')};
         const legend=byId('legend');
         legend.replaceChildren();
@@ -72,6 +72,7 @@ import {scenario} from './market-impact.js';
             sim.onchange();
         }
         byId('agenda-title').textContent=t('Ekonomik takvim','Economic calendar');
+        document.title='Tradeolog — '+byId('agenda-title').textContent;
         byId('impact-label').textContent=t('Yüksek etki','High impact');
         high.title=t('Yalnızca kaynakta yüksek etki olarak işaretlenenler','Only events rated high by the source');
         currency.ariaLabel=t('Para birimi','Currency');

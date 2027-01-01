@@ -8,3 +8,5 @@
 - [Pricing](https://tradeolog.com.tr/pages/pricing.html): Plans and product roadmap.
 - [Legal information](https://tradeolog.com.tr/pages/legal.html): Privacy, terms and payment information in Turkish.
 - [Interactive demo](https://tradeolog.com.tr/pages/demo.html): Explore example trades by day and setup. Personal demo entries stay in this browser until removed or site data is cleared.
+- [Market news](https://tradeolog.com.tr/pages/news.html): Search headlines by publisher and topic.
+- [Economic calendar](https://tradeolog.com.tr/pages/calendar.html): Upcoming events in Istanbul time with currency and impact filters.

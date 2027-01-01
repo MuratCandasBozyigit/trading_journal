@@ -570,6 +570,7 @@ let chartProgress = reduceMotion ? 1 : 0;
 
 function applyLanguage(language) {
     const copy = translations[language] || translations.en;
+    copy.navCalendar = ({tr:"Takvim",fr:"Calendrier",de:"Kalender",es:"Calendario"})[language] || "Calendar";
     copy.navNews = ({"tr":"Haberler","en":"News","fr":"Actualités","es":"Noticias","de":"Nachrichten"})[language] || "News";
     document.documentElement.lang = language;
     document.title = document.body.classList.contains("demo-page")
@@ -914,3 +915,13 @@ initCursorGlow();
 startChartAnimation();
 if (packageGrid) refreshPackages();
 if (upcomingFeatureGrid) refreshUpcomingFeatures();
+
+// Keep links shared before the market pages were separated working.
+if (document.body.classList.contains("journal-home")) {
+    const openMarketPage = () => {
+        const target = new Map([["#markets","news"],["#bulletins","news"],["#calendar","calendar"]]).get(location.hash);
+        if (target) location.replace("pages/" + target + ".html");
+    };
+    window.addEventListener("hashchange", openMarketPage);
+    openMarketPage();
+}

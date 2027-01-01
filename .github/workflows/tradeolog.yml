@@ -78,7 +78,7 @@ jobs:
               files += [p for p in Path(folder).rglob('*') if p.is_file() and not any(x.startswith('.') for x in p.parts)]
           full = env.get('FULL') == 'true'
           if not full:
-              files = [Path(p) for p in ('index.html','pages/demo.html','pages/news.html','assets/css/news.css','assets/js/news.js','assets/js/events.js','assets/js/market-impact.js','pages/pricing.html','pages/legal.html','pages/account.html',
+              files = [Path(p) for p in ('index.html','pages/demo.html','pages/news.html','pages/calendar.html','assets/css/news.css','assets/js/news.js','assets/js/events.js','assets/js/market-impact.js','pages/pricing.html','pages/legal.html','pages/account.html',
                   'bozygit/index.html','pages/admin.html','assets/css/account.css','assets/css/admin.css',
                   'assets/js/account.js','assets/js/admin.js','assets/js/checklist.js','assets/js/trade-calculations.js','assets/js/trade-export.js','robots.txt','sitemap.xml','llms.txt',
                   'assets/css/styles.css','assets/css/review.css','assets/js/script.js','assets/js/demo-review.js',
@@ -175,7 +175,7 @@ jobs:
       - name: Verify public pages after static publish
         if: github.event_name != 'schedule' && vars.TRADEOLOG_ENABLED != 'true' && vars.TRADEOLOG_STATIC == 'true'
         run: |
-          for page in '' pages/news.html pages/demo.html pages/account.html bozygit/; do
+          for page in '' pages/news.html pages/calendar.html pages/demo.html pages/account.html bozygit/; do
             curl -fsS --max-time 25 --retry 3 "https://tradeolog.com.tr/$page?release=$GITHUB_SHA" -o "$RUNNER_TEMP/page"
             grep -Fq "build=${GITHUB_SHA:0:12}" "$RUNNER_TEMP/page"
           done

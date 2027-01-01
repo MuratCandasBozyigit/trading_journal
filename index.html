@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="tr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,65 +11,32 @@
     <title>Tradeolog — Trade Journal</title>
     <script>try { const savedCookieTheme = document.cookie.split("; ").find((item) => item.startsWith("ledgerly-theme="))?.split("=")[1]; document.documentElement.dataset.theme = savedCookieTheme || localStorage.getItem("ledgerly-theme") || "dark"; } catch { document.documentElement.dataset.theme = "dark"; }</script>
     <link rel="stylesheet" href="assets/css/styles.css?v=20261120-demo-2">
-    <script src="assets/js/script.js?v=20261121-header-demo" defer></script>
-    <link rel="stylesheet" href="assets/css/news.css?v=3">
-    <script src="assets/js/news.js?v=3" defer></script>
-    <script type="module" src="assets/js/events.js?v=3"></script>
+    <script src="assets/js/script.js?v=20270102" defer></script>
+    <link rel="stylesheet" href="assets/css/news.css?v=4">
 </head>
-<body>
+<body class="journal-home">
     <header class="site-header">
         <a class="brand" href="#home" aria-label="Tradeolog home"><img class="brand-mark" src="assets/images/ledgerly-mark.svg" alt="" width="30" height="30"><span>tradeolog<span class="brand-period">.</span></span></a>
         <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="main-nav"><span></span><span></span></button>
         <nav class="main-nav" id="main-nav" aria-label="Main navigation">
-            <a href="#bulletins" data-i18n="navNews">Haberler</a><a id="nav-calendar" href="#calendar">Takvim</a><a href="#product" data-i18n="navProduct">Product</a><a href="#how-it-works" data-i18n="navHow">How it works</a><a href="#journal" data-i18n="navJournal">Journal</a><a href="pages/demo.html" data-i18n="navDemo">Demo</a><a href="pages/pricing.html" data-i18n="navPricing">Pricing</a>
+            <a href="pages/news.html" data-i18n="navNews">Haberler</a><a data-i18n="navCalendar" href="pages/calendar.html">Takvim</a><a href="#product" data-i18n="navProduct">Product</a><a href="#how-it-works" data-i18n="navHow">How it works</a><a href="#journal" data-i18n="navJournal">Journal</a><a href="pages/demo.html" data-i18n="navDemo">Demo</a><a href="pages/pricing.html" data-i18n="navPricing">Pricing</a>
+            <a class="mobile-account" href="pages/account.html" data-i18n="accountLink">Giriş yap</a>
         </nav>
         <div class="header-actions">
             <label class="language-picker"><span class="sr-only" data-i18n="languageLabel">Choose language</span>
-                <select id="language-select" aria-label="Choose language"><option value="tr">🇹🇷 TR</option><option value="en" selected>🇺🇸 EN</option><option value="fr">🇫🇷 FR</option><option value="es">🇪🇸 ES</option><option value="de">🇩🇪 DE</option></select>
+                <select id="language-select" aria-label="Choose language"><option value="tr" selected>🇹🇷 TR</option><option value="en">🇺🇸 EN</option><option value="fr">🇫🇷 FR</option><option value="es">🇪🇸 ES</option><option value="de">🇩🇪 DE</option></select>
             </label>
             <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark theme" title="Switch theme"><span aria-hidden="true">☾</span></button>
             <a class="header-coffee-btn" href="#support"><span class="coffee-icon" aria-hidden="true">☕</span><span data-i18n="supportHeaderBtn">Bana Destek Çık</span></a>
             <a class="header-cta" href="pages/account.html" data-i18n="accountLink">Sign up / Log in <span aria-hidden="true">↗</span></a>
         </div>
     </header>
+    <nav class="market-links" aria-label="Piyasalar">
+        <a href="pages/news.html"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 4h13v16H5a2 2 0 0 1-2-2V4h1m13 4h4v10a2 2 0 0 1-2 2h-2M7 8h6M7 12h6M7 16h4"/></svg><span data-i18n="navNews">Haberler</span></a>
+        <a href="pages/calendar.html"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 6h18v15H3zM7 3v6m10-6v6M3 11h18M7 16h2m4 0h2"/></svg><span data-i18n="navCalendar">Takvim</span></a>
+    </nav>
 
     <main id="home">
-        <section class="page-shell markets home-markets" id="markets">
-            <div class="bulletins" id="bulletins">
-        <div class="mast">
-            <div><p class="eyebrow"><span class="eyebrow-dot"></span><span id="feed-count">İstanbul · UTC+3</span></p>
-                <h2 id="news-title">Piyasa haberleri</h2></div>
-            <div class="news-actions"><small id="updated"></small><button id="refresh" type="button">↻ Yenile</button></div>
-        </div>
-        <div class="filters">
-            <div id="categories" role="group" aria-labelledby="news-title"></div>
-            <select id="publisher" aria-label="Haber kaynağı"><option value="">Tüm kaynaklar</option></select>
-            <input type="search" id="find-news" aria-label="Haber ara" placeholder="Altın, Fed, Nasdaq…" maxlength="80">
-        </div>
-        <p role="status" id="news-status"></p>
-        <section id="headlines" aria-labelledby="news-title"></section>
-        <button type="button" id="more-news" hidden>Daha fazla</button>
-                <a id="all-news" href="pages/news.html">Tüm haberler ↗</a>
-            </div>
-            <section class="agenda" id="calendar" aria-labelledby="agenda-title">
-                <p class="eyebrow"><span class="eyebrow-dot"></span> İstanbul · UTC+3</p>
-                <h2 id="agenda-title">Ekonomik takvim</h2>
-                <div id="legend"></div>
-                <details class="simulator">
-                    <summary id="sim-title">Etki simülatörü</summary>
-                    <div class="selectors"><select id="sim-event" aria-label="Indicator"></select><select id="sim-currency" aria-label="Currency"></select></div>
-                    <div id="simulation"></div>
-                </details>
-                <div id="periods" role="group" aria-labelledby="agenda-title"></div>
-                <div class="selectors">
-                    <select id="currency-filter" aria-label="Para birimi"></select>
-                    <label><input type="checkbox" id="high-only"><span id="impact-label">Yüksek etki</span></label>
-                </div>
-                <p role="status" id="event-status"></p>
-                <div id="event-list" tabindex="0" aria-labelledby="agenda-title"></div>
-                <a id="source-calendar" target="_blank" rel="noopener noreferrer" href="https://www.forexfactory.com/calendar">Forex Factory ↗</a>
-            </section>
-        </section>
         <section class="hero page-shell">
             <div class="hero-copy reveal">
                 <p class="eyebrow"><span class="eyebrow-dot"></span><span data-i18n="eyebrow">A clearer view of every trade</span></p>
