@@ -8,7 +8,8 @@
         de:['Alle','Devisen','Rohstoffe','Aktien','Wirtschaft','Krypto','Marktnachrichten','Aktualisieren','Mehr anzeigen','Tagebuch','Suchen','Zuletzt geprüft','Nicht verfügbar.','Keine Treffer.','Quellzeiten','Ältere Daten.'],
         es:['Todo','Forex','Materias primas','Bolsa','Economía','Cripto','Noticias de mercado','Actualizar','Ver más','Diario','Buscar','Última consulta','Noticias no disponibles.','Sin resultados.','Hora de origen','Datos anteriores.']
     };
-    let feed, failed=false, limit=12, current='all';
+    const home=!!el('markets'), pageSize=home?5:12;
+    let feed, failed=false, limit=pageSize, current='all';
     const input=el('find-news'), more=el('more-news'), reload=el('refresh');
     const normalize=text=>text.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('ı','i');
     const add=(parent,tag,text)=>{
@@ -19,18 +20,19 @@
     };
     function draw(){
         const lang=document.documentElement.lang, t=labels[lang]||labels.tr;
-        document.title='Tradeolog — '+t[6];
+        if(!home)document.title='Tradeolog — '+t[6];
         el('news-title').textContent=t[6];
         reload.textContent='↻ '+t[7];
         more.textContent=t[8];
-        el('to-demo').textContent='← '+t[9];
+        if(home)el('all-news').textContent=t[0]+' · '+t[6]+' ↗';
+        else el('to-demo').textContent='← '+t[9];
         input.setAttribute('aria-label',t[10]);
         const group=el('categories');
         categories.forEach((key,i)=>{
             const btn=group.children[i]||add(group,'button','');
             btn.textContent=t[i];
             btn.setAttribute('aria-pressed',String(key===current));
-            btn.onclick=()=>{ current=key; limit=12; draw(); };
+            btn.onclick=()=>{ current=key; limit=pageSize; draw(); };
         });
         const status=el('news-status');
         status.textContent=failed?t[12]:reload.disabled?'…':'';
@@ -77,8 +79,8 @@
         finally{reload.disabled=false;draw();}
     }
     reload.onclick=refresh;
-    input.oninput=()=>{limit=12;draw();};
-    more.onclick=()=>{limit+=12;draw();};
+    input.oninput=()=>{limit=pageSize;draw();};
+    more.onclick=()=>{limit+=pageSize;draw();};
     new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
     draw();refresh();
     setInterval(()=>{if(!document.hidden)refresh();},300000);

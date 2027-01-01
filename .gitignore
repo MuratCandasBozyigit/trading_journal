@@ -7,3 +7,4 @@ backend/data/*.sqlite-wal
 .DS_Store
 /node_modules/
 /news.json
+/events.json

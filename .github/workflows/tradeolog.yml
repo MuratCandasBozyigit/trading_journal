@@ -21,7 +21,10 @@ jobs:
           persist-credentials: false
       - name: Refresh market headlines
         run: python3 scripts/news.py
-        continue-on-error: ${{ github.event_name != 'schedule' }}
+        continue-on-error: true
+      - name: Refresh economic calendar
+        run: python3 scripts/events.py
+        continue-on-error: true
       - uses: actions/setup-node@v4
         if: github.event_name != 'schedule'
         with:
@@ -30,6 +33,8 @@ jobs:
         if: github.event_name != 'schedule'
         run: |
           npm ci --ignore-scripts
+          python3 -B -m unittest discover -s scripts
+          node --check assets/js/events.js
           node --check backend/server.mjs
           if compgen -G 'test/*.js' > /dev/null; then node --test test/*.js; fi
       - name: Check deployment switch
@@ -73,7 +78,7 @@ jobs:
               files += [p for p in Path(folder).rglob('*') if p.is_file() and not any(x.startswith('.') for x in p.parts)]
           full = env.get('FULL') == 'true'
           if not full:
-              files = [Path(p) for p in ('index.html','pages/demo.html','pages/news.html','assets/css/news.css','assets/js/news.js','pages/pricing.html','pages/legal.html','pages/account.html',
+              files = [Path(p) for p in ('index.html','pages/demo.html','pages/news.html','assets/css/news.css','assets/js/news.js','assets/js/events.js','assets/js/market-impact.js','pages/pricing.html','pages/legal.html','pages/account.html',
                   'bozygit/index.html','pages/admin.html','assets/css/account.css','assets/css/admin.css',
                   'assets/js/account.js','assets/js/admin.js','assets/js/checklist.js','assets/js/trade-calculations.js','assets/js/trade-export.js','robots.txt','sitemap.xml','llms.txt',
                   'assets/css/styles.css','assets/css/review.css','assets/js/script.js','assets/js/demo-review.js',
@@ -134,7 +139,11 @@ jobs:
                           ftp.cwd(part)
               if Path('news.json').is_file():
                   ftp.storbinary('STOR news.json',io.BytesIO(Path('news.json').read_bytes()))
+              if Path('events.json').is_file():
+                  ftp.storbinary('STOR events.json',io.BytesIO(Path('events.json').read_bytes()))
               if env['GITHUB_EVENT_NAME']=='schedule':
+                  if not all(Path(f).is_file() for f in ('events.json','news.json')):
+                      raise RuntimeError('Missing feed. Last published version retained.')
                   raise SystemExit(0)
               # Stage isolated runtime without starting IIS or overwriting server data.
               runtime = Path('App_Data/tradeolog')
@@ -169,6 +178,13 @@ jobs:
           for page in '' pages/news.html pages/demo.html pages/account.html bozygit/; do
             curl -fsS --max-time 25 --retry 3 "https://tradeolog.com.tr/$page?release=$GITHUB_SHA" -o "$RUNNER_TEMP/page"
             grep -Fq "build=${GITHUB_SHA:0:12}" "$RUNNER_TEMP/page"
+          done
+          for file in events.json news.json; do
+            curl -fsS --max-time 25 --retry 3 "https://tradeolog.com.tr/$file?release=$GITHUB_SHA" | jq -e '.items | length > 0'
+          done
+          for file in assets/journal-public/js/events.js assets/journal-public/js/market-impact.js; do
+            curl -fsS --max-time 25 --retry 3 "https://tradeolog.com.tr/$file?release=$GITHUB_SHA" -o "$RUNNER_TEMP/script"
+            cmp "assets/js/${file##*/}" "$RUNNER_TEMP/script"
           done
           for file in robots.txt llms.txt sitemap.xml; do
             curl -fsS --max-time 25 --retry 3 "https://tradeolog.com.tr/$file" -o "$RUNNER_TEMP/current"
