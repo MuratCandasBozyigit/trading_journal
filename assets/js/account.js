@@ -1071,6 +1071,7 @@ Object.assign(accountTranslations.de, {
 // Universal Language Controller
 function applyAccountLanguage(lang) {
     const dict = accountTranslations[lang] || accountTranslations.tr;
+    dict.navNews = ({"tr":"Haberler","en":"News","fr":"Actualités","es":"Noticias","de":"Nachrichten"})[lang] || "News";
     document.documentElement.lang = lang;
     localStorage.setItem("ledgerly-language", lang);
     document.cookie = `ledgerly-language=${lang}; Path=/; Max-Age=31536000; SameSite=Lax`;

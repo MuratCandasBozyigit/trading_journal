@@ -570,6 +570,7 @@ let chartProgress = reduceMotion ? 1 : 0;
 
 function applyLanguage(language) {
     const copy = translations[language] || translations.en;
+    copy.navNews = ({"tr":"Haberler","en":"News","fr":"Actualités","es":"Noticias","de":"Nachrichten"})[language] || "News";
     document.documentElement.lang = language;
     document.title = document.body.classList.contains("demo-page")
         ? copy.demoPageTitle || copy.pageTitle

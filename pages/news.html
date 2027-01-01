@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f7f7f2">
+    <meta name="description" content="Döviz, altın, borsa, ekonomi ve kripto haberlerini Tradeolog’da takip et.">
+    <link rel="icon" href="../assets/images/ledgerly-mark.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="../assets/images/ledgerly-mark.svg">
+    <link rel="canonical" href="https://tradeolog.com.tr/pages/news.html">
+    <title>Tradeolog — Piyasa haberleri</title>
+    <script>try { const savedCookieTheme = document.cookie.split("; ").find((item) => item.startsWith("ledgerly-theme="))?.split("=")[1]; document.documentElement.dataset.theme = savedCookieTheme || localStorage.getItem("ledgerly-theme") || "dark"; } catch { document.documentElement.dataset.theme = "dark"; }</script>
+    <link rel="stylesheet" href="../assets/css/styles.css?v=20261120-demo">
+    <script src="../assets/js/script.js?v=20261121-header-demo" defer></script>
+<link rel="stylesheet" href="../assets/css/news.css?v=1">
+</head>
+<body class="news-page">
+    <header class="site-header">
+        <a class="brand" href="../index.html" aria-label="Tradeolog home"><img class="brand-mark" src="../assets/images/ledgerly-mark.svg" alt="" width="30" height="30"><span>tradeolog<span class="brand-period">.</span></span></a>
+        <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="main-nav"><span></span><span></span></button>
+        <nav class="main-nav" id="main-nav" aria-label="Main navigation">
+            <a href="../index.html#product" data-i18n="navProduct">Product</a>
+            <a href="../index.html#how-it-works" data-i18n="navHow">How it works</a>
+            <a href="../index.html#journal" data-i18n="navJournal">Journal</a>
+        <a href="news.html" aria-current="page" data-i18n="navNews">Haberler</a></nav>
+        <div class="header-actions">
+            <label class="language-picker"><span class="sr-only" data-i18n="languageLabel">Choose language</span>
+                <select id="language-select" aria-label="Choose language"><option value="tr" selected>🇹🇷 TR</option><option value="en">🇺🇸 EN</option><option value="fr">🇫🇷 FR</option><option value="es">🇪🇸 ES</option><option value="de">🇩🇪 DE</option></select>
+            </label>
+            <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark theme" title="Switch theme"><span aria-hidden="true">☾</span></button>
+            <a class="header-cta" href="account.html" data-i18n="accountLink">Sign up / Log in <span aria-hidden="true">↗</span></a>
+        </div>
+    </header>
+
+    <main class="page-shell markets">
+        <div class="mast">
+            <div><p class="eyebrow"><span class="eyebrow-dot"></span>Investing.com · TR</p>
+                <h1 id="news-title">Piyasa haberleri</h1></div>
+            <div class="news-actions"><small id="updated"></small><button id="refresh" type="button">↻ Yenile</button></div>
+        </div>
+        <div class="filters">
+            <div id="categories" role="group" aria-labelledby="news-title"></div>
+            <input type="search" id="find-news" aria-label="Haber ara" placeholder="Altın, Fed, Nasdaq…" maxlength="80">
+        </div>
+        <p role="status" id="news-status"></p>
+        <section id="headlines" aria-labelledby="news-title"></section>
+        <button type="button" id="more-news" hidden>Daha fazla</button>
+        <footer><a href="demo.html" id="to-demo">← Günlük</a>
+            <a href="https://tr.investing.com/news/" target="_blank" rel="noopener noreferrer">Investing.com ↗</a>
+            <a href="https://finance.yahoo.com/news/" target="_blank" rel="noopener noreferrer">Yahoo Finance ↗</a>
+        </footer>
+    </main>
+    <script src="../assets/js/news.js?v=1" defer></script>
+</body>
+</html>

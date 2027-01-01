@@ -2,11 +2,13 @@ name: Tradeolog Plesk
 on:
   push:
     branches: [main, master]
+  schedule:
+    - cron: '17,47 * * * *'
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: tradeolog-production
+  group: tradeolog-${{ github.event_name == 'schedule' && 'news' || 'production' }}
   cancel-in-progress: false
 jobs:
   publish:
@@ -17,10 +19,15 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Refresh market headlines
+        run: python3 scripts/news.py
+        continue-on-error: ${{ github.event_name != 'schedule' }}
       - uses: actions/setup-node@v4
+        if: github.event_name != 'schedule'
         with:
           node-version: '22'
       - name: Validate and test
+        if: github.event_name != 'schedule'
         run: |
           npm ci --ignore-scripts
           node --check backend/server.mjs
@@ -28,7 +35,7 @@ jobs:
       - name: Check deployment switch
         run: echo "Static publishing uses TRADEOLOG_STATIC. Full publishing requires TRADEOLOG_ENABLED and a healthy backend."
       - name: Verify active Tradeolog backend before uploading
-        if: vars.TRADEOLOG_ENABLED == 'true'
+        if: github.event_name != 'schedule' && vars.TRADEOLOG_ENABLED == 'true'
         run: |
           curl -fsS --max-time 15 --retry 2 https://tradeolog.com.tr/api/health -o "$RUNNER_TEMP/health.json"
           jq -e '.status == "ok" and .storage == "sqlserver"' "$RUNNER_TEMP/health.json"
@@ -66,7 +73,7 @@ jobs:
               files += [p for p in Path(folder).rglob('*') if p.is_file() and not any(x.startswith('.') for x in p.parts)]
           full = env.get('FULL') == 'true'
           if not full:
-              files = [Path(p) for p in ('index.html','pages/demo.html','pages/pricing.html','pages/legal.html','pages/account.html',
+              files = [Path(p) for p in ('index.html','pages/demo.html','pages/news.html','assets/css/news.css','assets/js/news.js','pages/pricing.html','pages/legal.html','pages/account.html',
                   'bozygit/index.html','pages/admin.html','assets/css/account.css','assets/css/admin.css',
                   'assets/js/account.js','assets/js/admin.js','assets/js/checklist.js','assets/js/trade-calculations.js','assets/js/trade-export.js','robots.txt','sitemap.xml','llms.txt',
                   'assets/css/styles.css','assets/css/review.css','assets/js/script.js','assets/js/demo-review.js',
@@ -125,6 +132,10 @@ jobs:
                       except ftplib.error_perm:
                           ftp.mkd(part)
                           ftp.cwd(part)
+              if Path('news.json').is_file():
+                  ftp.storbinary('STOR news.json',io.BytesIO(Path('news.json').read_bytes()))
+              if env['GITHUB_EVENT_NAME']=='schedule':
+                  raise SystemExit(0)
               # Stage isolated runtime without starting IIS or overwriting server data.
               runtime = Path('App_Data/tradeolog')
               for name in ['package.json','package-lock.json','backend/login-security.mjs',
@@ -153,9 +164,9 @@ jobs:
               print('Uploaded',len(files),'files')
 
       - name: Verify public pages after static publish
-        if: vars.TRADEOLOG_ENABLED != 'true' && vars.TRADEOLOG_STATIC == 'true'
+        if: github.event_name != 'schedule' && vars.TRADEOLOG_ENABLED != 'true' && vars.TRADEOLOG_STATIC == 'true'
         run: |
-          for page in '' pages/demo.html pages/account.html bozygit/; do
+          for page in '' pages/news.html pages/demo.html pages/account.html bozygit/; do
             curl -fsS --max-time 25 --retry 3 "https://tradeolog.com.tr/$page?release=$GITHUB_SHA" -o "$RUNNER_TEMP/page"
             grep -Fq "build=${GITHUB_SHA:0:12}" "$RUNNER_TEMP/page"
           done
@@ -164,7 +175,7 @@ jobs:
             cmp "$file" "$RUNNER_TEMP/current"
           done
       - name: Check public site and API
-        if: vars.TRADEOLOG_ENABLED == 'true'
+        if: github.event_name != 'schedule' && vars.TRADEOLOG_ENABLED == 'true'
         run: |
           curl -fsS --max-time 20 --retry 4 --retry-all-errors https://tradeolog.com.tr/ -o /dev/null
           for attempt in {1..18}; do

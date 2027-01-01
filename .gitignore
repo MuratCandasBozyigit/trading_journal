@@ -6,3 +6,4 @@ backend/data/*.sqlite-shm
 backend/data/*.sqlite-wal
 .DS_Store
 /node_modules/
+/news.json
