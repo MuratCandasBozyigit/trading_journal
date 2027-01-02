@@ -61,13 +61,17 @@ async function check() {
             const tables=await pool.request().query("SELECT SCHEMA_NAME(schema_id) AS ownerName, name FROM sys.tables WHERE is_ms_shipped=0");
             console.log('SQL connected');
             stage='encryption key';
+            const reset=process.argv[2]==='--reset-tradeolog-test-accounts';
+            if(reset && (env.APP_ENCRYPTION_KEY || existsSync(key) || process.exitCode)){
+                throw Error('Reset blocked');
+            }
             if(!env.APP_ENCRYPTION_KEY){
                 const known=['users','trades','password_reset_tokens','trusted_devices','trade_attachments','schema_metadata'];
-                let occupied=false;
+                let occupied=false, unknown=false;
                 for (const {ownerName,name} of tables.recordset) {
                     if(ownerName!=='dbo'||!known.includes(name)){
                         console.log('Unrecognized database schema');
-                        occupied=true;
+                        unknown=true;
                         continue;
                     }
                     const rows=await pool.request().query('SELECT TOP (1) 1 AS present FROM dbo.['+name+']');
@@ -79,7 +83,27 @@ async function check() {
                 const legacy=['ledgerly.sqlite','private-users.enc.json'].some(f=>
                     ['backend/data','App_Data/tradeolog/backend/data'].some(dir=>existsSync(resolve(root,dir,f))));
                 if(legacy) console.log('Legacy data file present');
-                if(occupied || legacy) {
+                if(reset && !unknown && !legacy && tables.recordset.length===known.length){
+                    stage='test account reset';
+                    // Keep migration markers to prevent old accounts being imported again.
+                    await pool.request().query(`
+                        SET XACT_ABORT ON;
+                        BEGIN TRANSACTION;
+                        IF COL_LENGTH('dbo.users','wrapped_dek') IS NULL OR COL_LENGTH('dbo.users','email_index') IS NULL
+                            THROW 51000, 'Unexpected application schema', 1;
+                        DELETE FROM dbo.users WITH (TABLOCKX);
+                        IF EXISTS (SELECT 1 FROM dbo.users) OR EXISTS (SELECT 1 FROM dbo.trades)
+                           OR EXISTS (SELECT 1 FROM dbo.trade_attachments)
+                           OR EXISTS (SELECT 1 FROM dbo.trusted_devices)
+                           OR EXISTS (SELECT 1 FROM dbo.password_reset_tokens)
+                            THROW 51001, 'Account cleanup incomplete', 1;
+                        COMMIT TRANSACTION;
+                    `);
+                    console.log('Test accounts and dependent records cleared');
+                    occupied=false;
+                    stage='encryption key';
+                }
+                if(occupied || legacy || unknown) {
                     throw Error('Original key required');
                 }
                 writeFileSync(key,randomBytes(32).toString('base64'),{flag:'wx',mode:0o600});
