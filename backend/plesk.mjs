@@ -58,11 +58,28 @@ async function check() {
             options:{instanceName:env.MSSQL_INSTANCE,encrypt:true,trustServerCertificate:env.MSSQL_TRUST_SERVER_CERTIFICATE==='true'}
         }).connect();
         try {
-            const tables=await pool.request().query("SELECT COUNT(*) AS n FROM sys.tables WHERE is_ms_shipped=0");
+            const tables=await pool.request().query("SELECT SCHEMA_NAME(schema_id) AS ownerName, name FROM sys.tables WHERE is_ms_shipped=0");
             console.log('SQL connected');
             stage='encryption key';
             if(!env.APP_ENCRYPTION_KEY){
-                if(tables.recordset[0].n!==0 || ['ledgerly.sqlite','private-users.enc.json'].some(f=>existsSync(resolve(root,'backend/data',f)))) {
+                const known=['users','trades','password_reset_tokens','trusted_devices','trade_attachments','schema_metadata'];
+                let occupied=false;
+                for (const {ownerName,name} of tables.recordset) {
+                    if(ownerName!=='dbo'||!known.includes(name)){
+                        console.log('Unrecognized database schema');
+                        occupied=true;
+                        continue;
+                    }
+                    const rows=await pool.request().query('SELECT TOP (1) 1 AS present FROM dbo.['+name+']');
+                    if(rows.recordset.length){
+                        console.log('Nonempty table:',name);
+                        occupied=true;
+                    }
+                }
+                const legacy=['ledgerly.sqlite','private-users.enc.json'].some(f=>
+                    ['backend/data','App_Data/tradeolog/backend/data'].some(dir=>existsSync(resolve(root,dir,f))));
+                if(legacy) console.log('Legacy data file present');
+                if(occupied || legacy) {
                     throw Error('Original key required');
                 }
                 writeFileSync(key,randomBytes(32).toString('base64'),{flag:'wx',mode:0o600});
