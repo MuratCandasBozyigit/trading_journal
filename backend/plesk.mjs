@@ -11,6 +11,10 @@ const key = resolve(root, '../tradeolog-private.key');
 function configure() {
     process.loadEnvFile(config);
     const env = process.env;
+    // Tradeolog Plesk SQL uses a self-signed certificate. Keep TLS mandatory.
+    // Remove this exception when the provider installs a trusted certificate.
+    env.MSSQL_ENCRYPT = 'true';
+    env.MSSQL_TRUST_SERVER_CERTIFICATE = 'true';
     for (const name of ['MSSQL_DATABASE','MSSQL_USER','MSSQL_PASSWORD','SMTP_USER','SMTP_PASSWORD','SMTP_HOST']) {
         if (!env[name]?.trim()) throw new Error('Missing settings');
     }
