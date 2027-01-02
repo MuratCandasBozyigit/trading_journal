@@ -84,6 +84,8 @@ jobs:
                   'assets/css/styles.css','assets/css/review.css','assets/js/script.js','assets/js/demo-review.js',
                   'assets/js/review.js','assets/images/ledgerly-mark.svg','assets/fonts/DM-Sans-Variable.ttf',
                   'assets/fonts/Manrope-Variable.ttf')]
+          if not full:
+              files.extend(Path(p) for p in ['pages/islem-gunlugu.html', 'pages/trading-journal-template.html', 'pages/trade-performans-analizi.html', 'assets/css/guides.css'])
           files.append(Path("googlec90a80d44a4044cd.html"))
           for p in files:
               if not p.is_file() or p.resolve()!=p.absolute() or any(c in str(p) for c in '\r\n'):
@@ -176,7 +178,7 @@ jobs:
       - name: Verify public pages after static publish
         if: github.event_name != 'schedule' && vars.TRADEOLOG_ENABLED != 'true' && vars.TRADEOLOG_STATIC == 'true'
         run: |
-          for page in '' pages/news.html pages/calendar.html pages/demo.html pages/account.html bozygit/; do
+          for page in '' pages/islem-gunlugu.html pages/trading-journal-template.html pages/trade-performans-analizi.html pages/news.html pages/calendar.html pages/demo.html pages/account.html bozygit/; do
             curl -fsS --max-time 25 --retry 3 "https://tradeolog.com.tr/$page?release=$GITHUB_SHA" -o "$RUNNER_TEMP/page"
             grep -Fq "build=${GITHUB_SHA:0:12}" "$RUNNER_TEMP/page"
           done
@@ -188,7 +190,7 @@ jobs:
             curl -fsS --max-time 25 --retry 3 "https://tradeolog.com.tr/$file?release=$GITHUB_SHA" -o "$RUNNER_TEMP/script"
             cmp "assets/js/${file##*/}" "$RUNNER_TEMP/script"
           done
-          for file in robots.txt llms.txt sitemap.xml; do
+          for file in robots.txt llms.txt sitemap.xml googlec90a80d44a4044cd.html; do
             curl -fsS --max-time 25 --retry 3 "https://tradeolog.com.tr/$file" -o "$RUNNER_TEMP/current"
             cmp "$file" "$RUNNER_TEMP/current"
           done

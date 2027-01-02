@@ -43,7 +43,7 @@
     };
     function draw(){
         const lang=document.documentElement.lang, t=labels[lang]||labels.tr;
-        if(!home)document.title='Tradeolog — '+t[6];
+        if(!home)document.title=lang==='tr'?'Finans ve Piyasa Haberleri | Forex, Borsa, Kripto – Tradeolog':t[6]+' | Tradeolog';
         el('news-title').textContent=t[6];
         reload.textContent='↻ '+t[7];
         more.textContent=t[8];

@@ -1,6 +1,8 @@
 # Tradeolog
 
-> Tradeolog is a trading journal hosted at tradeolog.com.tr. Traders can record decisions, review setups and track performance. The dashboard on the home page shows illustrative data.
+> Tradeolog is a trading journal hosted at tradeolog.com.tr. Traders can record decisions, review setups and track performance. The demo shows illustrative data. Public guides include worked examples in Turkish and English.
+
+Sitemap: https://tradeolog.com.tr/sitemap.xml
 
 ## Public pages
 
@@ -10,3 +12,6 @@
 - [Interactive demo](https://tradeolog.com.tr/pages/demo.html): Explore example trades by day and setup. Personal demo entries stay in this browser until removed or site data is cleared.
 - [Market news](https://tradeolog.com.tr/pages/news.html): Search headlines by publisher and topic.
 - [Economic calendar](https://tradeolog.com.tr/pages/calendar.html): Upcoming events in Istanbul time with currency and impact filters.
+- [İşlem günlüğü nasıl tutulur? Örnek trade günlüğü](https://tradeolog.com.tr/pages/islem-gunlugu.html): Forex ve borsa işlemlerini giriş gerekçesi, çıkış notu, seans ve ekran görüntüsüyle kaydet. Örnek bir EUR/USD kaydını adım adım incele.
+- [Trading journal template with a sample trade](https://tradeolog.com.tr/pages/trading-journal-template.html): Print a trading journal template for forex, stocks or crypto. Compare a completed trade log with your plan and use the weekly review prompts.
+- [Trade performans analizi: kazanma oranı ve R hesabı](https://tradeolog.com.tr/pages/trade-performans-analizi.html): İşlem geçmişinden win rate, net kâr zarar, R katsayısı ve profit factor nasıl hesaplanır? Beş işlemle haftalık performans analizi örneği.

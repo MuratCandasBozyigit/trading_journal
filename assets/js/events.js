@@ -72,7 +72,7 @@ import {scenario} from './market-impact.js';
             sim.onchange();
         }
         byId('agenda-title').textContent=t('Ekonomik takvim','Economic calendar');
-        document.title='Tradeolog — '+byId('agenda-title').textContent;
+        document.title=tr?'Ekonomik Takvim | İstanbul Saatiyle Forex Verileri – Tradeolog':'Economic Calendar | Tradeolog';
         byId('impact-label').textContent=t('Yüksek etki','High impact');
         high.title=t('Yalnızca kaynakta yüksek etki olarak işaretlenenler','Only events rated high by the source');
         currency.ariaLabel=t('Para birimi','Currency');

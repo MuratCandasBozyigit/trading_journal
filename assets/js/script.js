@@ -1,6 +1,6 @@
 const translations = {
     tr: {
-        pageTitle: "Tradeolog — Trade Günlüğü", navProduct: "Ürün", navHow: "Nasıl çalışır", navJournal: "Günlük", navCta: "Günlüğü keşfet", languageLabel: "Dil seç", eyebrow: "Her işlemin daha net bir görünümü", heroTitle: 'Planla işlem yap.<br><span>Her hamleden öğren.</span>', heroDescription: "Kararlarını kaydetmek, örüntüleri fark etmek ve daha tutarlı bir süreç oluşturmak için trading günlüğün.", heroCta: "Günlüğü keşfet", watchDemo: "Nasıl çalıştığını gör", heroProof: "Tahminlere değil, sürece odaklan.",
+        pageTitle: "Trading Journal | Türkçe Trade ve İşlem Günlüğü – Tradeolog", navProduct: "Ürün", navHow: "Nasıl çalışır", navJournal: "Günlük", navCta: "Günlüğü keşfet", languageLabel: "Dil seç", eyebrow: "Tradeolog · Trading Journal", heroTitle: 'İşlem günlüğün.<br><span>Her işlemden öğren.</span>', heroDescription: "Forex, kripto ve borsa işlemlerini gün gün incele. Giriş ve çıkış notlarını, grafiklerini ve strateji kontrol listeni Tradeolog işlem günlüğünde bir araya getir.", heroCta: "Günlüğü keşfet", watchDemo: "Nasıl çalıştığını gör", heroProof: "Tahminlere değil, sürece odaklan.",
         dashboardWorkspace: "ÇALIŞMA ALANI", dashboardOverview: "GENEL BAKIŞ", dashboardTitle: 'Günaydın, Alex <span aria-hidden="true">✳</span>', dashboardDate: "1 Eki – 31 Eki", statNet: "Net K/Z", statWinRate: "Kazanma oranı", statAvgR: "Ortalama R", vsLastMonth: "geçen aya göre", tradesLogged: "işlem kaydedildi", chartTitle: "Performans", chartSubtitle: "Kümülatif hesap büyümesi", chartLabel: "Seçilen dönem için yükselen performans grafiği", recentTitle: "Son işlemler", viewAll: "Tümünü gör ↗", tableMarket: "PİYASA", tableSide: "YÖN", tableResult: "SONUÇ", tableDate: "TARİH", long: "Long", short: "Short", floatingNote: "Bu ayki ilerleme",
         tickerOne: "HER KARARI KAYDET", tickerTwo: "AVANTAJINI KEŞFET", tickerThree: "TUTARLILIK OLUŞTUR", tickerFour: "NETLİKLE DEĞERLENDİR", storyEyebrow: "Daha iyi bir işlem alışkanlığı", storyTitle: 'En iyi avantaj,<br><span>kendini tanımaktır.</span>', storyDescription: "Piyasalar hızlı hareket eder. Günlüğün yavaşlamana, her işlemin arkasındaki düşünceyi kaydetmene ve deneyimini tekrarlanabilir bir sürece dönüştürmene yardımcı olur.", storyLink: "Her işlemi anlamlı kıl", featureOneTitle: "Nedenini kaydet", featureOneText: "Fikirlerin tazeyken işlem planını, tezini ve ruh halini not et.", featureTwoTitle: "Örüntüleri gör", featureTwoText: "Sonuçlarını stratejiye, piyasaya ve işlem alışkanlıklarına göre incele.", featureThreeTitle: "Tutarlılık oluştur", featureThreeText: "İşlem sonrası değerlendirmeyi rutine katmak için hatırlatmalardan yararlan.",
         closingEyebrow: "Bir sonraki işlemin burada başlar", closingTitle: 'Düşünmek için<br><span>kendine alan aç.</span>', closingText: "İşlem kararlarını anlamanın daha sakin ve net yolu tek bir kayıtla başlar.", closingCta: "Erken Rrişim Al", footerNote: "İşlemin arkasındaki emek için bir günlük.", menuOpen: "Menüyü aç", menuClose: "Menüyü kapat", dateLocale: "tr-TR"
@@ -160,7 +160,7 @@ Object.assign(translations.de, {
     translations.de.accountLink = "Registrieren / Anmelden";
 translations.tr.adminLogout = "Oturumu kapat";
 Object.assign(translations.tr, { packageStarter: "Başlangıç", packageStarterDescription: "Disiplinli bir rutine ilk adım.", packageStarterFeature1: "Sınırsız işlem günlüğü", packageStarterFeature2: "Aylık performans grafiği", packageStarterFeature3: "Etiketler ve işlem notları", packageTraderDescription: "Daha derin analiz ve düzenli değerlendirme.", packageTraderFeature1: "Gelişmiş performans analizi", packageTraderFeature2: "Strateji ve piyasa etiketleri", packageTraderFeature3: "İşlem sonrası hatırlatmalar", packageDesk: "Desk", packageDeskDescription: "Birden fazla piyasa için kapsamlı çalışma alanı.", packageDeskFeature1: "Çoklu piyasa panosu", packageDeskFeature2: "VİOP ve spot piyasa alanları", packageDeskFeature3: "Öncelikli gelişmiş raporlar" });
-translations.tr.pricingPageTitle = "Tradeolog — Fiyatlandırma";
+translations.tr.pricingPageTitle = "Tradeolog İşlem Günlüğü | Paketler ve Fiyatlar";
 translations.tr.pricingFeature4 = "AES-256-GCM ile şifreli veri saklama";
 translations.en.adminLogout = "Sign out";
 Object.assign(translations.en, { packageStarter: "Starter", packageStarterDescription: "Your first step toward a more deliberate routine.", packageStarterFeature1: "Unlimited journal entries", packageStarterFeature2: "Monthly performance chart", packageStarterFeature3: "Trade tags and notes", packageTraderDescription: "Deeper analysis and a more considered review.", packageTraderFeature1: "Advanced performance analysis", packageTraderFeature2: "Strategy and market tags", packageTraderFeature3: "Post-trade reminders", packageDesk: "Desk", packageDeskDescription: "A broader workspace across multiple markets.", packageDeskFeature1: "Multi-market dashboard", packageDeskFeature2: "VIOP and spot-market workspaces", packageDeskFeature3: "Priority advanced reports" });
@@ -195,7 +195,7 @@ Object.assign(translations.es, { paymentPendingTitle: "Esperando la confirmació
 Object.assign(translations.de, { paymentPendingTitle: "Warte auf Zahlungsbestätigung", paymentPendingText: "Wir warten auf die verifizierte Benachrichtigung von PayTR. Du kannst diese Seite später erneut aufrufen.", paymentSuccessTitle: "Vielen Dank für deine Unterstützung", paymentSuccessText: "PayTR hat die Zahlung bestätigt.", paymentFailedTitle: "Zahlung nicht abgeschlossen", paymentFailedText: "PayTR hat die Zahlung nicht bestätigt. Du kannst es über die Tarifseite erneut versuchen." });
 
 Object.assign(translations.tr, {
-    demoPageTitle: "Tradeolog — Etkileşimli Demo",
+    demoPageTitle: "Trading Journal Demo | Örnek İşlem Günlüğü – Tradeolog",
     navDemo: "Demo",
     demoCta: "Demoyu Gör",
     dashboardTitle: 'Günaydın, Murat <span aria-hidden="true">✳</span>',
@@ -570,6 +570,7 @@ let chartProgress = reduceMotion ? 1 : 0;
 
 function applyLanguage(language) {
     const copy = translations[language] || translations.en;
+    copy.guideTitle = ({tr:"İşlem günlüğü rehberleri",fr:"Guides du journal de trading",de:"Trading-Tagebuch Leitfäden",es:"Guías del diario de trading"})[language] || "Trading journal guides";
     copy.navCalendar = ({tr:"Takvim",fr:"Calendrier",de:"Kalender",es:"Calendario"})[language] || "Calendar";
     copy.navNews = ({"tr":"Haberler","en":"News","fr":"Actualités","es":"Noticias","de":"Nachrichten"})[language] || "News";
     document.documentElement.lang = language;
