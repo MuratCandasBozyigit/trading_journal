@@ -2249,6 +2249,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     retry.onclick=checkService;
     checkService();
+    if (location.hash === "#register") showAuthTab("register");
     const resetToken = new URLSearchParams(location.hash.slice(1)).get("reset");
     if (resetToken) {
         document.querySelector("#reset-token").value = resetToken;

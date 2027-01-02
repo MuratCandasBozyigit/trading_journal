@@ -32,13 +32,18 @@
     }
   ]
 }</script>
+    <link rel="stylesheet" href="assets/css/landing.css?v=1">
+    <script defer src="assets/js/landing.js?v=1"></script>
 </head>
 <body class="journal-home">
     <header class="site-header">
         <a class="brand" href="#home" aria-label="Tradeolog home"><img class="brand-mark" src="assets/images/ledgerly-mark.svg" alt="" width="30" height="30"><span>tradeolog<span class="brand-period">.</span></span></a>
         <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="main-nav"><span></span><span></span></button>
         <nav class="main-nav" id="main-nav" aria-label="Main navigation">
-            <a href="pages/news.html" data-i18n="navNews">Haberler</a><a data-i18n="navCalendar" href="pages/calendar.html">Takvim</a><a href="#product" data-i18n="navProduct">Product</a><a href="#how-it-works" data-i18n="navHow">How it works</a><a href="#journal" data-i18n="navJournal">Journal</a><a href="pages/demo.html" data-i18n="navDemo">Demo</a><a href="pages/pricing.html" data-i18n="navPricing">Pricing</a>
+            <a href="#product" data-i18n="navDemo">Demo</a>
+            <details><summary><span data-en="Markets">Piyasalar</span></summary><div><a href="#forex">Forex</a><a href="#crypto"><span data-en="Crypto">Kripto</span></a><a href="#futures"><span data-en="Futures">Vadeli işlemler</span></a><a href="#prop">Prop firm</a></div></details>
+            <details><summary><span data-en="Tools">Araçlar</span></summary><div><a href="#tools"><span data-en="Risk and position size">Risk ve pozisyon hesabı</span></a><a href="#sessions"><span data-en="Market clocks">Dünya saatleri</span></a><a href="pages/calendar.html"><span data-en="Economic calendar">Ekonomik takvim</span></a><a href="pages/news.html" data-i18n="navNews">Haberler</a></div></details>
+            <a href="#how-it-works"><span data-en="Features">Özellikler</span></a><a href="pages/pricing.html" data-i18n="navPricing">Pricing</a><a href="#guides"><span data-en="Guides">Rehberler</span></a><a href="#faq"><span data-en="FAQ">SSS</span></a>
             <a class="mobile-account" href="pages/account.html" data-i18n="accountLink">Giriş yap</a>
         </nav>
         <div class="header-actions">
@@ -46,8 +51,8 @@
                 <select id="language-select" aria-label="Choose language"><option value="tr" selected>🇹🇷 TR</option><option value="en">🇺🇸 EN</option><option value="fr">🇫🇷 FR</option><option value="es">🇪🇸 ES</option><option value="de">🇩🇪 DE</option></select>
             </label>
             <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark theme" title="Switch theme"><span aria-hidden="true">☾</span></button>
-            <a class="header-coffee-btn" href="#support"><span class="coffee-icon" aria-hidden="true">☕</span><span data-i18n="supportHeaderBtn">Bana Destek Çık</span></a>
-            <a class="header-cta" href="pages/account.html" data-i18n="accountLink">Sign up / Log in <span aria-hidden="true">↗</span></a>
+            <a class="signin" href="pages/account.html"><span data-en="Log in">Giriş yap</span></a>
+            <a class="action" href="pages/account.html#register"><span data-en="Get started">Başla</span></a>
         </div>
     </header>
     <nav class="market-links" aria-label="Piyasalar">
@@ -56,63 +61,69 @@
     </nav>
 
     <main id="home">
-        <section class="hero page-shell">
-            <div class="hero-copy reveal">
-                <p class="eyebrow"><span class="eyebrow-dot"></span><span data-i18n="eyebrow">Tradeolog · Trading Journal</span></p>
-                <h1 data-i18n="heroTitle">İşlem günlüğün.<br><span>Her işlemden öğren.</span></h1>
-                <p class="hero-description" data-i18n="heroDescription">Forex, kripto ve borsa işlemlerini gün gün incele. Giriş ve çıkış notlarını, grafiklerini ve strateji kontrol listeni Tradeolog işlem günlüğünde bir araya getir.</p>
-                <div class="hero-actions"><a class="button button-dark" href="#journal"><span data-i18n="heroCta">Explore the journal</span><span class="button-arrow" aria-hidden="true">↗</span></a><a class="button button-demo" href="pages/demo.html"><span class="play-icon" aria-hidden="true">▶</span><span data-i18n="demoCta">View demo</span></a></div>
-                <div class="hero-proof"><div class="avatar-stack" aria-hidden="true"><span>J</span><span>M</span><span>A</span><span>+</span></div><p data-i18n="heroProof">Made for the process, not the prediction.</p></div>
-            </div>
 
-            <div class="demo-portal reveal" id="product">
-                <div class="demo-portal-art" aria-hidden="true">
-                    <span class="demo-portal-orbit"></span>
-                    <span class="demo-portal-icon">↗</span>
-                    <span class="demo-portal-stat">+$2,840</span>
-                    <span class="demo-portal-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
-                </div>
-                <div class="demo-portal-copy">
-                    <p class="eyebrow"><span class="eyebrow-dot"></span><span data-i18n="demoBadge">Interactive demo</span></p>
-                    <h2 data-i18n="demoTitle">Take a look inside your journal.</h2>
-                    <p data-i18n="demoDescription">Explore the overview, performance chart, and recent trades in a separate demo workspace.</p>
-                    <a class="demo-portal-link" href="pages/demo.html"><span data-i18n="watchDemo">See how it works</span><span aria-hidden="true">↗</span></a>
-                </div>
-            </div>
-            <div class="hero-index" aria-hidden="true">01 — 05</div>
-        </section>
-
-        <section class="ticker-strip" aria-label="Product principles">
-            <div class="ticker-wrap">
-                <div class="ticker-track">
-                    <span data-i18n="tickerOne">LOG EVERY DECISION</span><i>✳</i>
-                    <span data-i18n="tickerTwo">FIND YOUR EDGE</span><i>✳</i>
-                    <span data-i18n="tickerThree">BUILD CONSISTENCY</span><i>✳</i>
-                    <span data-i18n="tickerFour">REVIEW WITH CLARITY</span><i>✳</i>
-                    <span data-i18n="tickerOne">LOG EVERY DECISION</span><i>✳</i>
-                    <span data-i18n="tickerTwo">FIND YOUR EDGE</span><i>✳</i>
-                    <span data-i18n="tickerThree">BUILD CONSISTENCY</span><i>✳</i>
-                    <span data-i18n="tickerFour">REVIEW WITH CLARITY</span><i>✳</i>
-                    <span data-i18n="tickerOne">LOG EVERY DECISION</span><i>✳</i>
-                    <span data-i18n="tickerTwo">FIND YOUR EDGE</span><i>✳</i>
-                    <span data-i18n="tickerThree">BUILD CONSISTENCY</span><i>✳</i>
-                </div>
-            </div>
-        </section>
-
-        <section class="story-section page-shell" id="how-it-works">
-            <div class="section-intro reveal"><p class="eyebrow"><span class="eyebrow-dot"></span><span data-i18n="storyEyebrow">A better trading habit</span></p><h2 data-i18n="storyTitle">The best edge is<br>knowing <span>yourself.</span></h2></div>
-            <div class="story-details reveal"><p data-i18n="storyDescription">Markets move fast. Your journal helps you slow down, capture the thinking behind each trade, and turn hindsight into a process you can repeat.</p><a class="underlined-link" href="#journal"><span data-i18n="storyLink">Make every trade count</span><span aria-hidden="true">↗</span></a></div>
-            <div class="feature-grid"><article class="feature-card reveal"><span class="feature-number">01</span><span class="feature-symbol" aria-hidden="true">⌁</span><h3 data-i18n="featureOneTitle">Capture the why</h3><p data-i18n="featureOneText">Record your setup, thesis, and state of mind while the details are fresh.</p></article><article class="feature-card feature-card-dark reveal"><span class="feature-number">02</span><span class="feature-symbol" aria-hidden="true">◷</span><h3 data-i18n="featureTwoTitle">See the patterns</h3><p data-i18n="featureTwoText">Review performance by setup, market, and the habits behind your results.</p></article><article class="feature-card reveal"><span class="feature-number">03</span><span class="feature-symbol" aria-hidden="true">↗</span><h3 data-i18n="featureThreeTitle">Build consistency</h3><p data-i18n="featureThreeText">Use gentle reminders to make post-trade reflection part of your routine.</p></article></div>
-        </section>
-
-        <section class="page-shell resources">
+<div class="intro">
+    <a class="badge" href="pages/calendar.html"><b>Tradeolog</b> <span data-en="Economic calendar">Ekonomik takvim</span> →</a>
+    <h1>Trading Journal</h1>
+    <p><span data-en="Keep forex, crypto, stocks and futures trades in one journal. Save charts and entry and exit notes, then compare results across strategies.">Forex, kripto, hisse ve vadeli işlemlerini tek bir günlükte topla. Grafiğini ekle, giriş ve çıkış kararlarını kaydet, hangi stratejide nasıl sonuç aldığını gör.</span></p>
+    <div class="actions"><a class="action" href="pages/account.html#register"><span data-en="Start my journal">Günlüğümü oluştur</span></a><a class="outline" href="#product"><span data-en="View live demo">Canlı demoyu gör</span></a></div>
+    <small><span data-en="Explore the demo without signing up">Demoyu hesap açmadan deneyebilirsin</span></small>
+    <div class="chips"><a href="#forex"><span data-en="Forex journal">Forex günlüğü</span></a><a href="#futures"><span data-en="Futures journal">Vadeli işlemler</span></a><a href="#crypto"><span data-en="Crypto journal">Kripto günlüğü</span></a><a href="#prop"><span data-en="Prop firm journal">Prop firm günlüğü</span></a></div>
+</div>
+<section class="wrap preview" id="product">
+    <h2><span data-en="Interactive demo">Etkileşimli demo</span></h2>
+    <p><span data-en="Compare periods with sample trades. Open the full demo to add your own trade.">Örnek işlemlerle dönemleri karşılaştır. Kendi işlemini eklemek için tam demoyu aç.</span></p>
+    <div class="terminal">
+        <aside><strong>tradeolog<span>.</span></strong><a href="#product">▦　<span data-en="Overview">Genel bakış</span></a><a href="pages/demo.html">▤　<span data-en="Journal">Günlük</span></a><a href="pages/trade-performans-analizi.html">↗　<span data-en="Analysis">Analiz</span></a><a href="pages/calendar.html">▥　<span data-en="Calendar">Takvim</span></a><a href="#tools">◎　<span data-en="Tools">Araçlar</span></a></aside>
+        <div class="screen">
+            <div class="row"><strong><span data-en="Performance">Performans</span> <small> / USD</small></strong><div id="ranges"><button data-n="7">7D</button><button data-n="30" aria-pressed="true">30D</button><button data-n="90">90D</button></div></div>
+            <div class="numbers" aria-live="polite"></div>
+            <div class="graphs"><div><div class="row"><span data-en="Cumulative P&L">Birikimli kâr / zarar</span><output id="point"></output></div>
+            <svg id="curve" viewBox="0 0 600 210" preserveAspectRatio="none" role="img" aria-label="P&L (USD)"><defs><linearGradient id="area" x2="0" y2="1"><stop stop-color="#20e6bd" stop-opacity=".24"/><stop offset="1" stop-color="#20e6bd" stop-opacity="0"/></linearGradient></defs><path fill="url(#area)"/><path fill="none" stroke="#28d3b8" stroke-width="2" vector-effect="non-scaling-stroke"/><circle r="5" fill="#aef539"/></svg>
+            <input id="day" aria-label="Demo / Day" type="range" min="1" value="30"></div>
+            <div><strong><span data-en="Instruments">Enstrümanlar</span></strong><div id="bars"></div></div></div>
+        </div>
+    </div>
+    <div class="strip" id="journal"><strong><span data-en="Explore your trades day by day">İşlem geçmişini gün gün incele</span></strong><a class="action" href="pages/demo.html"><span data-en="Open full demo">Tam demoyu aç</span> ↗</a></div>
+</section>
+<section class="wrap block" id="how-it-works">
+    <h2><span data-en="From entry to review">Bir işlemin başından sonuna</span></h2>
+    <div class="tiles">
+    <article><b>01 / <span data-en="Plan">Plan</span></b><h3><span data-en="Strategy checklist">Strateji kontrol listesi</span></h3><p><span data-en="Define your own confirmations. Check only the conditions you saw, such as a liquidity sweep, BOS or FVG retest.">Kendi teyitlerini tanımla. Likidite alımı, BOS veya FVG dönüşü gibi koşullardan yalnızca gördüklerini işaretle.</span></p></article>
+    <article><b>02 / <span data-en="Log">Kayıt</span></b><h3><span data-en="Charts and notes">Grafikler ve notlar</span></h3><p><span data-en="Write down your reasoning at entry. Add your exit notes and screenshots to compare the trade with your plan.">İşleme girerken ne düşündüğünü yaz. Kapanışta çıkış nedenini ve ekran görüntünü ekleyerek planınla karşılaştır.</span></p></article>
+    <article><b>03 / <span data-en="Review">Analiz</span></b><h3><span data-en="History and CSV">Geçmiş ve CSV</span></h3><p><span data-en="Pick a day to review its trades. Export selected records to CSV for a closer look in your spreadsheet.">Takvimden bir gün seç, o günün işlemlerini aç. İstersen seçili kayıtları CSV olarak indirip kendi tablonda incele.</span></p></article>
+    </div>
+</section>
+<section class="wrap block" id="instruments"><h2><span data-en="Journals by market">Piyasana göre işlem günlüğü</span></h2>
+<div class="tiles pairs">
+<article id="forex"><b>EUR/USD · GBP/JPY · XAU/USD</b><h3>Forex</h3><p><span data-en="Separate London and New York trades. Record spread, pip distance and scheduled news in your entry note.">Londra ve New York işlemlerini ayır. Spread, pip mesafesi ve haber saatini giriş notuna ekle.</span></p><a href="pages/islem-gunlugu.html"><span data-en="Sample entry">Örnek işlem</span> ↗</a></article>
+<article id="futures"><b>ES · NQ · CL</b><h3><span data-en="Futures">Vadeli işlemler</span></h3><p><span data-en="Log contracts and tick value. The same point move can mean different amounts across contracts.">Kontrat adedini ve minimum fiyat adımının parasal değerini kaydet. Aynı puan hareketi farklı kontratlarda farklı sonuç verir.</span></p><a href="#tools"><span data-en="Calculate risk">Risk hesapla</span> ↓</a></article>
+<article id="crypto"><b>BTC · ETH · SOL</b><h3><span data-en="Crypto">Kripto</span></h3><p><span data-en="Tag spot and perpetuals separately. Include fees and funding once in your net result.">Spot ve sürekli vadeli işlemlerini ayrı etiketle. Komisyon ve fonlama giderlerini net sonuca bir kez yansıt.</span></p><a href="pages/trading-journal-template.html"><span data-en="Journal template">Günlük şablonu</span> ↗</a></article>
+<article id="prop"><b>R · P&L · DRAWDOWN</b><h3>Prop firm</h3><p><span data-en="Track opening balance, intraday equity low and the firm's loss limit separately. Check the rules with your provider.">Gün başı bakiyeni, gün içi en düşük özkaynağını ve şirketin kayıp sınırını ayrı kaydet. Hesap kurallarını kendi sağlayıcından kontrol et.</span></p><a href="pages/trade-performans-analizi.html"><span data-en="Drawdown example">Düşüş hesabı</span> ↗</a></article>
+</div></section>
+<section class="wrap block" id="tools"><h2><span data-en="Position size and risk/reward">Pozisyon büyüklüğü ve risk/getiri</span></h2>
+<p><span data-en="Use one currency throughout. Size rounds down to whole units, excluding fees and slippage.">Tüm parasal değerleri aynı para biriminde gir. Sonuç tam birime aşağı yuvarlanır. Komisyon ve kayma hariçtir.</span></p>
+<div class="calculator">
+<label><span data-en="Risk budget">Risk bütçesi</span><input type="number" min="0" step="any" value="100"></label>
+<label><span data-en="Stop distance (ticks)">Stop mesafesi (tick)</span><input type="number" min="0" step="any" value="10"></label>
+<label><span data-en="Tick value per unit">Birim başına tick değeri</span><input type="number" min="0" step="any" value="5"></label>
+<label><span data-en="Target (ticks)">Hedef (tick)</span><input type="number" min="0" step="any" value="20"></label>
+<output aria-live="polite"></output></div></section>
+<section class="wrap block" id="sessions"><h2><span data-en="Market clocks">Finans merkezlerinde saat</span></h2>
+<div class="clocks"></div><div class="actions"><a class="outline" href="pages/calendar.html"><span data-en="Economic calendar">Ekonomik takvim</span> ↗</a><a class="outline" href="pages/news.html"><span data-en="Market news">Piyasa haberleri</span> ↗</a></div></section>
+<section class="wrap block" id="faq"><h2><span data-en="Frequently asked questions">Sık sorulan sorular</span></h2>
+<details><summary><span data-en="How can I try Tradeolog?">Tradeolog’u nasıl deneyebilirim?</span></summary><p><span data-en="Open the full demo and add a sample trade. Demo entries stay in that browser and may be lost if you clear its data.">Tam demoyu açıp örnek bir işlem ekle. Demo kayıtları o tarayıcıda tutulur ve tarayıcı verileri temizlendiğinde silinebilir.</span></p></details>
+<details><summary><span data-en="Do I need a broker connection?">Aracı kurum bağlantısı gerekiyor mu?</span></summary><p><span data-en="No. Log trades manually and export your selected trades to CSV later.">Hayır. İşlemlerini elle kaydedebilir, daha sonra seçtiğin işlemleri CSV olarak indirebilirsin.</span></p></details>
+<details><summary><span data-en="How is win rate calculated?">Kazanma oranı nasıl hesaplanır?</span></summary><p><span data-en="Divide winning trades by closed trades and multiply by 100. Twelve wins in twenty trades gives 60%.">Kârlı işlemlerin sayısını kapanmış işlem sayısına bölüp 100 ile çarp. Örneğin 20 işlemde 12 kazanç %60 eder.</span></p></details>
+<details><summary><span data-en="Do I need an account for news and calendar?">Haberler ve takvim için üyelik gerekir mi?</span></summary><p><span data-en="Both are public. The economic calendar uses Istanbul time.">İkisine de giriş yapmadan ulaşabilirsin. Takvim saatleri İstanbul saatidir.</span></p></details></section>
+        <section class="wrap resources" id="guides">
             <h2 data-i18n="guideTitle">İşlem günlüğü rehberleri</h2>
             <nav class="guide-links"><a href="pages/islem-gunlugu.html" lang="tr">İşlem günlüğü nasıl tutulur? Örnek trade günlüğü ↗</a>
-<a href="pages/trading-journal-template.html" lang="tr">Trading journal template with a sample trade ↗</a>
+<a href="pages/trading-journal-template.html" lang="en">Trading journal template with a sample trade ↗</a>
 <a href="pages/trade-performans-analizi.html" lang="tr">Trade performans analizi: kazanma oranı ve R hesabı ↗</a></nav>
         </section>
-        <section class="closing-section" id="journal"><div class="closing-inner page-shell reveal"><div><p class="eyebrow"><span class="eyebrow-dot"></span><span data-i18n="closingEyebrow">Your next trade starts here</span></p><h2 data-i18n="closingTitle">Make space to<br><span>think clearly.</span></h2></div><div class="closing-action"><p data-i18n="closingText">A calmer, clearer way to understand your trading decisions starts with one entry.</p><a class="button button-light" href="pages/account.html"><span data-i18n="closingCta">Get early access</span><span class="button-arrow" aria-hidden="true">↗</span></a></div></div><div class="closing-decoration" aria-hidden="true">L</div></section>
+
+<div class="wrap strip"><strong><span data-en="Log your first trade">İlk işlemini günlüğüne ekle</span></strong><a class="action" href="pages/account.html#register"><span data-en="Create account">Hesap oluştur</span> →</a></div>
         <section class="coffee-support" id="support">
             <div class="coffee-support-inner page-shell reveal">
                 <div class="coffee-art" aria-hidden="true">
@@ -164,6 +175,12 @@
             </div>
         </section>
     </main>
+    <nav class="wrap directory">
+<div><b>Tradeolog</b><a href="pages/demo.html">Demo</a><a href="pages/account.html" data-i18n="accountLink">Giriş yap</a><a href="pages/pricing.html" data-i18n="navPricing">Fiyatlar</a></div>
+<div><b><span data-en="Markets">Piyasalar</span></b><a href="#forex">Forex</a><a href="#crypto">Crypto</a><a href="#prop">Prop firm</a><a href="#futures">Futures</a></div>
+<div><b><span data-en="Tools">Araçlar</span></b><a href="#tools"><span data-en="Risk calculator">Risk hesabı</span></a><a href="pages/news.html" data-i18n="navNews">Haberler</a><a href="pages/calendar.html" data-i18n="navCalendar">Takvim</a></div>
+<div><b><span data-en="Resources">Kaynaklar</span></b><a href="#guides"><span data-en="Guides">Rehberler</span></a><a href="#faq"><span data-en="FAQ">SSS</span></a><a href="#support"><span data-en="Support">Destek</span></a><a href="pages/legal.html"><span data-en="Privacy and terms">Gizlilik ve koşullar</span></a></div>
+</nav>
     <footer class="site-footer page-shell"><a class="brand footer-brand" href="#home"><img class="brand-mark" src="assets/images/ledgerly-mark.svg" alt="" width="27" height="27"><span>tradeolog<span class="brand-period">.</span></span></a><p data-i18n="footerNote">A journal for the work behind the trade.</p><div class="footer-actions"><a class="admin-link footer-company" href="https://bytewavestudio.com" target="_blank" rel="noopener noreferrer">BytewaveStudio.com ↗</a><span class="footer-copy">© 2026 Tradeolog</span></div></footer>
 
     <dialog class="support-dialog" id="coffee-dialog" aria-labelledby="coffee-title">
