@@ -84,6 +84,7 @@ jobs:
                   'assets/css/styles.css','assets/css/review.css','assets/js/script.js','assets/js/demo-review.js',
                   'assets/js/review.js','assets/images/ledgerly-mark.svg','assets/fonts/DM-Sans-Variable.ttf',
                   'assets/fonts/Manrope-Variable.ttf')]
+          files.append(Path("googlec90a80d44a4044cd.html"))
           for p in files:
               if not p.is_file() or p.resolve()!=p.absolute() or any(c in str(p) for c in '\r\n'):
                   raise ValueError(str(p))

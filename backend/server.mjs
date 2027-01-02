@@ -1063,7 +1063,7 @@ async function serveStatic(pathname, response) {
     }
     const relativeToRoot = filePath.slice(projectRoot.length + 1);
     const parts = relativeToRoot.split(sep);
-    const allowed = relativeToRoot === join("bozygit", "index.html") || ["index.html", "news.json", "events.json", "robots.txt", "sitemap.xml", "llms.txt"].includes(relativeToRoot)
+    const allowed = relativeToRoot === join("bozygit", "index.html") || ["index.html", "googlec90a80d44a4044cd.html", "news.json", "events.json", "robots.txt", "sitemap.xml", "llms.txt"].includes(relativeToRoot)
         || (parts[0] === "pages" && parts.length === 2 && extname(filePath) === ".html")
         || (parts[0] === "assets" && Object.hasOwn(mimeTypes, extname(filePath)));
     if (!allowed || parts.some(part => part.startsWith(".") || part.includes(":"))) {
